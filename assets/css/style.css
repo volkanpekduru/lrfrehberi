@@ -1933,6 +1933,10 @@ svg,
   padding: var(--lrf-space-section-vertical) 0;
 }
 
+.lrf-zigzag--white {
+  background-color: var(--lrf-color-bg);
+}
+
 .lrf-zigzag__inner {
   max-width: 1400px;
   width: 100%;
