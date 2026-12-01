@@ -17,7 +17,8 @@ LRF Rehberi; 0.5–10 gr atar aralığındaki ultra hafif ekipmanların kurulumu
 
 - [Pratik Bilgiler ve Saha Araçları](https://www.lrfrehberi.com/pratik-bilgiler.html): Open-Meteo tabanlı canlı mera rüzgar/dalga analizi, anlık ay evresi ve gece renk önerisi hesaplayıcısı, meraya çıkmadan önce çanta kontrol listesi, amatör balıkçılık yasal boy/adet limitleri, tuzlu su bakım rutini ve zehirli balıklar (Trakonya, Varsam, İskorpit, Vatoz, Sokar, Aslan Balığı, Kurbağa Balığı, Çizgili Kedi Balığı, Balon Balığı) acil ilk yardım rehberi.
 
-## Yasal Bilgiler
+## Kurumsal ve Yasal Bilgiler
 
+- [Hakkımızda](https://www.lrfrehberi.com/hakkimizda.html): Projenin kuruluş amacı, bağımsız yayın ilkeleri, sürdürülebilir avcılık duruşu ve geliştirici (Volkan Pekduru) iletişim bilgileri.
 - [Gizlilik Politikası](https://www.lrfrehberi.com/gizlilik-politikasi.html): KVKK uyumlu veri işleme, açık rıza tabanlı çerez tercihleri ve kullanılan üçüncü taraf servisler hakkında bilgilendirme.
 - [Kullanım Koşulları](https://www.lrfrehberi.com/kullanim-kosullari.html): Platform kullanım şartları, yasal sorumluluk reddi ve telif hakları.

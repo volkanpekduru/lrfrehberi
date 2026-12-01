@@ -15,6 +15,97 @@ const JIG_KEYWORDS = Object.freeze(["round", "dart", "standup", "football", "sha
 
 const MOBILE_HOVER_SELECTORS = [".lrf-grid-card", ".lrf-start-card", ".lrf-premium-info-card", ".lrf-zigzag__row", ".lrf-zigzag__list-item--boxed", ".lrf-video-facade", ".lrf-layers-row", ".lrf-strategy-panel", ".lrf-puffer-alert-wrap"].join(", ");
 
+/* ==========================================================================
+   GOOGLE ANALYTICS 4 (G-GGELV2X6X1) - CONSENT MODE V2 & 100 PAGESPEED UYUMLU
+   ========================================================================== */
+(function () {
+  const GA_MEASUREMENT_ID = "G-GGELV2X6X1";
+
+  function hasAcceptedCookies() {
+    try {
+      return localStorage.getItem("lrf_cookie_consent") === "accepted" || localStorage.getItem("lrf_cookie_accepted") === "true";
+    } catch {
+      return false;
+    }
+  }
+
+  function ensureGtagStub() {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag =
+      window.gtag ||
+      function () {
+        window.dataLayer.push(arguments);
+      };
+  }
+
+  function initGoogleAnalytics() {
+    if (window.__lrfGaInitialized) return;
+    window.__lrfGaInitialized = true;
+
+    ensureGtagStub();
+
+    const granted = hasAcceptedCookies();
+    window.gtag("consent", "default", {
+      analytics_storage: granted ? "granted" : "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+
+    window.gtag("js", new Date());
+    window.gtag("config", GA_MEASUREMENT_ID, {
+      anonymize_ip: true,
+      cookie_flags: "SameSite=None;Secure",
+    });
+
+    if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+      const script = document.createElement("script");
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  }
+
+  // Kabul Et / Reddet tıklandığında GA4 yükleme ve izin durumunu yönet
+  window.__lrfUpdateGaConsent = function (isAccepted) {
+    if (isAccepted) {
+      if (!window.__lrfGaInitialized) {
+        initGoogleAnalytics();
+      }
+      ensureGtagStub();
+      window.gtag("consent", "update", {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    } else if (window.__lrfGaInitialized) {
+      ensureGtagStub();
+      window.gtag("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    }
+  };
+
+  function scheduleAnalyticsLoad() {
+    if (!hasAcceptedCookies()) return;
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(initGoogleAnalytics, { timeout: 1500 });
+    } else {
+      window.setTimeout(initGoogleAnalytics, 1500);
+    }
+  }
+
+  if (document.readyState === "complete") {
+    scheduleAnalyticsLoad();
+  } else {
+    window.addEventListener("load", scheduleAnalyticsLoad, { once: true });
+  }
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
   /* ── 0. LUCIDE İKON MOTORU BAŞLATICI ── */
   if (typeof lucide !== "undefined") {
@@ -838,102 +929,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
-});
 
-/* ==========================================================================
-   GOOGLE ANALYTICS 4 (G-GGELV2X6X1) - CONSENT MODE V2 & 100 PAGESPEED UYUMLU
-   ========================================================================== */
-(function () {
-  const GA_MEASUREMENT_ID = "G-GGELV2X6X1";
-
-  function hasAcceptedCookies() {
-    try {
-      return localStorage.getItem("lrf_cookie_consent") === "accepted" || localStorage.getItem("lrf_cookie_accepted") === "true";
-    } catch {
-      return false;
-    }
-  }
-
-  function ensureGtagStub() {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag =
-      window.gtag ||
-      function () {
-        window.dataLayer.push(arguments);
-      };
-  }
-
-  function initGoogleAnalytics() {
-    if (window.__lrfGaInitialized) return;
-    window.__lrfGaInitialized = true;
-
-    ensureGtagStub();
-
-    const granted = hasAcceptedCookies();
-    window.gtag("consent", "default", {
-      analytics_storage: granted ? "granted" : "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-    });
-
-    window.gtag("js", new Date());
-    window.gtag("config", GA_MEASUREMENT_ID, {
-      anonymize_ip: true,
-      cookie_flags: "SameSite=None;Secure",
-    });
-
-    if (!document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
-      const script = document.createElement("script");
-      script.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
-      script.async = true;
-      document.head.appendChild(script);
-    }
-  }
-
-  // Kabul Et / Reddet tıklandığında GA4 yükleme ve izin durumunu yönet
-  window.__lrfUpdateGaConsent = function (isAccepted) {
-    if (isAccepted) {
-      if (!window.__lrfGaInitialized) {
-        initGoogleAnalytics();
-      }
-      ensureGtagStub();
-      window.gtag("consent", "update", {
-        analytics_storage: "granted",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
-    } else if (window.__lrfGaInitialized) {
-      ensureGtagStub();
-      window.gtag("consent", "update", {
-        analytics_storage: "denied",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
-    }
-  };
-
-  function scheduleAnalyticsLoad() {
-    if (!hasAcceptedCookies()) return;
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(initGoogleAnalytics, { timeout: 1500 });
-    } else {
-      window.setTimeout(initGoogleAnalytics, 1500);
-    }
-  }
-
-  if (document.readyState === "complete") {
-    scheduleAnalyticsLoad();
-  } else {
-    window.addEventListener("load", scheduleAnalyticsLoad, { once: true });
-  }
-})();
 /* ==========================================================================
    🧭 PRATİK BİLGİLER: CANLI MERA ANALİZİ, AY EVRESİ VE ÇANTA LİSTESİ MOTORU
    ========================================================================== */
-document.addEventListener("DOMContentLoaded", () => {
+  {
   /* ── 1. AY EVRESİ & GECE RENGİ HESAPLAYICISI (SAF JS - SIFIR AĞ İSTEĞİ) ── */
   const moonEmojiEl = document.getElementById("lrfMoonEmoji");
   const moonDateEl = document.getElementById("lrfMoonDate");
@@ -1263,11 +1263,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
-});
+  }
+
 /* ==========================================================================
    💬 LRF AKADEMİ: 100 PAGESPEED LAZY LOAD GISCUS YORUM MOTORU
    ========================================================================== */
-document.addEventListener("DOMContentLoaded", () => {
+  {
   const giscusContainer = document.querySelector(".lrf-giscus-wrapper .giscus");
   if (!giscusContainer) return;
 
@@ -1312,11 +1313,12 @@ document.addEventListener("DOMContentLoaded", () => {
   } else {
     loadGiscusEngine();
   }
-});
+  }
+
 /* ==========================================================================
    🎬 PRATİK BİLGİLER: 3 AŞAMALI SİNEMATİK FİNAL & SIFIR KB WEB AUDIO AMBİYANSI
    ========================================================================== */
-document.addEventListener("DOMContentLoaded", () => {
+  {
   const closingSection = document.getElementById("lrfClosingStage");
   if (!closingSection) return;
 
@@ -1636,12 +1638,12 @@ document.addEventListener("DOMContentLoaded", () => {
       syncAmbientButtonUI(false);
     }
   });
-});
+  }
 
 /* ==========================================================================
    ⬆️ TÜM SAYFALAR: YUKARI ÇIK (BACK-TO-TOP) OK BUTONU MOTORU
    ========================================================================== */
-document.addEventListener("DOMContentLoaded", () => {
+  {
   if (document.querySelector(".lrf-back-to-top")) return;
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1679,4 +1681,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   updateBackToTop();
+  }
 });

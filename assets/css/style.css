@@ -72,27 +72,65 @@
   --lrf-color-purple: #7c3aed;
   --lrf-color-teal: #0d9488;
   --lrf-color-red: #dc2626;
+  --lrf-color-red-dark: #b91c1c;
+  --lrf-color-pink: #be185d;
+  --lrf-color-gold: #b45309;
+  --lrf-color-chartreuse: #4d7c0f;
+  --lrf-color-black-blue: #1e3a8a;
+  --lrf-color-glow: #166534;
+  --lrf-color-natural-brown: #6d4c41;
   --lrf-color-indigo-night: #1e1b4b;
 
-  /* 🎭 2. AKILLI RENK GEÇİRGENLİK KATMANLARI (OPAKLIK MOTORU) */
-  --lrf-opac-cyan-bg: rgba(0, 188, 212, 0.04);
-  --lrf-opac-cyan-soft: rgba(0, 188, 212, 0.14);
-  --lrf-opac-cyan-border: rgba(0, 188, 212, 0.2);
-  --lrf-opac-blue-bg: rgba(0, 119, 182, 0.04);
-  --lrf-opac-blue-soft: rgba(0, 119, 182, 0.12);
-  --lrf-opac-blue-border: rgba(0, 119, 182, 0.2);
-  --lrf-opac-orange-bg: rgba(234, 88, 12, 0.04);
-  --lrf-opac-orange-soft: rgba(234, 88, 12, 0.1);
-  --lrf-opac-orange-border: rgba(234, 88, 12, 0.2);
-  --lrf-opac-purple-bg: rgba(124, 58, 237, 0.04);
-  --lrf-opac-purple-soft: rgba(124, 58, 237, 0.12);
-  --lrf-opac-purple-border: rgba(124, 58, 237, 0.2);
-  --lrf-opac-teal-bg: rgba(13, 148, 136, 0.04);
-  --lrf-opac-teal-soft: rgba(13, 148, 136, 0.12);
-  --lrf-opac-teal-border: rgba(13, 148, 136, 0.2);
-  --lrf-opac-red-bg: rgba(220, 38, 38, 0.04);
-  --lrf-opac-red-soft: rgba(220, 38, 38, 0.1);
-  --lrf-opac-red-border: rgba(220, 38, 38, 0.2);
+  /* 🎭 2. AKILLI RENK GEÇİRGENLİK KATMANLARI (NATURAL-BROWN STANDARDI: 0.07 / 0.11 / 0.22) */
+  --lrf-opac-section-bg: rgba(0, 188, 212, 0.08);
+
+  --lrf-opac-cyan-bg: rgba(0, 188, 212, 0.07);
+  --lrf-opac-cyan-soft: rgba(0, 188, 212, 0.11);
+  --lrf-opac-cyan-border: rgba(0, 188, 212, 0.22);
+
+  --lrf-opac-blue-bg: rgba(0, 119, 182, 0.07);
+  --lrf-opac-blue-soft: rgba(0, 119, 182, 0.11);
+  --lrf-opac-blue-border: rgba(0, 119, 182, 0.22);
+
+  --lrf-opac-orange-bg: rgba(234, 88, 12, 0.07);
+  --lrf-opac-orange-soft: rgba(234, 88, 12, 0.11);
+  --lrf-opac-orange-border: rgba(234, 88, 12, 0.22);
+
+  --lrf-opac-purple-bg: rgba(124, 58, 237, 0.07);
+  --lrf-opac-purple-soft: rgba(124, 58, 237, 0.11);
+  --lrf-opac-purple-border: rgba(124, 58, 237, 0.22);
+
+  --lrf-opac-teal-bg: rgba(13, 148, 136, 0.07);
+  --lrf-opac-teal-soft: rgba(13, 148, 136, 0.11);
+  --lrf-opac-teal-border: rgba(13, 148, 136, 0.22);
+
+  --lrf-opac-red-bg: rgba(220, 38, 38, 0.07);
+  --lrf-opac-red-soft: rgba(220, 38, 38, 0.11);
+  --lrf-opac-red-border: rgba(220, 38, 38, 0.22);
+
+  --lrf-opac-pink-bg: rgba(236, 72, 153, 0.07);
+  --lrf-opac-pink-soft: rgba(236, 72, 153, 0.11);
+  --lrf-opac-pink-border: rgba(236, 72, 153, 0.22);
+
+  --lrf-opac-gold-bg: rgba(217, 119, 6, 0.07);
+  --lrf-opac-gold-soft: rgba(217, 119, 6, 0.11);
+  --lrf-opac-gold-border: rgba(217, 119, 6, 0.22);
+
+  --lrf-opac-chartreuse-bg: rgba(132, 204, 22, 0.07);
+  --lrf-opac-chartreuse-soft: rgba(132, 204, 22, 0.11);
+  --lrf-opac-chartreuse-border: rgba(132, 204, 22, 0.22);
+
+  --lrf-opac-black-blue-bg: rgba(30, 58, 138, 0.07);
+  --lrf-opac-black-blue-soft: rgba(30, 58, 138, 0.11);
+  --lrf-opac-black-blue-border: rgba(30, 58, 138, 0.22);
+
+  --lrf-opac-glow-bg: rgba(34, 197, 94, 0.07);
+  --lrf-opac-glow-soft: rgba(34, 197, 94, 0.11);
+  --lrf-opac-glow-border: rgba(34, 197, 94, 0.22);
+
+  --lrf-opac-natural-brown-bg: rgba(140, 96, 61, 0.07);
+  --lrf-opac-natural-brown-soft: rgba(140, 96, 61, 0.11);
+  --lrf-opac-natural-brown-border: rgba(140, 96, 61, 0.22);
 
   /* 🧱 3. MÜHENDİSLİK VANALARI (DİKEY RİTİM & NEFES STANDARTLARI) */
   --lrf-space-section-vertical: clamp(48px, 6vw, 80px);
@@ -152,8 +190,7 @@ h3,
 h4,
 p,
 li,
-span,
-a {
+span {
   overflow-wrap: break-word;
   word-wrap: break-word;
 }
@@ -206,6 +243,8 @@ a {
 a {
   color: inherit;
   text-decoration: none;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
   transition:
     color var(--lrf-transition-normal),
     background-color var(--lrf-transition-normal),
@@ -960,7 +999,7 @@ svg,
 
 /* 🔮 Asil Mor (Purple Varyantı) */
 .lrf-premium-info-card--purple {
-  background-color: rgba(124, 58, 237, 0.06);
+  background-color: rgba(124, 58, 237, 0.08);
   border-color: var(--lrf-opac-purple-border);
 }
 .lrf-premium-info-card--purple .lrf-premium-info-card__icon-wrap {
@@ -971,7 +1010,7 @@ svg,
 }
 .lrf-premium-info-card--purple:hover,
 .lrf-premium-info-card--purple.in-view {
-  background-color: rgba(124, 58, 237, 0.11);
+  background-color: rgba(124, 58, 237, 0.13);
   border-color: var(--lrf-color-purple);
   box-shadow:
     0 12px 24px -8px rgba(15, 23, 42, 0.06),
@@ -986,7 +1025,7 @@ svg,
 
 /* 🍊 Predatör Turuncu (Orange Varyantı) */
 .lrf-premium-info-card--orange {
-  background-color: rgba(234, 88, 12, 0.06);
+  background-color: rgba(234, 88, 12, 0.08);
   border-color: var(--lrf-opac-orange-border);
 }
 .lrf-premium-info-card--orange .lrf-premium-info-card__icon-wrap {
@@ -997,7 +1036,7 @@ svg,
 }
 .lrf-premium-info-card--orange:hover,
 .lrf-premium-info-card--orange.in-view {
-  background-color: rgba(234, 88, 12, 0.11);
+  background-color: rgba(234, 88, 12, 0.13);
   border-color: var(--lrf-color-orange-dark);
   box-shadow:
     0 12px 24px -8px rgba(15, 23, 42, 0.06),
@@ -1013,7 +1052,7 @@ svg,
 /* 🔷 Safir Mavi (Blue Varyantı - Derin Okyanus Mavisi Tonu) */
 .lrf-premium-info-card--blue {
   background-color: rgba(0, 119, 182, 0.08);
-  border-color: rgba(0, 119, 182, 0.26);
+  border-color: rgba(0, 119, 182, 0.25);
 }
 .lrf-premium-info-card--blue .lrf-premium-info-card__icon-wrap {
   background-color: var(--lrf-color-blue);
@@ -1038,7 +1077,7 @@ svg,
 
 /* 🍀 Doğal Yeşil (Teal Varyantı) */
 .lrf-premium-info-card--teal {
-  background-color: rgba(13, 148, 136, 0.06);
+  background-color: rgba(13, 148, 136, 0.08);
   border-color: var(--lrf-opac-teal-border);
 }
 .lrf-premium-info-card--teal .lrf-premium-info-card__icon-wrap {
@@ -1049,7 +1088,7 @@ svg,
 }
 .lrf-premium-info-card--teal:hover,
 .lrf-premium-info-card--teal.in-view {
-  background-color: rgba(13, 148, 136, 0.11);
+  background-color: rgba(13, 148, 136, 0.13);
   border-color: var(--lrf-color-teal);
   box-shadow:
     0 12px 24px -8px rgba(15, 23, 42, 0.06),
@@ -1064,7 +1103,7 @@ svg,
 
 /* ── 7. YASAL KIRMIZI BÖLÜM MOTORU (5.2:1 KONTRAST) ── */
 .lrf-premium-info-card--red {
-  background-color: rgba(220, 38, 38, 0.06);
+  background-color: rgba(220, 38, 38, 0.08);
   border-color: var(--lrf-opac-red-border);
 }
 .lrf-premium-info-card--red .lrf-premium-info-card__icon-wrap {
@@ -1075,7 +1114,7 @@ svg,
 }
 .lrf-premium-info-card--red:hover,
 .lrf-premium-info-card--red.in-view {
-  background-color: rgba(220, 38, 38, 0.1);
+  background-color: rgba(220, 38, 38, 0.13);
   border-color: var(--lrf-color-red);
   box-shadow:
     0 12px 24px -8px rgba(15, 23, 42, 0.06),
@@ -1241,14 +1280,14 @@ svg,
 
 /* 🎨 Özel/Bağımsız Mikro Pastel Tonlar */
 .lrf-badge--pink {
-  background-color: rgba(236, 72, 153, 0.12);
-  color: #be185d;
-  border-color: rgba(236, 72, 153, 0.2);
+  background-color: var(--lrf-opac-pink-soft);
+  color: var(--lrf-color-pink);
+  border-color: var(--lrf-opac-pink-border);
 }
 .lrf-badge--gold {
-  background-color: rgba(217, 119, 6, 0.12);
-  color: #b45309;
-  border-color: rgba(217, 119, 6, 0.25);
+  background-color: var(--lrf-opac-gold-soft);
+  color: var(--lrf-color-gold);
+  border-color: var(--lrf-opac-gold-border);
 }
 .lrf-badge--chrome {
   background-color: rgba(15, 118, 110, 0.12);
@@ -1256,9 +1295,9 @@ svg,
   border-color: rgba(15, 118, 110, 0.25);
 }
 .lrf-badge--black-blue {
-  background-color: rgba(15, 23, 42, 0.08);
-  color: #1e3a8a;
-  border-color: rgba(30, 58, 138, 0.25);
+  background-color: var(--lrf-opac-black-blue-soft);
+  color: var(--lrf-color-black-blue);
+  border-color: var(--lrf-opac-black-blue-border);
 }
 .lrf-badge--beige {
   background-color: rgba(245, 245, 220, 0.6);
@@ -1276,9 +1315,9 @@ svg,
   border-color: #333333;
 }
 .lrf-badge--chartreuse {
-  background-color: rgba(212, 239, 68, 0.15);
-  color: #4d7c0f;
-  border-color: rgba(212, 239, 68, 0.25);
+  background-color: var(--lrf-opac-chartreuse-soft);
+  color: var(--lrf-color-chartreuse);
+  border-color: var(--lrf-opac-chartreuse-border);
 }
 .lrf-badge--yellow {
   background-color: rgba(254, 240, 138, 0.4);
@@ -1307,10 +1346,9 @@ svg,
   font-style: italic;
 }
 .lrf-badge--glow {
-  background-color: rgba(34, 197, 94, 0.1);
-  color: #166534;
-  border-color: rgba(34, 197, 94, 0.3);
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.15);
+  background-color: var(--lrf-opac-glow-soft);
+  color: var(--lrf-color-glow);
+  border-color: var(--lrf-opac-glow-border);
 }
 .lrf-badge--transparent {
   background-color: rgba(241, 245, 249, 0.5);
@@ -1318,9 +1356,9 @@ svg,
   border-color: rgba(148, 163, 184, 0.4);
 }
 .lrf-badge--natural-brown {
-  background-color: rgba(140, 96, 61, 0.12);
-  color: #6d4c41;
-  border-color: rgba(140, 96, 61, 0.25);
+  background-color: var(--lrf-opac-natural-brown-soft);
+  color: var(--lrf-color-natural-brown);
+  border-color: var(--lrf-opac-natural-brown-border);
 }
 .lrf-badge--natural {
   background-color: rgba(30, 41, 59, 0.08);
@@ -1849,18 +1887,6 @@ svg,
   border-color: var(--lrf-opac-teal-border);
   background-color: var(--lrf-opac-teal-bg);
 }
-.lrf-tab-system-desc-box--jig {
-  border-color: var(--lrf-opac-orange-border);
-  background-color: var(--lrf-opac-orange-bg);
-}
-.lrf-tab-system-desc-box--hard {
-  border-color: var(--lrf-opac-blue-border);
-  background-color: var(--lrf-opac-blue-bg);
-}
-.lrf-tab-system-desc-box--surface {
-  border-color: var(--lrf-opac-cyan-border);
-  background-color: var(--lrf-opac-cyan-bg);
-}
 
 /* ── F. TWIN-ROW KART İÇ MİMARİ MOTORU ── */
 .lrf-tab-system-card__twin-row {
@@ -1929,13 +1955,10 @@ svg,
 .lrf-zigzag {
   width: 100%;
   max-width: 100%;
-  background-color: var(--lrf-opac-cyan-bg);
+  background-color: var(--lrf-opac-section-bg);
   padding: var(--lrf-space-section-vertical) 0;
 }
 
-.lrf-zigzag--white {
-  background-color: var(--lrf-color-bg);
-}
 
 .lrf-zigzag__inner {
   max-width: 1400px;
@@ -1953,6 +1976,13 @@ svg,
   justify-content: space-between;
   width: 100%;
   gap: clamp(32px, 5.5vw, 80px);
+  --zz-accent: var(--lrf-color-cyan);
+  --zz-text: var(--lrf-color-cyan-hover);
+  --zz-bg: var(--lrf-opac-cyan-bg);
+  --zz-soft: var(--lrf-opac-cyan-soft);
+  --zz-border: var(--lrf-opac-cyan-border);
+  --zz-rgb: 0, 188, 212;
+  --zz-text-rgb: 0, 151, 167;
 }
 
 .lrf-zigzag__row--reverse {
@@ -1980,6 +2010,11 @@ svg,
 .lrf-zigzag__row:hover .lrf-zigzag__media,
 .lrf-zigzag__row.in-view .lrf-zigzag__media {
   transform: translateY(-6px);
+  border-color: var(--zz-accent);
+  box-shadow:
+    0 30px 50px -15px rgba(15, 23, 42, 0.12),
+    0 12px 24px -8px rgba(var(--zz-rgb), 0.25),
+    0 16px 32px -10px rgba(var(--zz-rgb), 0.1);
 }
 
 .lrf-zigzag__media--video {
@@ -2116,182 +2151,88 @@ svg,
   }
 }
 
-/* ── 3. RENK ENJEKSİYON VANALARI VE SENKRONİZE HOVER MOTORLARI ── */
-
-/* 🌊 Varyant 1: Cyan (Camgöbeği) */
-.lrf-zigzag__row--cyan .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--cyan .lrf-step-list__icon {
-  background-color: var(--lrf-color-cyan);
+/* ── 3. RENK ENJEKSİYON VANALARI VE SENKRONİZE HOVER MOTORLARI (UNIFIED CYAN STANDARDI) ── */
+.lrf-zigzag__row .lrf-zigzag__icon-badge--baslangic,
+.lrf-zigzag__row .lrf-step-list__icon {
+  background-color: var(--zz-accent);
   color: var(--lrf-color-bg);
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
   box-shadow:
-    0 0 0 4px rgba(0, 188, 212, 0.25),
-    0 4px 12px rgba(0, 188, 212, 0.15);
-}
-.lrf-zigzag__row--cyan .lrf-zigzag__tip-box {
-  background-color: var(--lrf-opac-cyan-bg);
-  border-color: var(--lrf-opac-cyan-border);
+    0 0 0 4px rgba(var(--zz-rgb), 0.25),
+    0 4px 12px rgba(var(--zz-rgb), 0.15);
 }
 
-.lrf-zigzag__row--cyan .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: var(--lrf-opac-cyan-soft);
-  color: var(--lrf-color-cyan-hover);
-  border-color: var(--lrf-opac-cyan-border);
+.lrf-zigzag__row .lrf-zigzag__tip-box {
+  background-color: var(--zz-bg);
+  border-color: var(--zz-border);
 }
 
-.lrf-zigzag__row--cyan .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--cyan .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--cyan .lrf-zigzag__list-icon {
-  color: var(--lrf-color-cyan-hover);
-  text-shadow: 0 0 1px rgba(0, 151, 167, 0.2);
+.lrf-zigzag__row .lrf-zigzag__badge-wrap .lrf-badge {
+  background-color: var(--zz-soft);
+  color: var(--zz-text);
+  border-color: var(--zz-border);
 }
-.lrf-zigzag__row--cyan:hover .lrf-zigzag__media,
-.lrf-zigzag__row--cyan.in-view .lrf-zigzag__media {
-  border-color: var(--lrf-color-cyan);
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(0, 188, 212, 0.25),
-    0 16px 32px -10px rgba(0, 188, 212, 0.1);
+
+.lrf-zigzag__row .lrf-zigzag__tip-box strong,
+.lrf-zigzag__row .lrf-zigzag__tip-box-icon,
+.lrf-zigzag__row .lrf-zigzag__list-icon {
+  color: var(--zz-text);
+  text-shadow: 0 0 1px rgba(var(--zz-text-rgb), 0.2);
+}
+
+/* 🌊 Varyant 1: Cyan (Camgöbeği) */
+.lrf-zigzag__row--cyan {
+  --zz-accent: var(--lrf-color-cyan);
+  --zz-text: var(--lrf-color-cyan-hover);
+  --zz-bg: var(--lrf-opac-cyan-bg);
+  --zz-soft: var(--lrf-opac-cyan-soft);
+  --zz-border: var(--lrf-opac-cyan-border);
+  --zz-rgb: 0, 188, 212;
+  --zz-text-rgb: 0, 151, 167;
 }
 
 /* 🔷 Varyant 2: Blue (Safir Mavi) */
-.lrf-zigzag__row--blue .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--blue .lrf-step-list__icon {
-  background-color: var(--lrf-color-blue);
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(0, 119, 182, 0.25),
-    0 4px 12px rgba(0, 119, 182, 0.15);
+.lrf-zigzag__row--blue {
+  --zz-accent: var(--lrf-color-blue);
+  --zz-text: var(--lrf-color-blue);
+  --zz-bg: var(--lrf-opac-blue-bg);
+  --zz-soft: var(--lrf-opac-blue-soft);
+  --zz-border: var(--lrf-opac-blue-border);
+  --zz-rgb: 0, 119, 182;
+  --zz-text-rgb: 0, 119, 182;
 }
-.lrf-zigzag__row--blue .lrf-zigzag__tip-box {
-  background-color: var(--lrf-opac-blue-bg);
-  border-color: var(--lrf-opac-blue-border);
-}
-
-.lrf-zigzag__row--blue .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: var(--lrf-opac-blue-soft);
-  color: var(--lrf-color-blue);
-  border-color: var(--lrf-opac-blue-border);
-}
-
-.lrf-zigzag__row--blue .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--blue .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--blue .lrf-zigzag__list-icon {
-  color: var(--lrf-color-blue);
-}
-.lrf-zigzag__row--blue:hover .lrf-zigzag__media,
-.lrf-zigzag__row--blue.in-view .lrf-zigzag__media {
-  border-color: var(--lrf-color-blue);
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(0, 119, 182, 0.25),
-    0 16px 32px -10px rgba(0, 119, 182, 0.1);
-}
-
-/* ==========================================================================
-   🏆 LRF UNIFIED ZIGZAG SUNUM ENGINE (PARÇA 2/2 - PREMIUM HARMONİ)
-   ========================================================================== */
 
 /* 🍊 Varyant 3: Orange (Turuncu) */
-.lrf-zigzag__row--orange .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--orange .lrf-step-list__icon {
-  background-color: var(--lrf-color-orange-dark);
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(234, 88, 12, 0.25),
-    0 4px 12px rgba(234, 88, 12, 0.15);
-}
-.lrf-zigzag__row--orange .lrf-zigzag__tip-box {
-  background-color: var(--lrf-opac-orange-bg);
-  border-color: var(--lrf-opac-orange-border);
-}
-
-.lrf-zigzag__row--orange .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: var(--lrf-opac-orange-soft);
-  color: var(--lrf-color-orange-dark);
-  border-color: var(--lrf-opac-orange-border);
-}
-
-.lrf-zigzag__row--orange .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--orange .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--orange .lrf-zigzag__list-icon {
-  color: var(--lrf-color-orange-dark);
-}
-.lrf-zigzag__row--orange:hover .lrf-zigzag__media,
-.lrf-zigzag__row--orange.in-view .lrf-zigzag__media {
-  border-color: var(--lrf-color-orange-dark);
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(234, 88, 12, 0.25),
-    0 16px 32px -10px rgba(234, 88, 12, 0.1);
+.lrf-zigzag__row--orange {
+  --zz-accent: var(--lrf-color-orange-dark);
+  --zz-text: var(--lrf-color-orange-dark);
+  --zz-bg: var(--lrf-opac-orange-bg);
+  --zz-soft: var(--lrf-opac-orange-soft);
+  --zz-border: var(--lrf-opac-orange-border);
+  --zz-rgb: 234, 88, 12;
+  --zz-text-rgb: 234, 88, 12;
 }
 
 /* 🍀 Varyant 4: Teal (Doğa Yeşili) */
-.lrf-zigzag__row--teal .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--teal .lrf-step-list__icon {
-  background-color: var(--lrf-color-teal);
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(13, 148, 136, 0.25),
-    0 4px 12px rgba(13, 148, 136, 0.15);
-}
-.lrf-zigzag__row--teal .lrf-zigzag__tip-box {
-  background-color: var(--lrf-opac-teal-bg);
-  border-color: var(--lrf-opac-teal-border);
-}
-
-.lrf-zigzag__row--teal .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: var(--lrf-opac-teal-soft);
-  color: var(--lrf-color-teal);
-  border-color: var(--lrf-opac-teal-border);
-}
-
-.lrf-zigzag__row--teal .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--teal .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--teal .lrf-zigzag__list-icon {
-  color: var(--lrf-color-teal);
-}
-.lrf-zigzag__row--teal:hover .lrf-zigzag__media,
-.lrf-zigzag__row--teal.in-view .lrf-zigzag__media {
-  border-color: var(--lrf-color-teal);
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(13, 148, 136, 0.25),
-    0 16px 32px -10px rgba(13, 148, 136, 0.1);
+.lrf-zigzag__row--teal {
+  --zz-accent: var(--lrf-color-teal);
+  --zz-text: var(--lrf-color-teal);
+  --zz-bg: var(--lrf-opac-teal-bg);
+  --zz-soft: var(--lrf-opac-teal-soft);
+  --zz-border: var(--lrf-opac-teal-border);
+  --zz-rgb: 13, 148, 136;
+  --zz-text-rgb: 13, 148, 136;
 }
 
 /* 🔮 Varyant 5: Purple (Asil Mor) */
-.lrf-zigzag__row--purple .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--purple .lrf-step-list__icon {
-  background-color: var(--lrf-color-purple);
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(124, 58, 237, 0.25),
-    0 4px 12px rgba(124, 58, 237, 0.15);
-}
-.lrf-zigzag__row--purple .lrf-zigzag__tip-box {
-  background-color: var(--lrf-opac-purple-bg);
-  border-color: var(--lrf-opac-purple-border);
-}
-
-.lrf-zigzag__row--purple .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: var(--lrf-opac-purple-soft);
-  color: var(--lrf-color-purple);
-  border-color: var(--lrf-opac-purple-border);
-}
-
-.lrf-zigzag__row--purple .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--purple .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--purple .lrf-zigzag__list-icon {
-  color: var(--lrf-color-purple);
-}
-.lrf-zigzag__row--purple:hover .lrf-zigzag__media,
-.lrf-zigzag__row--purple.in-view .lrf-zigzag__media {
-  border-color: var(--lrf-color-purple);
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(124, 58, 237, 0.25),
-    0 16px 32px -10px rgba(124, 58, 237, 0.1);
+.lrf-zigzag__row--purple {
+  --zz-accent: var(--lrf-color-purple);
+  --zz-text: var(--lrf-color-purple);
+  --zz-bg: var(--lrf-opac-purple-bg);
+  --zz-soft: var(--lrf-opac-purple-soft);
+  --zz-border: var(--lrf-opac-purple-border);
+  --zz-rgb: 124, 58, 237;
+  --zz-text-rgb: 124, 58, 237;
 }
 
 /* ── 4. ESNEK ARA KATMAN BİLEŞENLERİ VE LİSTE MOTORLARI ── */
@@ -2609,10 +2550,6 @@ svg,
    🏆 LRF SAFKAN BEM GRID-SECTION MOTORU (LOKAL VE TEMİZ SÜRÜM)
    ========================================================================== */
 
-.lrf-grid-section--flush-bottom {
-  padding-bottom: 0;
-}
-
 .lrf-grid-section {
   max-width: 1400px;
   width: 100%;
@@ -2625,6 +2562,15 @@ svg,
   box-sizing: border-box;
 }
 
+.lrf-grid-section--flush-bottom {
+  padding-bottom: 0;
+}
+
+/* Ardışık beyaz bölümlerde çift padding (80px + 80px) yığılmasını önle */
+:is(.lrf-premium-section, .lrf-grid-section, .lrf-faq-section) + :is(.lrf-premium-section, .lrf-grid-section, .lrf-faq-section) {
+  padding-top: clamp(16px, 2vw, 24px);
+}
+
 .lrf-grid-matrix {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
@@ -2634,20 +2580,17 @@ svg,
 }
 
 /* Akordiyonlu kartlarda kapalı yükseklik JS ile dinamik eşitlenir; açılan kart bağımsız uzar */
-.lrf-grid-matrix:has(.lrf-jig-card__panel, .lrf-fish-card__panel),
-.lrf-grid-matrix--start {
+.lrf-grid-matrix:has(.lrf-jig-card__panel, .lrf-fish-card__panel) {
   align-items: start;
 }
 
-.lrf-grid-matrix:has(.lrf-jig-card__panel, .lrf-fish-card__panel) > .lrf-grid-card,
-.lrf-grid-matrix--start > .lrf-grid-card {
+.lrf-grid-matrix:has(.lrf-jig-card__panel, .lrf-fish-card__panel) > .lrf-grid-card {
   height: auto;
   min-height: var(--lrf-acc-card-min-h, auto);
 }
 
 @media (max-width: 600px) {
-  .lrf-grid-matrix:has(.lrf-jig-card__panel, .lrf-fish-card__panel) > .lrf-grid-card,
-  .lrf-grid-matrix--start > .lrf-grid-card {
+  .lrf-grid-matrix:has(.lrf-jig-card__panel, .lrf-fish-card__panel) > .lrf-grid-card {
     min-height: 0;
   }
 }
@@ -3347,7 +3290,7 @@ svg,
   background-color: rgba(0, 119, 182, 0.08);
 }
 .lrf-layers-row--bottom {
-  background-color: rgba(124, 58, 237, 0.06);
+  background-color: rgba(124, 58, 237, 0.08);
 }
 
 .lrf-layers-row__icon-box {
@@ -3410,7 +3353,7 @@ svg,
 
 .lrf-layers-row--bottom:hover,
 .lrf-layers-row--bottom.in-view {
-  background-color: rgba(124, 58, 237, 0.11);
+  background-color: rgba(124, 58, 237, 0.13);
   box-shadow: inset 4px 0 0 var(--lrf-color-purple);
 }
 .lrf-layers-row--bottom:hover .lrf-layers-row__icon-box,
@@ -4312,6 +4255,26 @@ svg,
   box-sizing: border-box;
 }
 
+@media (min-width: 960px) {
+  .lrf-footer__grid {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(48px, 6vw, 88px);
+  }
+  .lrf-footer__col {
+    flex: 0 0 auto;
+  }
+  .lrf-footer__col:nth-child(1) {
+    width: 290px;
+  }
+  .lrf-footer__col:nth-child(2) {
+    margin-left: auto;
+  }
+  .lrf-footer__col:nth-child(3) {
+    margin-right: auto;
+  }
+}
+
 .lrf-footer__col {
   display: flex;
   flex-direction: column;
@@ -4320,7 +4283,10 @@ svg,
 
 .lrf-footer__logo-wrap {
   margin-bottom: 20px;
-  display: inline-block;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 290px;
 }
 
 .lrf-footer__logo-img {
@@ -4335,8 +4301,10 @@ svg,
   font-weight: 600;
   color: rgba(255, 255, 255, 0.95);
   line-height: 1.6;
+  width: 100%;
   max-width: 290px;
   margin: 0;
+  text-align: center;
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
 }
 
@@ -4388,6 +4356,46 @@ svg,
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
 }
 
+.lrf-footer__social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 290px;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.lrf-footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: var(--lrf-color-bg);
+  transition:
+    background-color var(--lrf-transition-fast),
+    border-color var(--lrf-transition-fast),
+    transform var(--lrf-transition-fast),
+    color var(--lrf-transition-fast);
+}
+
+.lrf-footer__social-link svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.lrf-footer__social-link:hover {
+  background-color: var(--lrf-color-bg);
+  border-color: var(--lrf-color-bg);
+  color: var(--lrf-color-cyan-hover);
+  transform: translateY(-2px);
+}
+
 .lrf-footer__bottom {
   max-width: 1400px;
   width: 100%;
@@ -4412,6 +4420,12 @@ svg,
 }
 
 .lrf-footer__legal-link {
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
   color: var(--lrf-color-bg);
   font-weight: 700;
   padding: 2px 6px;
@@ -4979,51 +4993,30 @@ div[tabindex="-1"]:focus {
   }
 }
 /* ==========================================================================
-   🎨 AKADEMİ ZIGZAG & VIDEO FACADE EK RENK VARYANTLARI (MEVCUT BADGE PALETİYLE UYUMLU)
+   🎨 AKADEMİ ZIGZAG & VIDEO FACADE EK RENK VARYANTLARI (:ROOT İLE TAM SENKRON)
    ========================================================================== */
 
-/* 🔴 Varyant 6: Red (Kırmızı — Mevcut .lrf-badge--red ile tam senkron) */
-.lrf-zigzag__row--red .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--red .lrf-step-list__icon {
-  background-color: var(--lrf-color-red);
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(220, 38, 38, 0.22),
-    0 4px 12px rgba(220, 38, 38, 0.16);
-}
-.lrf-zigzag__row--red .lrf-zigzag__tip-box {
-  background-color: var(--lrf-opac-red-bg);
-  border-color: var(--lrf-opac-red-border);
-}
-.lrf-zigzag__row--red .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: var(--lrf-opac-red-soft);
-  color: var(--lrf-color-red);
-  border-color: var(--lrf-opac-red-border);
-}
-.lrf-zigzag__row--red .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--red .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--red .lrf-zigzag__list-icon {
-  color: var(--lrf-color-red);
+/* 🔴 Varyant 6: Red (Kırmızı) */
+.lrf-zigzag__row--red {
+  --zz-accent: var(--lrf-color-red);
+  --zz-text: var(--lrf-color-red);
+  --zz-bg: var(--lrf-opac-red-bg);
+  --zz-soft: var(--lrf-opac-red-soft);
+  --zz-border: var(--lrf-opac-red-border);
+  --zz-rgb: 220, 38, 38;
+  --zz-text-rgb: 220, 38, 38;
 }
 .lrf-zigzag__tip-box--danger,
 .lrf-zigzag__row--red .lrf-zigzag__tip-box--danger {
-  background-color: rgba(220, 38, 38, 0.07);
-  border-color: rgba(220, 38, 38, 0.35);
+  background-color: var(--lrf-opac-red-bg);
+  border-color: var(--lrf-opac-red-border);
   color: var(--lrf-color-dark);
 }
 .lrf-zigzag__tip-box--danger .lrf-zigzag__tip-box-icon,
 .lrf-zigzag__tip-box--danger strong,
 .lrf-zigzag__row--red .lrf-zigzag__tip-box--danger .lrf-zigzag__tip-box-icon,
 .lrf-zigzag__row--red .lrf-zigzag__tip-box--danger strong {
-  color: #b91c1c;
-}
-.lrf-zigzag__row--red:hover .lrf-zigzag__media,
-.lrf-zigzag__row--red.in-view .lrf-zigzag__media {
-  border-color: var(--lrf-color-red);
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(220, 38, 38, 0.25),
-    0 16px 32px -10px rgba(220, 38, 38, 0.12);
+  color: var(--lrf-color-red-dark);
 }
 .lrf-video-facade--red {
   background: linear-gradient(135deg, #240d11 0%, #5c161e 52%, #dc2626 100%);
@@ -5036,254 +5029,127 @@ div[tabindex="-1"]:focus {
     0 18px 36px rgba(15, 23, 42, 0.55);
 }
 
-/* 🌸 Varyant 7: Pink (Pembe — Mevcut .lrf-badge--pink ile tam senkron) */
-.lrf-zigzag__row--pink .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--pink .lrf-step-list__icon {
-  background-color: #be185d;
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(236, 72, 153, 0.24),
-    0 4px 12px rgba(236, 72, 153, 0.16);
-}
-.lrf-zigzag__row--pink .lrf-zigzag__tip-box {
-  background-color: rgba(236, 72, 153, 0.05);
-  border-color: rgba(236, 72, 153, 0.22);
-}
-.lrf-zigzag__row--pink .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: rgba(236, 72, 153, 0.12);
-  color: #be185d;
-  border-color: rgba(236, 72, 153, 0.2);
-}
-.lrf-zigzag__row--pink .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--pink .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--pink .lrf-zigzag__list-icon {
-  color: #be185d;
-}
-.lrf-zigzag__row--pink:hover .lrf-zigzag__media,
-.lrf-zigzag__row--pink.in-view .lrf-zigzag__media {
-  border-color: #be185d;
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(236, 72, 153, 0.25),
-    0 16px 32px -10px rgba(236, 72, 153, 0.12);
+/* 🌸 Varyant 7: Pink (Pembe) */
+.lrf-zigzag__row--pink {
+  --zz-accent: var(--lrf-color-pink);
+  --zz-text: var(--lrf-color-pink);
+  --zz-bg: var(--lrf-opac-pink-bg);
+  --zz-soft: var(--lrf-opac-pink-soft);
+  --zz-border: var(--lrf-opac-pink-border);
+  --zz-rgb: 236, 72, 153;
+  --zz-text-rgb: 190, 24, 93;
 }
 .lrf-video-facade--pink {
   background: linear-gradient(135deg, #250e1c 0%, #59163c 52%, #be185d 100%);
 }
 .lrf-video-facade--pink:hover .lrf-video-facade__play,
 .lrf-video-facade--pink.in-view .lrf-video-facade__play {
-  background-color: #be185d;
+  background-color: var(--lrf-color-pink);
   box-shadow:
     0 0 0 14px rgba(236, 72, 153, 0.32),
     0 18px 36px rgba(15, 23, 42, 0.55);
 }
 
-/* 🏅 Varyant 8: Gold (Altın Kehribar — Mevcut .lrf-badge--gold ile tam senkron) */
-.lrf-zigzag__row--gold .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--gold .lrf-step-list__icon {
-  background-color: #b45309;
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(217, 119, 6, 0.24),
-    0 4px 12px rgba(217, 119, 6, 0.16);
-}
-.lrf-zigzag__row--gold .lrf-zigzag__tip-box {
-  background-color: rgba(217, 119, 6, 0.05);
-  border-color: rgba(217, 119, 6, 0.25);
-}
-.lrf-zigzag__row--gold .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: rgba(217, 119, 6, 0.12);
-  color: #b45309;
-  border-color: rgba(217, 119, 6, 0.25);
-}
-.lrf-zigzag__row--gold .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--gold .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--gold .lrf-zigzag__list-icon {
-  color: #b45309;
-}
-.lrf-zigzag__row--gold:hover .lrf-zigzag__media,
-.lrf-zigzag__row--gold.in-view .lrf-zigzag__media {
-  border-color: #b45309;
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(217, 119, 6, 0.25),
-    0 16px 32px -10px rgba(217, 119, 6, 0.12);
+/* 🏅 Varyant 8: Gold (Altın Kehribar) */
+.lrf-zigzag__row--gold {
+  --zz-accent: var(--lrf-color-gold);
+  --zz-text: var(--lrf-color-gold);
+  --zz-bg: var(--lrf-opac-gold-bg);
+  --zz-soft: var(--lrf-opac-gold-soft);
+  --zz-border: var(--lrf-opac-gold-border);
+  --zz-rgb: 217, 119, 6;
+  --zz-text-rgb: 180, 83, 9;
 }
 .lrf-video-facade--gold {
   background: linear-gradient(135deg, #21170a 0%, #52310a 52%, #b45309 100%);
 }
 .lrf-video-facade--gold:hover .lrf-video-facade__play,
 .lrf-video-facade--gold.in-view .lrf-video-facade__play {
-  background-color: #b45309;
+  background-color: var(--lrf-color-gold);
   box-shadow:
     0 0 0 14px rgba(217, 119, 6, 0.32),
     0 18px 36px rgba(15, 23, 42, 0.55);
 }
 
-/* 🍋 Varyant 9: Chartreuse (Fıstık Yeşili — Mevcut .lrf-badge--chartreuse ile tam senkron) */
-.lrf-zigzag__row--chartreuse .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--chartreuse .lrf-step-list__icon {
-  background-color: #4d7c0f;
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(212, 239, 68, 0.35),
-    0 4px 12px rgba(77, 124, 15, 0.18);
-}
-.lrf-zigzag__row--chartreuse .lrf-zigzag__tip-box {
-  background-color: rgba(212, 239, 68, 0.08);
-  border-color: rgba(212, 239, 68, 0.38);
-}
-.lrf-zigzag__row--chartreuse .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: rgba(212, 239, 68, 0.15);
-  color: #4d7c0f;
-  border-color: rgba(212, 239, 68, 0.25);
-}
-.lrf-zigzag__row--chartreuse .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--chartreuse .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--chartreuse .lrf-zigzag__list-icon {
-  color: #4d7c0f;
-}
-.lrf-zigzag__row--chartreuse:hover .lrf-zigzag__media,
-.lrf-zigzag__row--chartreuse.in-view .lrf-zigzag__media {
-  border-color: #4d7c0f;
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(77, 124, 15, 0.25),
-    0 16px 32px -10px rgba(212, 239, 68, 0.22);
+/* 🍋 Varyant 9: Chartreuse (Fıstık Yeşili) */
+.lrf-zigzag__row--chartreuse {
+  --zz-accent: var(--lrf-color-chartreuse);
+  --zz-text: var(--lrf-color-chartreuse);
+  --zz-bg: var(--lrf-opac-chartreuse-bg);
+  --zz-soft: var(--lrf-opac-chartreuse-soft);
+  --zz-border: var(--lrf-opac-chartreuse-border);
+  --zz-rgb: 132, 204, 22;
+  --zz-text-rgb: 77, 124, 15;
 }
 .lrf-video-facade--chartreuse {
   background: linear-gradient(135deg, #131f08 0%, #2b450b 52%, #4d7c0f 100%);
 }
 .lrf-video-facade--chartreuse:hover .lrf-video-facade__play,
 .lrf-video-facade--chartreuse.in-view .lrf-video-facade__play {
-  background-color: #4d7c0f;
+  background-color: var(--lrf-color-chartreuse);
   box-shadow:
-    0 0 0 14px rgba(212, 239, 68, 0.34),
+    0 0 0 14px rgba(132, 204, 22, 0.32),
     0 18px 36px rgba(15, 23, 42, 0.55);
 }
 
-/* 🌌 Varyant 10: Black-Blue (Derin Lacivert — Mevcut .lrf-badge--black-blue ile tam senkron) */
-.lrf-zigzag__row--black-blue .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--black-blue .lrf-step-list__icon {
-  background-color: #1e3a8a;
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(30, 58, 138, 0.22),
-    0 4px 12px rgba(30, 58, 138, 0.16);
-}
-.lrf-zigzag__row--black-blue .lrf-zigzag__tip-box {
-  background-color: rgba(15, 23, 42, 0.04);
-  border-color: rgba(30, 58, 138, 0.22);
-}
-.lrf-zigzag__row--black-blue .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: rgba(15, 23, 42, 0.08);
-  color: #1e3a8a;
-  border-color: rgba(30, 58, 138, 0.25);
-}
-.lrf-zigzag__row--black-blue .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--black-blue .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--black-blue .lrf-zigzag__list-icon {
-  color: #1e3a8a;
-}
-.lrf-zigzag__row--black-blue:hover .lrf-zigzag__media,
-.lrf-zigzag__row--black-blue.in-view .lrf-zigzag__media {
-  border-color: #1e3a8a;
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.14),
-    0 12px 24px -8px rgba(30, 58, 138, 0.26),
-    0 16px 32px -10px rgba(30, 58, 138, 0.12);
+/* 🌌 Varyant 10: Black-Blue (Derin Lacivert) */
+.lrf-zigzag__row--black-blue {
+  --zz-accent: var(--lrf-color-black-blue);
+  --zz-text: var(--lrf-color-black-blue);
+  --zz-bg: var(--lrf-opac-black-blue-bg);
+  --zz-soft: var(--lrf-opac-black-blue-soft);
+  --zz-border: var(--lrf-opac-black-blue-border);
+  --zz-rgb: 30, 58, 138;
+  --zz-text-rgb: 30, 58, 138;
 }
 .lrf-video-facade--black-blue {
   background: linear-gradient(135deg, #090f24 0%, #162657 52%, #1e3a8a 100%);
 }
 .lrf-video-facade--black-blue:hover .lrf-video-facade__play,
 .lrf-video-facade--black-blue.in-view .lrf-video-facade__play {
-  background-color: #1e3a8a;
+  background-color: var(--lrf-color-black-blue);
   box-shadow:
-    0 0 0 14px rgba(30, 58, 138, 0.34),
+    0 0 0 14px rgba(30, 58, 138, 0.32),
     0 18px 36px rgba(15, 23, 42, 0.55);
 }
 
-/* ✨ Varyant 11: Glow (Fosfor Yeşili — Mevcut .lrf-badge--glow ile tam senkron) */
-.lrf-zigzag__row--glow .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--glow .lrf-step-list__icon {
-  background-color: #166534;
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(34, 197, 94, 0.28),
-    0 4px 12px rgba(34, 197, 94, 0.2);
-}
-.lrf-zigzag__row--glow .lrf-zigzag__tip-box {
-  background-color: rgba(34, 197, 94, 0.06);
-  border-color: rgba(34, 197, 94, 0.28);
-}
-.lrf-zigzag__row--glow .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: rgba(34, 197, 94, 0.1);
-  color: #166534;
-  border-color: rgba(34, 197, 94, 0.3);
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.15);
-}
-.lrf-zigzag__row--glow .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--glow .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--glow .lrf-zigzag__list-icon {
-  color: #166534;
-}
-.lrf-zigzag__row--glow:hover .lrf-zigzag__media,
-.lrf-zigzag__row--glow.in-view .lrf-zigzag__media {
-  border-color: #166534;
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(34, 197, 94, 0.26),
-    0 16px 32px -10px rgba(34, 197, 94, 0.16);
+/* ✨ Varyant 11: Glow (Fosfor Yeşili) */
+.lrf-zigzag__row--glow {
+  --zz-accent: var(--lrf-color-glow);
+  --zz-text: var(--lrf-color-glow);
+  --zz-bg: var(--lrf-opac-glow-bg);
+  --zz-soft: var(--lrf-opac-glow-soft);
+  --zz-border: var(--lrf-opac-glow-border);
+  --zz-rgb: 34, 197, 94;
+  --zz-text-rgb: 22, 101, 52;
 }
 .lrf-video-facade--glow {
   background: linear-gradient(135deg, #071b10 0%, #0e3b20 52%, #166534 100%);
 }
 .lrf-video-facade--glow:hover .lrf-video-facade__play,
 .lrf-video-facade--glow.in-view .lrf-video-facade__play {
-  background-color: #166534;
+  background-color: var(--lrf-color-glow);
   box-shadow:
     0 0 0 14px rgba(34, 197, 94, 0.32),
     0 18px 36px rgba(15, 23, 42, 0.55);
 }
 
-/* 🪵 Varyant 12: Natural-Brown (Toprak Kahve — Mevcut .lrf-badge--natural-brown ile tam senkron) */
-.lrf-zigzag__row--natural-brown .lrf-zigzag__icon-badge--baslangic,
-.lrf-zigzag__row--natural-brown .lrf-step-list__icon {
-  background-color: #6d4c41;
-  color: var(--lrf-color-bg);
-  box-shadow:
-    0 0 0 4px rgba(140, 96, 61, 0.24),
-    0 4px 12px rgba(140, 96, 61, 0.16);
-}
-.lrf-zigzag__row--natural-brown .lrf-zigzag__tip-box {
-  background-color: rgba(140, 96, 61, 0.06);
-  border-color: rgba(140, 96, 61, 0.24);
-}
-.lrf-zigzag__row--natural-brown .lrf-zigzag__badge-wrap .lrf-badge {
-  background-color: rgba(140, 96, 61, 0.12);
-  color: #6d4c41;
-  border-color: rgba(140, 96, 61, 0.25);
-}
-.lrf-zigzag__row--natural-brown .lrf-zigzag__tip-box strong,
-.lrf-zigzag__row--natural-brown .lrf-zigzag__tip-box-icon,
-.lrf-zigzag__row--natural-brown .lrf-zigzag__list-icon {
-  color: #6d4c41;
-}
-.lrf-zigzag__row--natural-brown:hover .lrf-zigzag__media,
-.lrf-zigzag__row--natural-brown.in-view .lrf-zigzag__media {
-  border-color: #6d4c41;
-  box-shadow:
-    0 30px 50px -15px rgba(15, 23, 42, 0.12),
-    0 12px 24px -8px rgba(140, 96, 61, 0.25),
-    0 16px 32px -10px rgba(140, 96, 61, 0.12);
+/* 🪵 Varyant 12: Natural-Brown (Toprak Kahve) */
+.lrf-zigzag__row--natural-brown {
+  --zz-accent: var(--lrf-color-natural-brown);
+  --zz-text: var(--lrf-color-natural-brown);
+  --zz-bg: var(--lrf-opac-natural-brown-bg);
+  --zz-soft: var(--lrf-opac-natural-brown-soft);
+  --zz-border: var(--lrf-opac-natural-brown-border);
+  --zz-rgb: 140, 96, 61;
+  --zz-text-rgb: 109, 76, 65;
 }
 .lrf-video-facade--natural-brown {
   background: linear-gradient(135deg, #1c1310 0%, #3d2820 52%, #6d4c41 100%);
 }
 .lrf-video-facade--natural-brown:hover .lrf-video-facade__play,
 .lrf-video-facade--natural-brown.in-view .lrf-video-facade__play {
-  background-color: #6d4c41;
+  background-color: var(--lrf-color-natural-brown);
   box-shadow:
     0 0 0 14px rgba(140, 96, 61, 0.32),
     0 18px 36px rgba(15, 23, 42, 0.55);
@@ -5724,15 +5590,8 @@ div[tabindex="-1"]:focus {
 }
 
 /* ==========================================================================
-   🛡️ DAR MOBİL ROZET KIRILIMI & FOOTER ÇEREZ TERCİH BUTONU SIFIRLAMASI
+   🛡️ DAR MOBİL ROZET KIRILIMI
    ========================================================================== */
-.lrf-cookie-manage-btn {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  cursor: pointer;
-}
 
 @media (max-width: 480px) {
   .lrf-badge {
