@@ -1888,6 +1888,21 @@ svg,
   background-color: var(--lrf-opac-teal-bg);
 }
 
+.lrf-tab-system-desc-box--jig {
+  border-color: var(--lrf-opac-orange-border);
+  background-color: var(--lrf-opac-orange-bg);
+}
+
+.lrf-tab-system-desc-box--hard {
+  border-color: var(--lrf-opac-blue-border);
+  background-color: var(--lrf-opac-blue-bg);
+}
+
+.lrf-tab-system-desc-box--surface {
+  border-color: var(--lrf-opac-cyan-border);
+  background-color: var(--lrf-opac-cyan-bg);
+}
+
 /* ── F. TWIN-ROW KART İÇ MİMARİ MOTORU ── */
 .lrf-tab-system-card__twin-row {
   display: flex;
@@ -4458,6 +4473,34 @@ svg,
 }
 
 @media (max-width: 768px) {
+  .lrf-footer__grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 32px;
+  }
+  .lrf-footer__col {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+  .lrf-footer__menu {
+    align-items: center;
+  }
+  .lrf-footer__menu li {
+    display: flex;
+    justify-content: center;
+  }
+  .lrf-footer__link {
+    justify-content: center;
+  }
+  .lrf-footer__link:hover {
+    transform: none;
+  }
+  .lrf-footer__contact-note {
+    margin-left: auto;
+    margin-right: auto;
+  }
   .lrf-footer__bottom {
     flex-direction: column;
     text-align: center;

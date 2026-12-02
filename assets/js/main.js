@@ -933,7 +933,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ==========================================================================
    🧭 PRATİK BİLGİLER: CANLI MERA ANALİZİ, AY EVRESİ VE ÇANTA LİSTESİ MOTORU
    ========================================================================== */
-  {
+  (() => {
   /* ── 1. AY EVRESİ & GECE RENGİ HESAPLAYICISI (SAF JS - SIFIR AĞ İSTEĞİ) ── */
   const moonEmojiEl = document.getElementById("lrfMoonEmoji");
   const moonDateEl = document.getElementById("lrfMoonDate");
@@ -1263,12 +1263,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
-  }
+  })();
 
 /* ==========================================================================
    💬 LRF AKADEMİ: 100 PAGESPEED LAZY LOAD GISCUS YORUM MOTORU
    ========================================================================== */
-  {
+  (() => {
   const giscusContainer = document.querySelector(".lrf-giscus-wrapper .giscus");
   if (!giscusContainer) return;
 
@@ -1313,12 +1313,12 @@ document.addEventListener("DOMContentLoaded", () => {
   } else {
     loadGiscusEngine();
   }
-  }
+  })();
 
 /* ==========================================================================
    🎬 PRATİK BİLGİLER: 3 AŞAMALI SİNEMATİK FİNAL & SIFIR KB WEB AUDIO AMBİYANSI
    ========================================================================== */
-  {
+  (() => {
   const closingSection = document.getElementById("lrfClosingStage");
   if (!closingSection) return;
 
@@ -1638,12 +1638,12 @@ document.addEventListener("DOMContentLoaded", () => {
       syncAmbientButtonUI(false);
     }
   });
-  }
+  })();
 
 /* ==========================================================================
    ⬆️ TÜM SAYFALAR: YUKARI ÇIK (BACK-TO-TOP) OK BUTONU MOTORU
    ========================================================================== */
-  {
+  (() => {
   if (document.querySelector(".lrf-back-to-top")) return;
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1681,5 +1681,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   updateBackToTop();
-  }
+  })();
 });
