@@ -5716,3 +5716,387 @@ div[tabindex="-1"]:focus {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   📍 KİŞİSEL MERA HARİTASI & HIZLI SAHA HESAPLAYICILARI (SIFIR BAĞIMLILIK)
+   ========================================================================== */
+.lrf-spot-map-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.lrf-spot-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lrf-spot-map-presets {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lrf-spot-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 800 / 380;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--lrf-color-border);
+  cursor: crosshair;
+  user-select: none;
+  background-color: #e0f2fe;
+}
+
+.lrf-calc-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.lrf-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lrf-calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lrf-calc-field--full {
+  width: 100%;
+}
+
+.lrf-calc-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-calc-field input,
+.lrf-calc-field select,
+.lrf-calc-field textarea {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--lrf-color-dark);
+  background-color: var(--lrf-color-bg);
+  border: 1.5px solid var(--lrf-color-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color var(--lrf-transition-fast);
+}
+
+.lrf-calc-field input:focus,
+.lrf-calc-field select:focus,
+.lrf-calc-field textarea:focus {
+  outline: none;
+  border-color: var(--lrf-color-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.16);
+}
+
+.lrf-import-label {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lrf-saved-spots {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  text-align: left;
+}
+
+.lrf-saved-spot-card {
+  background-color: var(--lrf-color-bg);
+  border: 1px solid var(--lrf-color-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lrf-saved-spot-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lrf-saved-spot-card__title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lrf-color-dark);
+  margin: 0;
+}
+
+.lrf-saved-spot-card__meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lrf-color-blue);
+  margin: 0;
+}
+
+.lrf-saved-spot-card__note {
+  font-size: 13.5px;
+  color: var(--lrf-color-slate-tok);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.lrf-saved-spot-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.lrf-saved-spot-card__btn {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--lrf-color-border);
+  background-color: var(--lrf-color-bg);
+  color: var(--lrf-color-dark);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--lrf-transition-fast), border-color var(--lrf-transition-fast);
+}
+
+.lrf-saved-spot-card__btn:hover {
+  border-color: var(--lrf-color-cyan);
+  background-color: rgba(0, 188, 212, 0.08);
+}
+
+.lrf-saved-spot-card__btn--danger {
+  color: var(--lrf-color-red);
+}
+
+.lrf-saved-spot-card__btn--danger:hover {
+  border-color: var(--lrf-color-red);
+  background-color: rgba(220, 38, 38, 0.08);
+}
+
+.lrf-calc-card {
+  text-align: left;
+  justify-content: space-between;
+}
+
+.lrf-calc-result {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: rgba(0, 188, 212, 0.06);
+  border: 1px solid rgba(0, 188, 212, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lrf-calc-result--teal {
+  background-color: rgba(13, 148, 136, 0.06);
+  border-color: rgba(13, 148, 136, 0.25);
+}
+
+.lrf-calc-result__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--lrf-color-slate-tok);
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+  padding-bottom: 6px;
+}
+
+.lrf-calc-result__row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.lrf-calc-result__row strong {
+  color: var(--lrf-color-dark);
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .lrf-calc-grid {
+    grid-template-columns: 1fr;
+  }
+  .lrf-calc-result__row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .lrf-calc-result__row strong {
+    text-align: left;
+  }
+}
+
+
+/* ==========================================================================
+   🗺️ GERÇEK HARİTA (ON-DEMAND LEAFLET + UYDU/KIYI) STİLLERİ
+   ========================================================================== */
+.lrf-spot-canvas--leaflet {
+  aspect-ratio: auto;
+  height: 420px;
+  cursor: default;
+  z-index: 1;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e2e8f0 100%);
+}
+
+.lrf-leaflet-mount {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.lrf-map-facade {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(0, 188, 212, 0.14), transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(0, 119, 182, 0.14), transparent 55%),
+    rgba(248, 250, 252, 0.92);
+  backdrop-filter: blur(2px);
+}
+
+.lrf-map-facade.is-hidden {
+  display: none;
+}
+
+.lrf-map-facade__box {
+  max-width: 440px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.lrf-map-facade__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-map-facade__desc {
+  margin: 0 0 4px 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-leaflet-pin-icon {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.45));
+}
+
+.lrf-leaflet-pin-icon--saved {
+  font-size: 22px;
+}
+
+.lrf-spot-canvas--leaflet .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  font-family: inherit;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-spot-canvas--leaflet .leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .lrf-spot-canvas--leaflet {
+    height: 340px;
+  }
+}
+
+
+/* ==========================================================================
+   🛠️ LEAFLET HASSASİYET & KART HOVER ÇAKIŞMA DÜZELTMELERİ (V3)
+   ========================================================================== */
+.lrf-tool-card--map,
+.lrf-tool-card--map:hover,
+.lrf-tool-card--map.in-view {
+  transform: none !important;
+}
+
+.lrf-spot-map-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lrf-spot-canvas--leaflet .leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  cursor: crosshair;
+}
+
+.lrf-spot-canvas--leaflet .leaflet-container img,
+.lrf-spot-canvas--leaflet .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.lrf-spot-canvas--leaflet .leaflet-container svg {
+  width: auto;
+  height: auto;
+  max-width: none !important;
+}
+
+.lrf-leaflet-saved-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lrf-color-blue);
+  color: #ffffff;
+  border: 2.5px solid #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.4);
+}
