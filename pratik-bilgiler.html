@@ -268,16 +268,42 @@
                   <label for="lrfCitySelect" class="lrf-sr-only">Veya popüler kıyı şehri seç</label>
                   <select id="lrfCitySelect" class="lrf-tool-select" aria-label="Popüler kıyı şehri seç">
                     <option value="">Veya Şehir Seç (Konumsuz)</option>
-                    <option value="41.0422,29.0083">İstanbul (Boğaz / Marmara)</option>
-                    <option value="38.4237,27.1428">İzmir (Körfez / Ege)</option>
-                    <option value="36.8841,30.7056">Antalya (Akdeniz)</option>
-                    <option value="36.8121,34.6415">Mersin (Akdeniz)</option>
-                    <option value="40.1553,26.4142">Çanakkale (Boğaz)</option>
-                    <option value="39.5835,26.9255">Balıkesir (Akçay / Edremit)</option>
-                    <option value="37.0344,27.4305">Muğla (Bodrum)</option>
-                    <option value="40.3761,28.8822">Bursa (Mudanya)</option>
-                    <option value="41.2867,36.3300">Samsun (Karadeniz)</option>
-                    <option value="41.0015,39.7178">Trabzon (Karadeniz)</option>
+                    <optgroup label="Marmara">
+                      <option value="41.0422,29.0083">İstanbul (Boğaz / Marmara)</option>
+                      <option value="40.3761,28.8822">Bursa (Mudanya / Gemlik)</option>
+                      <option value="40.1553,26.4142">Çanakkale (Boğaz)</option>
+                      <option value="40.7250,26.0825">Edirne (Saros / Enez)</option>
+                      <option value="40.7654,29.9408">Kocaeli (Körfez / Kandıra)</option>
+                      <option value="40.9780,27.5110">Tekirdağ (Marmara)</option>
+                      <option value="40.6550,29.2769">Yalova (Marmara)</option>
+                    </optgroup>
+                    <optgroup label="Ege">
+                      <option value="38.4237,27.1428">İzmir (Körfez / Ege)</option>
+                      <option value="37.8579,27.2610">Aydın (Kuşadası / Didim)</option>
+                      <option value="39.5835,26.9255">Balıkesir (Akçay / Edremit)</option>
+                      <option value="37.0344,27.4305">Muğla (Bodrum / Fethiye)</option>
+                    </optgroup>
+                    <optgroup label="Akdeniz">
+                      <option value="36.8841,30.7056">Antalya (Akdeniz)</option>
+                      <option value="36.5653,35.3831">Adana (Karataş / Yumurtalık)</option>
+                      <option value="36.5872,36.1735">Hatay (İskenderun / Samandağ)</option>
+                      <option value="36.8121,34.6415">Mersin (Akdeniz)</option>
+                    </optgroup>
+                    <optgroup label="Karadeniz">
+                      <option value="41.3908,41.4189">Artvin (Hopa / Arhavi)</option>
+                      <option value="41.7463,32.3863">Bartın (Amasra)</option>
+                      <option value="41.0886,31.1239">Düzce (Akçakoca)</option>
+                      <option value="40.9128,38.3895">Giresun (Karadeniz)</option>
+                      <option value="41.9747,33.7608">Kastamonu (İnebolu)</option>
+                      <option value="41.8744,27.9839">Kırklareli (İğneada)</option>
+                      <option value="40.9839,37.8764">Ordu (Karadeniz)</option>
+                      <option value="41.0201,40.5234">Rize (Karadeniz)</option>
+                      <option value="41.0975,30.6908">Sakarya (Karasu)</option>
+                      <option value="41.2867,36.3300">Samsun (Karadeniz)</option>
+                      <option value="42.0231,35.1531">Sinop (Karadeniz)</option>
+                      <option value="41.0015,39.7178">Trabzon (Karadeniz)</option>
+                      <option value="41.4564,31.7987">Zonguldak (Karadeniz)</option>
+                    </optgroup>
                   </select>
                 </div>
               </div>
@@ -301,6 +327,20 @@
                 <span class="lrf-spec-card__label">Dalga Yüksekliği</span>
                 <span class="lrf-spec-card__value" id="lrfMetricWave">-- m</span>
               </div>
+            </div>
+
+            <div id="lrfPressureStrip" class="lrf-pressure-strip lrf-pressure-strip--neutral" aria-live="polite">
+              <div class="lrf-pressure-strip__head">
+                <span id="lrfPressureIconWrap" class="lrf-pressure-strip__icon" aria-hidden="true">
+                  <i data-lucide="gauge"></i>
+                </span>
+                <span id="lrfPressureBadge" class="lrf-badge lrf-badge--teal lrf-badge--sm">Veri Bekleniyor</span>
+              </div>
+              <div class="lrf-pressure-strip__top">
+                <span class="lrf-pressure-strip__label">Atmosfer Basıncı (6s Trend):</span>
+                <strong id="lrfMetricPressure" class="lrf-pressure-strip__value">-- hPa</strong>
+              </div>
+              <p id="lrfPressureDesc" class="lrf-pressure-strip__desc">Konum veya şehir seçildiğinde son 6 saatlik basınç değişimi (düşüş/yükseliş) ve balık aktivitesi yorumu burada görünür.</p>
             </div>
 
             <div id="lrfSpotAdvice" class="lrf-tool-advice" aria-live="polite">
@@ -387,12 +427,43 @@
                 <div class="lrf-spot-map-presets">
                   <label for="lrfMapRegionPreset" class="lrf-sr-only">Bölgeye Odaklan</label>
                   <select id="lrfMapRegionPreset" class="lrf-tool-select">
-                    <option value="marmara">İstanbul Boğazı / Marmara</option>
-                    <option value="izmir">İzmir / Ege Kıyıları</option>
-                    <option value="canakkale">Çanakkale Boğazı</option>
-                    <option value="balikesir">Balıkesir (Akçay / Edremit)</option>
-                    <option value="antalya">Antalya / Akdeniz</option>
-                    <option value="samsun">Samsun / Karadeniz</option>
+                    <option value="">Veya Şehir Seç (Konumsuz)</option>
+                    <optgroup label="Marmara">
+                      <option value="41.0422,29.0083">İstanbul (Boğaz / Marmara)</option>
+                      <option value="40.3761,28.8822">Bursa (Mudanya / Gemlik)</option>
+                      <option value="40.1553,26.4142">Çanakkale (Boğaz)</option>
+                      <option value="40.7250,26.0825">Edirne (Saros / Enez)</option>
+                      <option value="40.7654,29.9408">Kocaeli (Körfez / Kandıra)</option>
+                      <option value="40.9780,27.5110">Tekirdağ (Marmara)</option>
+                      <option value="40.6550,29.2769">Yalova (Marmara)</option>
+                    </optgroup>
+                    <optgroup label="Ege">
+                      <option value="38.4237,27.1428">İzmir (Körfez / Ege)</option>
+                      <option value="37.8579,27.2610">Aydın (Kuşadası / Didim)</option>
+                      <option value="39.5835,26.9255">Balıkesir (Akçay / Edremit)</option>
+                      <option value="37.0344,27.4305">Muğla (Bodrum / Fethiye)</option>
+                    </optgroup>
+                    <optgroup label="Akdeniz">
+                      <option value="36.8841,30.7056">Antalya (Akdeniz)</option>
+                      <option value="36.5653,35.3831">Adana (Karataş / Yumurtalık)</option>
+                      <option value="36.5872,36.1735">Hatay (İskenderun / Samandağ)</option>
+                      <option value="36.8121,34.6415">Mersin (Akdeniz)</option>
+                    </optgroup>
+                    <optgroup label="Karadeniz">
+                      <option value="41.3908,41.4189">Artvin (Hopa / Arhavi)</option>
+                      <option value="41.7463,32.3863">Bartın (Amasra)</option>
+                      <option value="41.0886,31.1239">Düzce (Akçakoca)</option>
+                      <option value="40.9128,38.3895">Giresun (Karadeniz)</option>
+                      <option value="41.9747,33.7608">Kastamonu (İnebolu)</option>
+                      <option value="41.8744,27.9839">Kırklareli (İğneada)</option>
+                      <option value="40.9839,37.8764">Ordu (Karadeniz)</option>
+                      <option value="41.0201,40.5234">Rize (Karadeniz)</option>
+                      <option value="41.0975,30.6908">Sakarya (Karasu)</option>
+                      <option value="41.2867,36.3300">Samsun (Karadeniz)</option>
+                      <option value="42.0231,35.1531">Sinop (Karadeniz)</option>
+                      <option value="41.0015,39.7178">Trabzon (Karadeniz)</option>
+                      <option value="41.4564,31.7987">Zonguldak (Karadeniz)</option>
+                    </optgroup>
                   </select>
                   <button type="button" id="lrfPinGpsBtn" class="lrf-tool-btn">
                     <i data-lucide="map-pin" aria-hidden="true"></i>

@@ -1121,7 +1121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     spotStatusEl.classList.remove("lrf-tool-status--error");
     spotStatusEl.textContent = `${label} için Open-Meteo hava ve deniz verileri çekiliyor...`;
 
-    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh&timezone=auto`;
+    const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,pressure_msl&hourly=pressure_msl&past_days=1&forecast_days=1&wind_speed_unit=kmh&timezone=auto`;
     const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height&timezone=auto`;
 
     try {
@@ -1149,6 +1149,74 @@ document.addEventListener("DOMContentLoaded", () => {
       if (windDirEl) windDirEl.textContent = !Number.isNaN(windDir) ? `${getCompassDirection(windDir)} (${Math.round(windDir)}°)` : "--";
       if (tempEl) tempEl.textContent = !Number.isNaN(temp) ? `${temp.toFixed(1)} °C` : "--";
       if (waveEl) waveEl.textContent = waveHeight !== null && !Number.isNaN(waveHeight) ? `${waveHeight.toFixed(2)} m` : "Kıyı dışı / Veri yok";
+
+      const pressureStripEl = document.getElementById("lrfPressureStrip");
+      const pressureValEl = document.getElementById("lrfMetricPressure");
+      const pressureBadgeEl = document.getElementById("lrfPressureBadge");
+      const pressureDescEl = document.getElementById("lrfPressureDesc");
+      const pressureIconWrap = document.getElementById("lrfPressureIconWrap");
+
+      const currentPressure = currentWeather.pressure_msl != null ? Number(currentWeather.pressure_msl) : Number.NaN;
+      let pressureDiff = null;
+
+      if (!Number.isNaN(currentPressure) && weatherData.hourly && Array.isArray(weatherData.hourly.time) && Array.isArray(weatherData.hourly.pressure_msl)) {
+        const curHourPrefix = String(currentWeather.time || "").slice(0, 13);
+        let curIdx = weatherData.hourly.time.findIndex((t) => String(t).startsWith(curHourPrefix));
+        if (curIdx === -1) curIdx = weatherData.hourly.time.length - 1;
+        const prevIdx = Math.max(0, curIdx - 6);
+        const prevVal = Number(weatherData.hourly.pressure_msl[prevIdx]);
+        if (!Number.isNaN(prevVal)) {
+          pressureDiff = currentPressure - prevVal;
+        }
+      }
+
+      if (pressureStripEl && !Number.isNaN(currentPressure)) {
+        pressureStripEl.classList.remove("lrf-pressure-strip--neutral", "lrf-pressure-strip--falling", "lrf-pressure-strip--rising", "lrf-pressure-strip--stable");
+        const diffSign = pressureDiff !== null && pressureDiff > 0 ? "+" : "";
+        const diffText = pressureDiff !== null ? ` (${diffSign}${pressureDiff.toFixed(1)} hPa / 6s)` : "";
+
+        if (pressureValEl) pressureValEl.textContent = `${Math.round(currentPressure)} hPa${diffText}`;
+
+        let iconName = "minus";
+        if (pressureDiff !== null && pressureDiff <= -1.5) {
+          pressureStripEl.classList.add("lrf-pressure-strip--falling");
+          iconName = "trending-down";
+          if (pressureBadgeEl) {
+            pressureBadgeEl.className = "lrf-badge lrf-badge--orange lrf-badge--sm";
+            pressureBadgeEl.textContent = "Basınç Düşüyor • Aktivite Artabilir";
+          }
+          if (pressureDescEl) {
+            pressureDescEl.textContent = "Hava değişimi yaklaşıyor; balıkların (özellikle levrek ve istavrit) beslenme aktivitesi artabilir. Rüzgar artmadan verimli pencereyi değerlendirin.";
+          }
+        } else if (pressureDiff !== null && pressureDiff >= 1.5) {
+          pressureStripEl.classList.add("lrf-pressure-strip--rising");
+          iconName = "trending-up";
+          if (pressureBadgeEl) {
+            pressureBadgeEl.className = "lrf-badge lrf-badge--blue lrf-badge--sm";
+            pressureBadgeEl.textContent = "Basınç Yükseliyor • Seçici Balık";
+          }
+          if (pressureDescEl) {
+            pressureDescEl.textContent = "Hava açıyor ve atmosfer toparlanıyor; balıklar biraz daha dipte ve seçici olabilir. İnce florokarbon lider ve yavaş dip sunumu deneyin.";
+          }
+        } else {
+          pressureStripEl.classList.add("lrf-pressure-strip--stable");
+          iconName = "minus";
+          if (pressureBadgeEl) {
+            pressureBadgeEl.className = "lrf-badge lrf-badge--teal lrf-badge--sm";
+            pressureBadgeEl.textContent = "Basınç Dengeli";
+          }
+          if (pressureDescEl) {
+            pressureDescEl.textContent = "Atmosfer stabil seyrediyor; standart LRF aksiyonları, orta su/dip taraması ve doğal silikon tonları verimli çalışır.";
+          }
+        }
+
+        if (pressureIconWrap) {
+          pressureIconWrap.innerHTML = `<i data-lucide="${iconName}"></i>`;
+          if (window.lucide && typeof window.lucide.createIcons === "function") {
+            window.lucide.createIcons();
+          }
+        }
+      }
 
       const advice = buildLrfTackleAdvice(!Number.isNaN(windSpeed) ? windSpeed : 0, waveHeight);
       if (adviceBadgeEl) {
@@ -1733,15 +1801,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const importInput = document.getElementById("lrfImportSpotsInput");
     const listEl = document.getElementById("lrfSavedSpotsList");
 
-    const PRESETS = {
-      marmara: { lat: 41.0422, lon: 29.0083, zoom: 12, label: "İstanbul Boğazı / Marmara" },
-      izmir: { lat: 38.4237, lon: 27.1428, zoom: 11, label: "İzmir / Ege Kıyıları" },
-      canakkale: { lat: 40.1553, lon: 26.4142, zoom: 11, label: "Çanakkale Boğazı" },
-      balikesir: { lat: 39.5835, lon: 26.9255, zoom: 12, label: "Balıkesir (Akçay / Edremit)" },
-      antalya: { lat: 36.8841, lon: 30.7056, zoom: 11, label: "Antalya / Akdeniz" },
-      samsun: { lat: 41.2867, lon: 36.3300, zoom: 11, label: "Samsun / Karadeniz" },
-    };
-
     let mapInstance = null;
     let activeMarker = null;
     let userAccuracyCircle = null;
@@ -2132,10 +2191,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (regionPreset) {
       regionPreset.addEventListener("change", () => {
-        const p = PRESETS[regionPreset.value];
-        if (!p) return;
-        initRealMap(p.lat, p.lon, p.zoom);
-        setStatus(`${p.label} bölgesine odaklanıldı.`);
+        if (!regionPreset.value) return;
+        const [latStr, lonStr] = regionPreset.value.split(",");
+        const lat = Number(latStr);
+        const lon = Number(lonStr);
+        if (Number.isNaN(lat) || Number.isNaN(lon)) return;
+        const selectedOption = regionPreset.options[regionPreset.selectedIndex];
+        const label = selectedOption ? selectedOption.textContent : "Seçili kıyı";
+        initRealMap(lat, lon, 12);
+        setStatus(`${label} bölgesine odaklanıldı.`);
       });
     }
 
