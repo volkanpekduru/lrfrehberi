@@ -2406,4 +2406,159 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   })();
 
+
+/* ==========================================================================
+   🚩 TÜM SAYFALAR: MİNİ HATA BİLDİR MODALI (SAF JS + OTOMATİK SAYFA URL'Sİ)
+   ========================================================================== */
+  (() => {
+    const triggers = document.querySelectorAll('[data-action="report-error"]');
+    if (triggers.length === 0) return;
+
+    const REPORT_EMAIL = "info@lrfrehberi.com";
+    let backdropEl = null;
+    let lastTriggerEl = null;
+
+    const buildModal = () => {
+      if (backdropEl) return backdropEl;
+
+      backdropEl = document.createElement("div");
+      backdropEl.className = "lrf-report-backdrop";
+      backdropEl.id = "lrfReportBackdrop";
+      backdropEl.setAttribute("role", "dialog");
+      backdropEl.setAttribute("aria-modal", "true");
+      backdropEl.setAttribute("aria-labelledby", "lrfReportModalTitle");
+
+      backdropEl.innerHTML = `
+        <div class="lrf-report-modal">
+          <div class="lrf-report-modal__head">
+            <h3 id="lrfReportModalTitle" class="lrf-report-modal__title">Hata Bildir</h3>
+            <button type="button" class="lrf-report-modal__close" id="lrfReportCloseBtn" aria-label="Pencereyi kapat">&times;</button>
+          </div>
+          <p class="lrf-report-modal__desc">Gramaj, sahte, yasal limit veya harita/araçlarda gördüğün bir hatayı kısaca yaz; sayfa adresi rapora otomatik eklenir.</p>
+          <div id="lrfReportPageUrl" class="lrf-report-modal__url"></div>
+          <form id="lrfReportForm" class="lrf-calc-form" style="margin-top:0;">
+            <div class="lrf-calc-field">
+              <label for="lrfReportCategory">Hata Kategorisi</label>
+              <select id="lrfReportCategory">
+                <option value="Gramaj / Sahte Bilgisi">Gramaj / Sahte Bilgisi</option>
+                <option value="Yasal Boy Limiti">Yasal Boy Limiti</option>
+                <option value="Harita / Hesaplayıcı Aracı">Harita / Hesaplayıcı Aracı</option>
+                <option value="Yazım / Görsel / Bağlantı">Yazım / Görsel / Bağlantı</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+            </div>
+            <div class="lrf-calc-field">
+              <label for="lrfReportMessage">Kısa Açıklama *</label>
+              <textarea id="lrfReportMessage" rows="3" maxlength="500" required placeholder="Örn: İstavrit için önerilen ağırlık / yasal boy değerinde şu detayı fark ettim..."></textarea>
+            </div>
+            <div class="lrf-report-modal__actions">
+              <button type="submit" class="lrf-tool-btn">E-Posta ile Gönder</button>
+              <button type="button" id="lrfReportCopyBtn" class="lrf-report-modal__copy-btn">Metni Kopyala (IG / WP)</button>
+            </div>
+            <p id="lrfReportStatus" class="lrf-report-modal__status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      `;
+
+      document.body.appendChild(backdropEl);
+
+      const closeBtn = backdropEl.querySelector("#lrfReportCloseBtn");
+      const formEl = backdropEl.querySelector("#lrfReportForm");
+      const catEl = backdropEl.querySelector("#lrfReportCategory");
+      const msgEl = backdropEl.querySelector("#lrfReportMessage");
+      const copyBtn = backdropEl.querySelector("#lrfReportCopyBtn");
+      const statusEl = backdropEl.querySelector("#lrfReportStatus");
+
+      const closeModal = () => {
+        backdropEl.classList.remove("is-open");
+        if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+          lastTriggerEl.focus();
+        }
+      };
+
+      const buildReportPayload = () => {
+        const category = catEl ? catEl.value : "Diğer";
+        const message = msgEl ? msgEl.value.trim() : "";
+        const pageUrl = window.location.href;
+        const pageTitle = document.title;
+        const subject = `LRF Rehberi Hata Bildirimi: ${category}`;
+        const body = [
+          "LRF Rehberi - Hata Bildirimi",
+          `Kategori: ${category}`,
+          `Sayfa: ${pageTitle}`,
+          `Adres: ${pageUrl}`,
+          "",
+          "Açıklama:",
+          message || "(Açıklama girilmedi)",
+        ].join("\n");
+        return { subject, body, message };
+      };
+
+      closeBtn.addEventListener("click", closeModal);
+      backdropEl.addEventListener("click", (e) => {
+        if (e.target === backdropEl) closeModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && backdropEl.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
+
+      formEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const { subject, body, message } = buildReportPayload();
+        if (!message) {
+          statusEl.textContent = "Lütfen kısa bir açıklama yazın.";
+          return;
+        }
+        const mailtoUrl = `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        statusEl.textContent = "E-posta taslağı hazırlanıyor...";
+        window.location.href = mailtoUrl;
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const { body, message } = buildReportPayload();
+        if (!message) {
+          statusEl.textContent = "Kopyalamak için önce kısa bir açıklama yazın.";
+          msgEl.focus();
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(body);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = body;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          statusEl.textContent = "Rapor metni kopyalandı! Instagram veya WhatsApp'tan yapıştırıp gönderebilirsin.";
+        } catch {
+          statusEl.textContent = "Kopyalama engellendi; E-Posta ile Gönder seçeneğini kullanabilirsin.";
+        }
+      });
+
+      return backdropEl;
+    };
+
+    triggers.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lastTriggerEl = btn;
+        const modal = buildModal();
+        const urlBox = modal.querySelector("#lrfReportPageUrl");
+        const statusEl = modal.querySelector("#lrfReportStatus");
+        const msgEl = modal.querySelector("#lrfReportMessage");
+        if (urlBox) urlBox.textContent = `Sayfa: ${window.location.href}`;
+        if (statusEl) statusEl.textContent = "";
+        modal.classList.add("is-open");
+        if (msgEl) msgEl.focus();
+      });
+    });
+  })();
+
 });
