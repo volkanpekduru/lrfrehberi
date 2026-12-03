@@ -6259,7 +6259,7 @@ div[tabindex="-1"]:focus {
   margin-top: 14px;
   padding: 18px 22px;
   border-radius: 16px;
-  border: 1px solid var(--lrf-color-border);
+  border: 1px solid var(--lrf-opac-cyan-border);
   background-color: var(--lrf-color-bg-soft, #f8fafc);
   display: flex;
   flex-direction: column;
