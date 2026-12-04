@@ -3838,104 +3838,10 @@ svg,
 }
 
 /* ==========================================================================
-   🏆 LRF UNIFIED COOKIE & FAQ EKOSİSTEMİ (MİLİMETRİK SENKRONİZE V3)
+   🏆 LRF UNIFIED FAQ EKOSİSTEMİ (MİLİMETRİK SENKRONİZE V3)
    ========================================================================== */
 
-/* ── 1. MİKRO YASAL ÇEREZ KALKANI (KÜRESEL OVERLAY - HAYALET ODAK KORUMALI) ── */
-.lrf-cookie-banner {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translate(-50%, calc(100% + 40px));
-  visibility: hidden;
-  pointer-events: none;
-  width: 90%;
-  max-width: 850px;
-  background-color: var(--lrf-color-dark);
-  border: 1px solid var(--lrf-opac-cyan-border);
-  border-radius: 14px;
-  padding: 16px 24px;
-  box-shadow:
-    0 10px 30px -5px rgba(15, 23, 42, 0.3),
-    0 0 0 1px rgba(0, 188, 212, 0.1);
-  z-index: 9000;
-  transition:
-    transform var(--lrf-transition-smooth),
-    visibility var(--lrf-transition-smooth);
-}
-
-.lrf-cookie-banner.show {
-  transform: translate(-50%, 0);
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.lrf-cookie-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  width: 100%;
-}
-
-.lrf-cookie-content span {
-  font-size: 13.5px;
-  color: #94a3b8;
-  line-height: 1.5;
-  font-family: inherit;
-}
-
-.lrf-cookie-content a {
-  color: var(--lrf-color-cyan);
-  border-bottom: 1px dashed var(--lrf-color-cyan);
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.lrf-cookie-btn {
-  background-color: var(--lrf-color-cyan);
-  color: var(--lrf-color-dark);
-  border: none;
-  padding: 10px 18px;
-  font-size: 13px;
-  font-weight: 700;
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background-color var(--lrf-transition-fast),
-    transform var(--lrf-transition-fast);
-}
-
-.lrf-cookie-btn:hover {
-  background-color: var(--lrf-color-cyan-hover);
-  color: var(--lrf-color-bg);
-}
-
-.lrf-cookie-btn:active {
-  transform: scale(0.97);
-}
-/* 🍪 ÇEREZ BANNER ÇİFT BUTON (KABUL ET / REDDET) DÜZENİ */
-.lrf-cookie-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.lrf-cookie-btn--reject {
-  background-color: transparent;
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-}
-
-.lrf-cookie-btn--reject:hover {
-  background-color: rgba(148, 163, 184, 0.15);
-  color: var(--lrf-color-bg);
-  border-color: #94a3b8;
-}
-
-/* ── 2. SSS GENEL BÖLÜM ŞASİSİ (PODYUM NİZAMI) ── */
+/* ── 1. SSS GENEL BÖLÜM ŞASİSİ (PODYUM NİZAMI) ── */
 .lrf-faq-section {
   width: 100%;
   max-width: 1400px;
@@ -4065,19 +3971,6 @@ svg,
 }
 
 @media (max-width: 540px) {
-  .lrf-cookie-content {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  .lrf-cookie-actions {
-    width: 100%;
-    flex-direction: column;
-  }
-  .lrf-cookie-btn {
-    width: 100%;
-    text-align: center;
-  }
   .lrf-faq__trigger {
     padding: 16px 18px;
   }
@@ -4571,8 +4464,8 @@ svg,
   border-radius: 100px;
 }
 
-/* 5. Koyu Hero, Lightbox ve Çerez Banner'ı Üzerindeki Öğeler İçin Parlak Odak */
-:is(.lrf-hero, .lrf-lightbox-overlay, .lrf-cookie-banner) :is(a, button, [tabindex]):focus-visible {
+/* 5. Koyu Hero ve Lightbox Üzerindeki Öğeler İçin Parlak Odak */
+:is(.lrf-hero, .lrf-lightbox-overlay) :is(a, button, [tabindex]):focus-visible {
   outline: 3px solid var(--lrf-color-bg);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--lrf-color-cyan);

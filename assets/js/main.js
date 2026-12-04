@@ -5,10 +5,10 @@
  */
 
 const PANEL_TAB_TEXTS = Object.freeze({
-  soft: "LRF'nin bel kemiği. Esnek yapıları sayesinde su içinde son derece doğal hareketler üretirler. Jig head ile birlikte kullanılır.",
-  jig: "Ağır ve parlak metal gövdeleri sayesinde uzak mesafelere atılabilir ve hızlı batışları ile aktif predatör balıkları saniyede tetikler.",
-  hard: "Plastik veya ahşap gövdeli sert maketler. Belirli derinliklerde sabit bir aksiyon üretirler ve büyük trofeleri hedeflemek için vazgeçilmezdir.",
-  surface: "Tamamen su yüzeyinde çalışan çılgın maketler. Sabah erken ve akşam üstü, balıkların su üstüne oynak yaptığı anlarda katliam yaratır.",
+  soft: "LRF'nin bel kemiği. Esnek gövdesiyle doğal aksiyon üretir, jig head ile her derinlikte çalışır.",
+  jig: "Yoğun metal gövde, maksimum erim. Hızlı batar, güçlü parlamasıyla aktif avcıları anında tetikler.",
+  hard: "Sert gövde, keskin aksiyon. Yüzeyden orta suya seçici ve iri avcıları hedeflemek için idealdir.",
+  surface: "Su yüzeyi ve sığ katmanların silahı. Sabah-akşam oynaklarında hızlı ve etkili tepki alır.",
 });
 
 const JIG_KEYWORDS = Object.freeze(["round", "dart", "standup", "football", "shaky", "swimbait", "cheburashka", "hirsiz"]);
@@ -16,18 +16,10 @@ const JIG_KEYWORDS = Object.freeze(["round", "dart", "standup", "football", "sha
 const MOBILE_HOVER_SELECTORS = [".lrf-grid-card", ".lrf-start-card", ".lrf-premium-info-card", ".lrf-zigzag__row", ".lrf-zigzag__list-item--boxed", ".lrf-video-facade", ".lrf-layers-row", ".lrf-strategy-panel", ".lrf-puffer-alert-wrap"].join(", ");
 
 /* ==========================================================================
-   GOOGLE ANALYTICS 4 (G-GGELV2X6X1) - CONSENT MODE V2 & 100 PAGESPEED UYUMLU
+   GOOGLE ANALYTICS 4 (G-GGELV2X6X1) - DOĞRUDAN BAŞLATMA
    ========================================================================== */
 (function () {
   const GA_MEASUREMENT_ID = "G-GGELV2X6X1";
-
-  function hasAcceptedCookies() {
-    try {
-      return localStorage.getItem("lrf_cookie_consent") === "accepted" || localStorage.getItem("lrf_cookie_accepted") === "true";
-    } catch {
-      return false;
-    }
-  }
 
   function ensureGtagStub() {
     window.dataLayer = window.dataLayer || [];
@@ -44,14 +36,6 @@ const MOBILE_HOVER_SELECTORS = [".lrf-grid-card", ".lrf-start-card", ".lrf-premi
 
     ensureGtagStub();
 
-    const granted = hasAcceptedCookies();
-    window.gtag("consent", "default", {
-      analytics_storage: granted ? "granted" : "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
-    });
-
     window.gtag("js", new Date());
     window.gtag("config", GA_MEASUREMENT_ID, {
       anonymize_ip: true,
@@ -66,44 +50,7 @@ const MOBILE_HOVER_SELECTORS = [".lrf-grid-card", ".lrf-start-card", ".lrf-premi
     }
   }
 
-  // Kabul Et / Reddet tıklandığında GA4 yükleme ve izin durumunu yönet
-  window.__lrfUpdateGaConsent = function (isAccepted) {
-    if (isAccepted) {
-      if (!window.__lrfGaInitialized) {
-        initGoogleAnalytics();
-      }
-      ensureGtagStub();
-      window.gtag("consent", "update", {
-        analytics_storage: "granted",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
-    } else if (window.__lrfGaInitialized) {
-      ensureGtagStub();
-      window.gtag("consent", "update", {
-        analytics_storage: "denied",
-        ad_storage: "denied",
-        ad_user_data: "denied",
-        ad_personalization: "denied",
-      });
-    }
-  };
-
-  function scheduleAnalyticsLoad() {
-    if (!hasAcceptedCookies()) return;
-    if ("requestIdleCallback" in window) {
-      window.requestIdleCallback(initGoogleAnalytics, { timeout: 1500 });
-    } else {
-      window.setTimeout(initGoogleAnalytics, 1500);
-    }
-  }
-
-  if (document.readyState === "complete") {
-    scheduleAnalyticsLoad();
-  } else {
-    window.addEventListener("load", scheduleAnalyticsLoad, { once: true });
-  }
+  initGoogleAnalytics();
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -119,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const lightbox = document.getElementById("lrf-lightbox");
   const lightboxImg = document.getElementById("lrf-lightbox-img");
   const lightboxTitle = document.getElementById("lrf-lightbox-title");
-  const cookieBanner = document.getElementById("lrfCookieBanner");
   const descBox = document.getElementById("lrf-tab-system-desc");
   const descText = document.getElementById("lrf-tab-system-desc-text");
   const allTabGroups = document.querySelectorAll(".lrf-tab-system-group");
@@ -658,59 +604,6 @@ document.addEventListener("DOMContentLoaded", () => {
     iframe.focus({ preventScroll: true });
   };
 
-  /* ── 5. AKILLI ÇEREZ KALKANI SENSÖRÜ (KABUL ET / REDDET + CONSENT MODE V2) ── */
-  const getCookieDecision = () => {
-    try {
-      const decision = localStorage.getItem("lrf_cookie_consent");
-      if (decision === "accepted" || decision === "rejected") return decision;
-      if (localStorage.getItem("lrf_cookie_accepted") === "true") return "accepted";
-      return null;
-    } catch {
-      return null;
-    }
-  };
-
-  const saveCookieDecision = (decision) => {
-    try {
-      localStorage.setItem("lrf_cookie_consent", decision);
-      if (decision === "accepted") {
-        localStorage.setItem("lrf_cookie_accepted", "true");
-      } else {
-        localStorage.removeItem("lrf_cookie_accepted");
-      }
-    } catch {
-      // Gizli sekme veya depolama kısıtlamasında sessizce devam et
-    }
-  };
-
-  if (cookieBanner) {
-    if (!getCookieDecision()) {
-      setTimeout(() => {
-        cookieBanner.removeAttribute("inert");
-        cookieBanner.classList.add("show");
-      }, 1000);
-    } else {
-      cookieBanner.setAttribute("inert", "");
-    }
-  }
-
-  const handleCookieDecision = (decision) => {
-    if (cookieBanner) {
-      const wasFocusedInside = cookieBanner.contains(document.activeElement);
-      cookieBanner.classList.remove("show");
-      cookieBanner.setAttribute("inert", "");
-      saveCookieDecision(decision);
-
-      if (typeof window.__lrfUpdateGaConsent === "function") {
-        window.__lrfUpdateGaConsent(decision === "accepted");
-      }
-
-      if (wasFocusedInside && mainContent) {
-        focusTargetSection(mainContent, false);
-      }
-    }
-  };
-
   /* ── 6. MOBİL HAMBURGER MENÜ KONTROL MOTORU (INERT & FOCUS RETURN DESTEKLİ) ── */
   const mobileMediaQuery = window.matchMedia("(max-width: 768px)");
 
@@ -831,31 +724,13 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // E. Genel Kart Akordiyon ve Çerez Tercihi Yönetimi Eylemleri
+    // E. Genel Kart Akordiyon Eylemleri
     const actionElement = target.closest("[data-action]");
     if (actionElement) {
       const action = actionElement.getAttribute("data-action");
       if (action === "toggle-jig" || action === "toggle-fish") {
         toggleCardAccordion(actionElement, true);
-      } else if (action === "manage-cookies" && cookieBanner) {
-        cookieBanner.removeAttribute("inert");
-        cookieBanner.classList.add("show");
-        const acceptBtn = document.getElementById("lrfCookieAcceptBtn");
-        if (acceptBtn) acceptBtn.focus();
       }
-      return;
-    }
-
-    // F. Çerez Kabul ve Reddet Butonları
-    const cookieAcceptBtn = target.closest("#lrfCookieAcceptBtn");
-    if (cookieAcceptBtn) {
-      handleCookieDecision("accepted");
-      return;
-    }
-
-    const cookieRejectBtn = target.closest("#lrfCookieRejectBtn");
-    if (cookieRejectBtn) {
-      handleCookieDecision("rejected");
       return;
     }
 
