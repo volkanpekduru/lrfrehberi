@@ -5382,7 +5382,8 @@ div[tabindex="-1"]:focus {
 /* ── 🎧 SAĞ ALT KÖŞE GLASSMORPHISM KONTROL BUTONLARI ── */
 .lrf-closing__controls {
   position: absolute;
-  right: clamp(16px, 3vw, 32px);
+  left: clamp(16px, 3vw, 32px);
+  right: auto;
   bottom: clamp(14px, 2.2vw, 24px);
   z-index: 6;
   display: inline-flex;
@@ -5465,12 +5466,13 @@ div[tabindex="-1"]:focus {
     padding: 64px 5% 100px 5%;
   }
   .lrf-closing__controls {
-    right: 50%;
-    transform: translateX(50%);
+    left: 16px;
+    right: auto;
+    transform: none;
     bottom: 14px;
-    justify-content: center;
+    justify-content: flex-start;
     width: max-content;
-    max-width: calc(100% - 24px);
+    max-width: calc(100% - 88px);
   }
   .lrf-closing__ctrl-btn {
     padding: 8px 14px;
@@ -6253,5 +6255,40 @@ div[tabindex="-1"]:focus {
   .lrf-pressure-strip__icon {
     width: 32px;
     height: 32px;
+  }
+}
+
+.lrf-saved-spot-card__btn--danger[data-confirm="true"] {
+  background-color: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+/* ── YASAL LİMİTLER ALTI TAM GENİŞLİKLİ CATCH & RELEASE KARTI ── */
+.lrf-catch-release-banner {
+  width: 100%;
+  margin-top: 24px;
+  text-align: left;
+  box-sizing: border-box;
+}
+.lrf-catch-release-banner .lrf-jig-card__header {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lrf-catch-release-banner .lrf-grid-card__title {
+  text-align: center;
+  margin-bottom: 18px;
+}
+.lrf-catch-release-banner .lrf-grid-card__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 0;
+}
+@media (max-width: 900px) {
+  .lrf-catch-release-banner .lrf-grid-card__list {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }

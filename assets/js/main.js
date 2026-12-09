@@ -933,7 +933,9 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const buildLrfTackleAdvice = (windSpeed, waveHeight) => {
-      const wave = typeof waveHeight === "number" && !Number.isNaN(waveHeight) ? waveHeight : 0;
+      const hasWaveData = typeof waveHeight === "number" && !Number.isNaN(waveHeight);
+      const wave = hasWaveData ? waveHeight : 0;
+      const waveNote = hasWaveData ? "" : " (Not: Bu koordinatta açık deniz dalga verisi alınamadığı için tavsiye yalnızca rüzgar hızına göre hesaplanmıştır.)";
 
       if (windSpeed >= 34 || wave >= 1.6) {
         return {
@@ -990,8 +992,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,pressure_msl&hourly=pressure_msl&past_days=1&forecast_days=1&wind_speed_unit=kmh&timezone=auto`;
       const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height&timezone=auto`;
 
+      const fetchController = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const fetchTimeoutId = fetchController ? window.setTimeout(() => fetchController.abort(), 12000) : null;
+
       try {
-        const [weatherRes, marineRes] = await Promise.all([fetch(weatherUrl), fetch(marineUrl).catch(() => null)]);
+        const fetchOpts = fetchController ? { signal: fetchController.signal } : {};
+        const [weatherRes, marineRes] = await Promise.all([fetch(weatherUrl, fetchOpts), fetch(marineUrl, fetchOpts).catch(() => null)]);
 
         if (!weatherRes.ok) {
           throw new Error("Hava durumu servisine ulaşılamadı.");
@@ -1084,13 +1090,14 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
-        const advice = buildLrfTackleAdvice(!Number.isNaN(windSpeed) ? windSpeed : 0, waveHeight);
+        const hasWave = waveHeight !== null && !Number.isNaN(waveHeight);
+        const advice = buildLrfTackleAdvice(!Number.isNaN(windSpeed) ? windSpeed : 0, hasWave ? waveHeight : null);
         if (adviceBadgeEl) {
           adviceBadgeEl.className = advice.badgeClass;
           adviceBadgeEl.textContent = advice.badge;
         }
         if (adviceTitleEl) adviceTitleEl.textContent = advice.title;
-        if (adviceTextEl) adviceTextEl.textContent = advice.desc;
+        if (adviceTextEl) adviceTextEl.textContent = advice.desc + (hasWave ? "" : " (Not: Bu koordinatta açık deniz dalga verisi bulunamadığı için tavsiye yalnızca rüzgar hızına göre hesaplanmıştır.)");
 
         const updatedTime = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
         spotStatusEl.textContent = `${label} analizi güncellendi (${updatedTime})`;
@@ -1098,6 +1105,7 @@ document.addEventListener("DOMContentLoaded", () => {
         spotStatusEl.textContent = "Veriler çekilirken bir bağlantı sorunu oluştu. Lütfen internetinizi kontrol edip tekrar deneyin.";
         spotStatusEl.classList.add("lrf-tool-status--error");
       } finally {
+        if (fetchTimeoutId) window.clearTimeout(fetchTimeoutId);
         if (fetchSpotBtn) fetchSpotBtn.disabled = false;
         if (citySelectEl) citySelectEl.disabled = false;
       }
@@ -1130,9 +1138,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (citySelectEl) citySelectEl.disabled = false;
             spotStatusEl.classList.add("lrf-tool-status--error");
             if (error.code === error.PERMISSION_DENIED) {
-              spotStatusEl.textContent = "Konum izni reddedildi. Sağdaki listeden bir kıyı şehri seçerek konumsuz analiz alabilirsiniz.";
+              spotStatusEl.textContent = "Konum izni reddedildi. Şehir listesinden bir kıyı şehri seçerek konumsuz analiz alabilirsiniz.";
             } else {
-              spotStatusEl.textContent = "Konumunuz alınamadı. Sağdaki listeden bir kıyı şehri seçebilirsiniz.";
+              spotStatusEl.textContent = "Konumunuz alınamadı. Şehir listesinden bir kıyı şehri seçebilirsiniz.";
             }
           },
           { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
@@ -1740,17 +1748,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
       leafletLoadPromise = (async () => {
         try {
-          await loadExternalCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
-        } catch {
-          await loadExternalCss("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css");
+          try {
+            await loadExternalCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+          } catch {
+            await loadExternalCss("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css");
+          }
+          try {
+            await loadExternalScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+          } catch {
+            await loadExternalScript("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js");
+          }
+          if (!window.L) throw new Error("Leaflet başlatılamadı.");
+          return window.L;
+        } catch (err) {
+          leafletLoadPromise = null;
+          throw err;
         }
-        try {
-          await loadExternalScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
-        } catch {
-          await loadExternalScript("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js");
-        }
-        if (!window.L) throw new Error("Leaflet başlatılamadı.");
-        return window.L;
       })();
 
       return leafletLoadPromise;
@@ -2030,7 +2043,19 @@ document.addEventListener("DOMContentLoaded", () => {
         delBtn.type = "button";
         delBtn.className = "lrf-saved-spot-card__btn lrf-saved-spot-card__btn--danger";
         delBtn.textContent = "Sil";
+        let delConfirmTimer = null;
         delBtn.addEventListener("click", () => {
+          if (delBtn.getAttribute("data-confirm") !== "true") {
+            delBtn.setAttribute("data-confirm", "true");
+            delBtn.textContent = "Emin misin?";
+            setStatus(`"${spot.name}" kaydını silmek için 3 saniye içinde tekrar "Emin misin?" butonuna dokun.`);
+            delConfirmTimer = window.setTimeout(() => {
+              delBtn.removeAttribute("data-confirm");
+              delBtn.textContent = "Sil";
+            }, 3500);
+            return;
+          }
+          if (delConfirmTimer) window.clearTimeout(delConfirmTimer);
           const updated = loadSpots().filter((s) => s.id !== spot.id);
           saveSpots(updated);
           if (editIdInput && editIdInput.value === spot.id) {
@@ -2216,14 +2241,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (exportBtn) {
       exportBtn.addEventListener("click", () => {
-        const data = JSON.stringify(loadSpots(), null, 2);
+        const spots = loadSpots();
+        if (!spots.length) {
+          setStatus("Dışa aktarılacak kayıtlı mera bulunamadı.", true);
+          return;
+        }
+        const data = JSON.stringify(spots, null, 2);
         const blob = new Blob([data], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = "lrfrehberi-meralarim-yedek.json";
         a.click();
-        URL.revokeObjectURL(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus(`${spots.length} mera yedeği JSON olarak indirildi.`);
       });
     }
 
@@ -2235,13 +2266,42 @@ document.addEventListener("DOMContentLoaded", () => {
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (Array.isArray(parsed)) {
-              const valid = parsed.filter((s) => s && s.name && !Number.isNaN(Number(s.lat)) && !Number.isNaN(Number(s.lon)));
-              saveSpots(valid);
-              renderSpots();
-              resetFormMode();
-              setStatus(`${valid.length} mera yedeği başarıyla yüklendi.`);
+            if (!Array.isArray(parsed)) {
+              setStatus("Yedek dosyası geçerli bir mera listesi formatında değil.", true);
+              importInput.value = "";
+              return;
             }
+            const valid = parsed.filter((s) => s && s.name && !Number.isNaN(Number(s.lat)) && !Number.isNaN(Number(s.lon)));
+            if (!valid.length) {
+              setStatus("Yedek dosyasında geçerli mera kaydı bulunamadı.", true);
+              importInput.value = "";
+              return;
+            }
+            const existing = loadSpots();
+            const seenKeys = new Set(existing.map((s) => `${String(s.name).trim().toLowerCase()}|${Number(s.lat).toFixed(4)}|${Number(s.lon).toFixed(4)}`));
+            let addedCount = 0;
+            const merged = [...existing];
+            valid.forEach((s) => {
+              const norm = normalizeCoords(s.lat, s.lon);
+              if (!norm) return;
+              const key = `${String(s.name).trim().toLowerCase()}|${norm.lat.toFixed(4)}|${norm.lon.toFixed(4)}`;
+              if (!seenKeys.has(key)) {
+                seenKeys.add(key);
+                merged.push({
+                  id: s.id ? String(s.id) : `${Date.now()}_${addedCount}`,
+                  name: String(s.name).trim(),
+                  fish: s.fish ? String(s.fish).trim() : "",
+                  lat: Number(norm.lat.toFixed(5)),
+                  lon: Number(norm.lon.toFixed(5)),
+                  note: s.note ? String(s.note).trim() : "",
+                });
+                addedCount += 1;
+              }
+            });
+            saveSpots(merged);
+            renderSpots();
+            resetFormMode();
+            setStatus(addedCount > 0 ? `${addedCount} yeni mera mevcut listenle birleştirilerek yüklendi (Toplam ${merged.length} mera).` : "Yedekteki tüm meralar zaten listende mevcut.");
           } catch {
             setStatus("Geçersiz JSON yedek dosyası.", true);
           }
@@ -2408,7 +2468,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      if (resLureType) resLureType.textContent = profile.lure;
+      let lureText = profile.lure;
+      if (rodSelect.value === "5") {
+        if (fishSelect.value === "lufer") {
+          lureText = "Mikro Metal Jig (3–5 gr) • Not: 0.5–5 gr XUL kamış lüfer için zayıf kalabilir";
+        } else if (fishSelect.value === "levrek") {
+          lureText = "Hafif Dart Jig Head + Shad veya 3–5 gr Mikro Minnow";
+        }
+      }
+      if (resLureType) resLureType.textContent = lureText;
       if (resAction) resAction.textContent = profile.action;
       if (resColor) resColor.textContent = profile.color;
     };
@@ -2429,6 +2497,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const REPORT_EMAIL = "info@lrfrehberi.com";
     let backdropEl = null;
     let lastTriggerEl = null;
+    let reportInertElements = [];
+
+    const setReportBackgroundInert = (shouldInert) => {
+      if (shouldInert) {
+        reportInertElements = [];
+        Array.from(document.body.children).forEach((child) => {
+          if (child === backdropEl || child.tagName === "SCRIPT" || child.hasAttribute("inert")) return;
+          child.setAttribute("inert", "");
+          reportInertElements.push(child);
+        });
+      } else {
+        reportInertElements.forEach((el) => el.removeAttribute("inert"));
+        reportInertElements = [];
+      }
+    };
 
     const buildModal = () => {
       if (backdropEl) return backdropEl;
@@ -2483,8 +2566,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const closeModal = () => {
         backdropEl.classList.remove("is-open");
+        backdropEl.setAttribute("inert", "");
+        setReportBackgroundInert(false);
+        document.documentElement.style.overflow = "";
         if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
           lastTriggerEl.focus();
+          lastTriggerEl = null;
         }
       };
 
@@ -2504,8 +2591,28 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && backdropEl.classList.contains("is-open")) {
+        if (!backdropEl.classList.contains("is-open")) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
           closeModal();
+          return;
+        }
+        if (e.key === "Tab") {
+          const focusables = Array.from(backdropEl.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+          if (focusables.length > 0) {
+            const firstEl = focusables[0];
+            const lastEl = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === firstEl) {
+              e.preventDefault();
+              lastEl.focus();
+            } else if (!e.shiftKey && document.activeElement === lastEl) {
+              e.preventDefault();
+              firstEl.focus();
+            } else if (!backdropEl.contains(document.activeElement)) {
+              e.preventDefault();
+              firstEl.focus();
+            }
+          }
         }
       });
 
@@ -2559,6 +2666,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const msgEl = modal.querySelector("#lrfReportMessage");
         if (urlBox) urlBox.textContent = `Sayfa: ${window.location.href}`;
         if (statusEl) statusEl.textContent = "";
+        setReportBackgroundInert(true);
+        modal.removeAttribute("inert");
+        document.documentElement.style.overflow = "hidden";
         modal.classList.add("is-open");
         if (msgEl) msgEl.focus();
       });
