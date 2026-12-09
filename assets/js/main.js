@@ -2256,10 +2256,28 @@ document.addEventListener("DOMContentLoaded", () => {
     /* ── HESAPLAYICI 1: MİSİNA + LİDER + KLİPS UYUMU ── */
     const peSelect = document.getElementById("lrfCalcPe");
     const terrainSelect = document.getElementById("lrfCalcTerrain");
+    const rigCalcResultBox = document.getElementById("lrfRigCalcResult");
     const resLeader = document.getElementById("lrfResLeader");
     const resClip = document.getElementById("lrfResClip");
     const resKnot = document.getElementById("lrfResKnot");
     const resDrag = document.getElementById("lrfResDrag");
+
+    let resLeaderLen = document.getElementById("lrfResLeaderLen");
+    if (!resLeaderLen && rigCalcResultBox) {
+      const lenRow = document.createElement("div");
+      lenRow.className = "lrf-calc-result__row";
+      const lenLabel = document.createElement("span");
+      lenLabel.textContent = "Önerilen Lider Boyu:";
+      resLeaderLen = document.createElement("strong");
+      resLeaderLen.id = "lrfResLeaderLen";
+      lenRow.append(lenLabel, resLeaderLen);
+      const leaderRow = resLeader ? resLeader.closest(".lrf-calc-result__row") : null;
+      if (leaderRow && leaderRow.nextSibling) {
+        rigCalcResultBox.insertBefore(lenRow, leaderRow.nextSibling);
+      } else {
+        rigCalcResultBox.appendChild(lenRow);
+      }
+    }
 
     const RIG_TABLE = {
       0.2: { baseLeader: 0.14, clip: "#000 (2–3 kg)", knot: "Albright / Mahin Düğümü", drag: "0.5 – 0.7 kg" },
@@ -2269,6 +2287,12 @@ document.addEventListener("DOMContentLoaded", () => {
       0.8: { baseLeader: 0.25, clip: "#0 – #1 (8–10 kg)", knot: "FG Düğümü", drag: "2.0 – 2.6 kg" },
     };
 
+    const LEADER_LENGTH_TABLE = {
+      finesse: "60 – 80 cm",
+      balanced: "75 – 95 cm",
+      rocky: "95 – 120 cm",
+    };
+
     const updateRigCalc = () => {
       if (!peSelect || !terrainSelect) return;
       const cfg = RIG_TABLE[peSelect.value] || RIG_TABLE["0.3"];
@@ -2276,6 +2300,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const lMin = Math.max(0.12, cfg.baseLeader + offset).toFixed(2);
       const lMax = Math.max(0.14, cfg.baseLeader + offset + 0.02).toFixed(2);
       if (resLeader) resLeader.textContent = `${lMin} mm – ${lMax} mm`;
+      if (resLeaderLen) resLeaderLen.textContent = LEADER_LENGTH_TABLE[terrainSelect.value] || LEADER_LENGTH_TABLE.balanced;
       if (resClip) resClip.textContent = cfg.clip;
       if (resKnot) resKnot.textContent = cfg.knot;
       if (resDrag) resDrag.textContent = cfg.drag;
@@ -2296,6 +2321,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const resLureType = document.getElementById("lrfResLureType");
     const resAction = document.getElementById("lrfResAction");
     const resColor = document.getElementById("lrfResColor");
+
+    const ROD_RANGES = {
+      5: { min: 0.5, max: 5 },
+      8: { min: 0.6, max: 8 },
+      10: { min: 1.0, max: 10 },
+      12: { min: 2.0, max: 12 },
+    };
 
     const FISH_PROFILES = {
       istavrit: {
@@ -2350,7 +2382,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const updateLureCalc = () => {
       if (!rodSelect || !fishSelect || !depthSelect || !windSelect) return;
-      const maxRod = Number(rodSelect.value) || 8;
+      const rodRange = ROD_RANGES[rodSelect.value] || { min: 0.6, max: Number(rodSelect.value) || 8 };
       const profile = FISH_PROFILES[fishSelect.value] || FISH_PROFILES.istavrit;
 
       let baseW = depthSelect.value === "shallow" ? 1.3 : depthSelect.value === "mid" ? 2.1 : 3.2;
@@ -2359,14 +2391,21 @@ document.addEventListener("DOMContentLoaded", () => {
       if (fishSelect.value === "levrek") baseW += 1.2;
       if (fishSelect.value === "lufer") baseW += 2.4;
 
-      const capMax = Math.min(maxRod, profile.maxTotal);
-      const capMin = Math.min(capMax - 0.5, profile.minTotal);
+      const capMax = Math.min(rodRange.max, profile.maxTotal);
+      const effectiveMin = Math.max(rodRange.min, profile.minTotal);
+      const capMin = Math.min(capMax - 0.5, effectiveMin);
 
       const totalMin = Math.max(capMin, Math.min(capMax - 0.6, baseW - 0.35));
       const totalMax = Math.max(totalMin + 0.5, Math.min(capMax, baseW + 0.45));
 
       if (resWeight) {
-        resWeight.textContent = `${totalMin.toFixed(1)} – ${totalMax.toFixed(1)} gr`;
+        if (profile.siliconeWeight > 0) {
+          const jhMin = Math.max(0.5, totalMin - profile.siliconeWeight);
+          const jhMax = Math.max(jhMin + 0.4, totalMax - profile.siliconeWeight);
+          resWeight.textContent = `${totalMin.toFixed(1)} – ${totalMax.toFixed(1)} gr (Jig Head: ~${jhMin.toFixed(1)} – ${jhMax.toFixed(1)} gr)`;
+        } else {
+          resWeight.textContent = `${totalMin.toFixed(1)} – ${totalMax.toFixed(1)} gr`;
+        }
       }
 
       if (resLureType) resLureType.textContent = profile.lure;
