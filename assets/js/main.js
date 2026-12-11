@@ -60,7 +60,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ── DOM REFERANS ÖNBELLEĞİ (CACHE) ── */
-  const mainContent = document.getElementById("ana-icerik");
   const toggleBtn = document.getElementById("lrfMobileToggle");
   const navMenu = document.getElementById("lrfNavbarMenu");
   const lightbox = document.getElementById("lrf-lightbox");
@@ -596,7 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* ── 6. MOBİL HAMBURGER MENÜ KONTROL MOTORU (INERT & FOCUS RETURN DESTEKLİ) ── */
-  const mobileMediaQuery = window.matchMedia("(max-width: 980px)");
+  const mobileMediaQuery = window.matchMedia("(max-width: 768px)");
 
   const syncMobileMenuAccessibility = (isOpen) => {
     if (!navMenu) return;
@@ -916,6 +915,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ── 2. CANLI MERA HAVA & DENİZ ANALİZİ (OPEN-METEO - KONUM VEYA ŞEHİR) ── */
     const fetchSpotBtn = document.getElementById("lrfFetchSpotBtn");
+    const spotPickMapBtn = document.getElementById("lrfSpotPickMapBtn");
     const citySelectEl = document.getElementById("lrfCitySelect");
     const spotStatusEl = document.getElementById("lrfSpotStatus");
     const windSpeedEl = document.getElementById("lrfMetricWindSpeed");
@@ -957,14 +957,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // 3. 6 Saatlik Barometrik Basınç Trendi (Sürekli hesaplama)
+      // 3. 6 Saatlik Barometrik Basınç Trendi (Sürekli ve kesintisiz eğri)
       if (typeof pressureDiff === "number" && !Number.isNaN(pressureDiff)) {
-        if (pressureDiff < -0.5 && pressureDiff >= -2.8) {
-          // Tatlı basınç düşüşü: balık beslenmesini tetikler (maks +3.5 puan)
-          score += Math.min(3.5, Math.abs(pressureDiff + 0.5) * 1.5);
-        } else if (pressureDiff < -2.8) {
+        if (pressureDiff < -0.5 && pressureDiff >= -2.0) {
+          // Tatlı basınç düşüşü: balık beslenmesini tetikler (maks +3.0 puan)
+          score += Math.abs(pressureDiff + 0.5) * 2.0;
+        } else if (pressureDiff < -2.0 && pressureDiff >= -3.5) {
+          // Geçiş bandı: +3.0 puandan 0'a yumuşak sönümleme
+          score += 3.0 * (1 - (Math.abs(pressureDiff) - 2.0) / 1.5);
+        } else if (pressureDiff < -3.5) {
           // Sert fırtına öncesi şok düşüş
-          score -= (Math.abs(pressureDiff) - 2.8) * 4.5;
+          score -= (Math.abs(pressureDiff) - 3.5) * 4.5;
         } else if (pressureDiff > 0.8) {
           // Yükselen basınç: balık daha temkinli ve dipte
           score -= (pressureDiff - 0.8) * 2.8;
@@ -995,62 +998,141 @@ document.addEventListener("DOMContentLoaded", () => {
     const getCompassDirection = (deg) => {
       if (typeof deg !== "number" || Number.isNaN(deg)) return "--";
       const dirs = ["Kuzey (K)", "Kuzeydoğu (KD)", "Doğu (D)", "Güneydoğu (GD)", "Güney (G)", "Güneybatı (GB)", "Batı (B)", "Kuzeybatı (KB)"];
-      return dirs[Math.round((deg % 360) / 45) % 8];
+      const normalized = ((deg % 360) + 360) % 360;
+      return dirs[Math.round(normalized / 45) % 8];
     };
 
     const buildLrfTackleAdvice = (windSpeed, waveHeight) => {
+      const hasWindData = typeof windSpeed === "number" && !Number.isNaN(windSpeed);
       const hasWaveData = typeof waveHeight === "number" && !Number.isNaN(waveHeight);
+
+      if (!hasWindData && !hasWaveData) {
+        return {
+          tone: "cyan",
+          badge: "Veri Eksik • Manuel Kontrol Önerilir",
+          badgeClass: "lrf-badge lrf-badge--cyan lrf-badge--sm",
+          title: "Anlık Rüzgar ve Dalga Verisi Alınamadı",
+          desc: "Bu koordinat için anlık rüzgar ve dalga verisi alınamadığından otomatik gramaj tavsiyesi üretilemedi. Kıyıdaki güncel rüzgarı gözlemleyerek alttaki Sahte Ağırlık Hesaplayıcısı üzerinden manuel seçim yapabilirsiniz.",
+        };
+      }
+
+      const wind = hasWindData ? windSpeed : 0;
       const wave = hasWaveData ? waveHeight : 0;
       const waveNote = hasWaveData ? "" : " (Not: Bu koordinatta açık deniz dalga verisi alınamadığı için tavsiye yalnızca rüzgar hızına göre hesaplanmıştır.)";
 
-      if (windSpeed >= 34 || wave >= 1.6) {
+      if (wind >= 34 || wave >= 1.6) {
         return {
+          tone: "red",
           badge: "Fırtına / Çok Sert Hava • Açık Kıyıda LRF Önerilmez",
           badgeClass: "lrf-badge lrf-badge--red lrf-badge--sm",
           title: "Açık Kayalıklardan Uzak Durun • Yalnızca Tam Korunaklı Liman İçi",
-          desc: "Bu rüzgar ve dalga şiddeti ultra hafif LRF disiplini ve kıyı güvenliği için risklidir. Açık kıyılarda avı erteleyin; yalnızca rüzgarı tamamen kesen sakin liman içlerinde 2–3 gr jig head veya 5–7 gr mikro jig ile kontrollü deneyin.",
+          desc: "Bu rüzgar ve dalga şiddeti ultra hafif LRF disiplini ve kıyı güvenliği için risklidir. Açık kıyılarda avı erteleyin; yalnızca rüzgarı tamamen kesen sakin liman içlerinde 2–3 gr jig head veya 5–7 gr mikro jig ile kontrollü deneyin." + waveNote,
         };
       }
 
-      if (windSpeed >= 24 || wave >= 1.0) {
+      if (wind >= 24 || wave >= 1.0) {
         return {
+          tone: "red",
           badge: "Sert Rüzgar • Üst Sınır LRF / Korunaklı Mera",
           badgeClass: "lrf-badge lrf-badge--red lrf-badge--sm",
           title: "4–7 gr Mikro Metal Jig veya Korunaklı Koyda 2.5–3.5 gr Jig Head",
-          desc: "Klasik 1–2 gr silikon sunumu rüzgarda ip balonu yapar ve hissiyat kaybolur. Rüzgarı arkaya alan korunaklı kıyılarda 2.5–3.5 gr jig head, açıkta ise 4–7 gr mikro metal jig, 0.18 mm florokarbon lider ve suya paralel düşük atış tercih edin.",
+          desc: "Klasik 1–2 gr silikon sunumu rüzgarda ip balonu yapar ve hissiyat kaybolur. Rüzgarı arkaya alan korunaklı kıyılarda 2.5–3.5 gr jig head, açıkta ise 4–7 gr mikro metal jig, 0.18 mm florokarbon lider ve suya paralel düşük atış tercih edin." + waveNote,
         };
       }
 
-      if (windSpeed >= 14 || wave >= 0.5) {
+      if (wind >= 14 || wave >= 0.5) {
         return {
+          tone: "orange",
           badge: "Orta Rüzgar & Çalkantı • Aktif LRF Koşulu",
           badgeClass: "lrf-badge lrf-badge--orange lrf-badge--sm",
           title: "2.0–3.5 gr Jig Head (+ Silikon) veya 3–5 gr Mikro Jig",
-          desc: "Kıyıdaki çalkantı oksijeni artırarak levrek, mırmır ve istavriti kıyıya yaklaştırır. Rüzgarı yarmak için 2.0–3.5 gr jig head (silikon dahil ~2.5–4.0 gr) veya 3–5 gr mikro metal jig kullanın; kamış ucunu suya yakın tutarak atış sonrası boşluğu hızlı alın.",
+          desc: "Kıyıdaki çalkantı oksijeni artırarak levrek, mırmır ve istavriti kıyıya yaklaştırır. Rüzgarı yarmak için 2.0–3.5 gr jig head (silikon dahil ~2.5–4.0 gr) veya 3–5 gr mikro metal jig kullanın; kamış ucunu suya yakın tutarak atış sonrası boşluğu hızlı alın." + waveNote,
         };
       }
 
-      if (windSpeed >= 7 || wave >= 0.25) {
+      if (wind >= 7 || wave >= 0.25) {
         return {
+          tone: "teal",
           badge: "İdeal LRF Koşulu • Altın Denge",
           badgeClass: "lrf-badge lrf-badge--teal lrf-badge--sm",
           title: "1.2–2.2 gr Jig Head + 4–5 cm Kokulu Silikon",
-          desc: "Hafif meltem ve düşük dalga LRF için en verimli dengedir. PE #0.2–#0.4 ip, 0.14–0.16 mm florokarbon lider ve 1.2–2.2 gr Round veya Dart Head (silikon dahil ~1.6–2.6 gr) ile orta su ve dip taramasında yüksek hassasiyet elde edersiniz.",
+          desc: "Hafif meltem ve düşük dalga LRF için en verimli dengedir. PE #0.2–#0.4 ip, 0.14–0.16 mm florokarbon lider ve 1.2–2.2 gr Round veya Dart Head (silikon dahil ~1.6–2.6 gr) ile orta su ve dip taramasında yüksek hassasiyet elde edersiniz." + waveNote,
         };
       }
 
       return {
+        tone: "cyan",
         badge: "Sakin Deniz • Ultra Hafif Finesse",
         badgeClass: "lrf-badge lrf-badge--cyan lrf-badge--sm",
         title: "0.6–1.3 gr Mikro Jig Head + İnce Silikon",
-        desc: "Deniz çarşaf gibi sakin. Balıklar sesi ve kalın takımı kolayca fark eder; 0.12–0.14 mm ince florokarbon lider, 0.6–1.3 gr ultra hafif jig head (silikon dahil ~1.0–1.7 gr) ve yumuşak atışla sessiz sunum yapın.",
+        desc: "Deniz çarşaf gibi sakin. Balıklar sesi ve kalın takımı kolayca fark eder; 0.12–0.14 mm ince florokarbon lider, 0.6–1.3 gr ultra hafif jig head (silikon dahil ~1.0–1.7 gr) ve yumuşak atışla sessiz sunum yapın." + waveNote,
       };
     };
 
+    let activeSpotController = null;
+    let spotRequestSeq = 0;
+
+    const resetSpotMetricsToNeutral = () => {
+      if (windSpeedEl) windSpeedEl.textContent = "-- km/s";
+      if (windDirEl) windDirEl.textContent = "--";
+      if (tempEl) tempEl.textContent = "-- °C";
+      if (waveEl) waveEl.textContent = "-- m";
+      if (scoreStripEl) {
+        scoreStripEl.classList.remove("lrf-score-strip--high", "lrf-score-strip--mid", "lrf-score-strip--low");
+        scoreStripEl.classList.add("lrf-score-strip--neutral");
+      }
+      if (scoreValueEl) scoreValueEl.textContent = "--%";
+      if (scoreBadgeEl) {
+        scoreBadgeEl.className = "lrf-badge lrf-badge--cyan lrf-badge--sm";
+        scoreBadgeEl.textContent = "Veri Alınamadı";
+      }
+      if (scoreDescEl) {
+        scoreDescEl.textContent = "Bağlantı kurulamadığı için güncel LRF saha koşul skoru hesaplanamadı.";
+      }
+      const pStrip = document.getElementById("lrfPressureStrip");
+      const pVal = document.getElementById("lrfMetricPressure");
+      const pBadge = document.getElementById("lrfPressureBadge");
+      const pDesc = document.getElementById("lrfPressureDesc");
+      const pIcon = document.getElementById("lrfPressureIconWrap");
+      if (pStrip) {
+        pStrip.classList.remove("lrf-pressure-strip--falling", "lrf-pressure-strip--rising", "lrf-pressure-strip--stable", "lrf-pressure-strip--storm");
+        pStrip.classList.add("lrf-pressure-strip--neutral");
+      }
+      if (pVal) pVal.textContent = "-- hPa";
+      if (pBadge) {
+        pBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--sm";
+        pBadge.textContent = "Veri Alınamadı";
+      }
+      if (pDesc) pDesc.textContent = "Bağlantı kurulamadığı için atmosfer basıncı trendi alınamadı.";
+      if (pIcon) {
+        pIcon.innerHTML = '<i data-lucide="gauge"></i>';
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons({ root: pIcon });
+        }
+      }
+      const adviceBoxEl = document.getElementById("lrfSpotAdvice");
+      if (adviceBoxEl) {
+        adviceBoxEl.classList.remove("lrf-tool-advice--cyan", "lrf-tool-advice--teal", "lrf-tool-advice--orange", "lrf-tool-advice--red");
+      }
+      if (adviceBadgeEl) {
+        adviceBadgeEl.className = "lrf-badge lrf-badge--cyan lrf-badge--sm";
+        adviceBadgeEl.textContent = "Bağlantı Hatası";
+      }
+      if (adviceTitleEl) adviceTitleEl.textContent = "Canlı Mera Verileri Alınamadı";
+      if (adviceTextEl) adviceTextEl.textContent = "İnternet bağlantınızı kontrol edip farklı bir kıyı şehri seçebilir veya yeniden deneyebilirsiniz.";
+    };
+
     const fetchSpotAnalysis = async (lat, lon, label) => {
-      if (!spotStatusEl) return;
+      if (!spotStatusEl) return false;
+
+      if (activeSpotController) {
+        activeSpotController.abort();
+      }
+      const currentSeq = ++spotRequestSeq;
+      let timedOut = false;
 
       if (fetchSpotBtn) fetchSpotBtn.disabled = true;
+      if (spotPickMapBtn) spotPickMapBtn.disabled = true;
       if (citySelectEl) citySelectEl.disabled = true;
       spotStatusEl.classList.remove("lrf-tool-status--error");
       spotStatusEl.textContent = `${label} için Open-Meteo hava ve deniz verileri çekiliyor...`;
@@ -1059,11 +1141,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,sea_surface_temperature,ocean_current_velocity&timezone=auto`;
 
       const fetchController = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const fetchTimeoutId = fetchController ? window.setTimeout(() => fetchController.abort(), 12000) : null;
+      activeSpotController = fetchController;
+      const fetchTimeoutId = fetchController
+        ? window.setTimeout(() => {
+            timedOut = true;
+            fetchController.abort();
+          }, 12000)
+        : null;
 
       try {
         const fetchOpts = fetchController ? { signal: fetchController.signal } : {};
         const [weatherRes, marineRes] = await Promise.all([fetch(weatherUrl, fetchOpts), fetch(marineUrl, fetchOpts).catch(() => null)]);
+
+        if (currentSeq !== spotRequestSeq) return false;
 
         if (!weatherRes.ok) {
           throw new Error("Hava durumu servisine ulaşılamadı.");
@@ -1072,20 +1162,23 @@ document.addEventListener("DOMContentLoaded", () => {
         const weatherData = await weatherRes.json();
         const marineData = marineRes && marineRes.ok ? await marineRes.json() : null;
 
+        if (currentSeq !== spotRequestSeq) return false;
+
         const currentWeather = weatherData && weatherData.current ? weatherData.current : null;
         if (!currentWeather) {
           throw new Error("Anlık meteoroloji verisi alınamadı.");
         }
 
-        const windSpeed = currentWeather.wind_speed_10m != null ? Number(currentWeather.wind_speed_10m) : Number.NaN;
-        const windDir = currentWeather.wind_direction_10m != null ? Number(currentWeather.wind_direction_10m) : Number.NaN;
-        const temp = currentWeather.temperature_2m != null ? Number(currentWeather.temperature_2m) : Number.NaN;
+        const parseOptionalNum = (val) => (val !== null && val !== undefined && val !== "" ? Number(val) : null);
+        const windSpeed = currentWeather.wind_speed_10m !== null && currentWeather.wind_speed_10m !== undefined && currentWeather.wind_speed_10m !== "" ? Number(currentWeather.wind_speed_10m) : Number.NaN;
+        const windDir = currentWeather.wind_direction_10m !== null && currentWeather.wind_direction_10m !== undefined && currentWeather.wind_direction_10m !== "" ? Number(currentWeather.wind_direction_10m) : Number.NaN;
+        const temp = currentWeather.temperature_2m !== null && currentWeather.temperature_2m !== undefined && currentWeather.temperature_2m !== "" ? Number(currentWeather.temperature_2m) : Number.NaN;
         const rawWave = marineData && marineData.current ? marineData.current.wave_height : null;
-        const waveHeight = rawWave !== null && rawWave !== undefined ? Number(rawWave) : null;
+        const waveHeight = parseOptionalNum(rawWave);
         const rawSeaTemp = marineData && marineData.current ? marineData.current.sea_surface_temperature : null;
-        const seaTemp = rawSeaTemp !== null && rawSeaTemp !== undefined ? Number(rawSeaTemp) : null;
+        const seaTemp = parseOptionalNum(rawSeaTemp);
         const rawCurrent = marineData && marineData.current ? marineData.current.ocean_current_velocity : null;
-        const currentVelocity = rawCurrent !== null && rawCurrent !== undefined ? Number(rawCurrent) : null;
+        const currentVelocity = parseOptionalNum(rawCurrent);
 
         if (windSpeedEl) windSpeedEl.textContent = !Number.isNaN(windSpeed) ? `${windSpeed.toFixed(1)} km/s` : "--";
         if (windDirEl) windDirEl.textContent = !Number.isNaN(windDir) ? `${getCompassDirection(windDir)} (${Math.round(windDir)}°)` : "--";
@@ -1107,28 +1200,57 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!Number.isNaN(currentPressure) && weatherData.hourly && Array.isArray(weatherData.hourly.time) && Array.isArray(weatherData.hourly.pressure_msl)) {
           const curHourPrefix = String(currentWeather.time || "").slice(0, 13);
-          let curIdx = weatherData.hourly.time.findIndex((t) => String(t).startsWith(curHourPrefix));
-          if (curIdx === -1) curIdx = weatherData.hourly.time.length - 1;
-          const prevIdx = Math.max(0, curIdx - 6);
-          const prevVal = Number(weatherData.hourly.pressure_msl[prevIdx]);
-          if (!Number.isNaN(prevVal)) {
-            pressureDiff = currentPressure - prevVal;
+          const curIdx = curHourPrefix ? weatherData.hourly.time.findIndex((t) => String(t).startsWith(curHourPrefix)) : -1;
+          if (curIdx !== -1) {
+            const prevIdx = Math.max(0, curIdx - 6);
+            const rawPrev = weatherData.hourly.pressure_msl[prevIdx];
+            const prevVal = rawPrev !== null && rawPrev !== undefined && rawPrev !== "" ? Number(rawPrev) : Number.NaN;
+            if (!Number.isNaN(prevVal)) {
+              pressureDiff = currentPressure - prevVal;
+            }
           }
         }
 
-        if (pressureStripEl && !Number.isNaN(currentPressure)) {
-          pressureStripEl.classList.remove("lrf-pressure-strip--neutral", "lrf-pressure-strip--falling", "lrf-pressure-strip--rising", "lrf-pressure-strip--stable");
+        if (pressureStripEl && Number.isNaN(currentPressure)) {
+          pressureStripEl.classList.remove("lrf-pressure-strip--falling", "lrf-pressure-strip--rising", "lrf-pressure-strip--stable", "lrf-pressure-strip--storm");
+          pressureStripEl.classList.add("lrf-pressure-strip--neutral");
+          if (pressureValEl) pressureValEl.textContent = "-- hPa";
+          if (pressureBadgeEl) {
+            pressureBadgeEl.className = "lrf-badge lrf-badge--cyan lrf-badge--sm";
+            pressureBadgeEl.textContent = "Veri Alınamadı";
+          }
+          if (pressureDescEl) {
+            pressureDescEl.textContent = "Bu konum için anlık atmosfer basıncı verisi alınamadı.";
+          }
+          if (pressureIconWrap) {
+            pressureIconWrap.innerHTML = '<i data-lucide="gauge"></i>';
+            if (window.lucide && typeof window.lucide.createIcons === "function") {
+              window.lucide.createIcons({ root: pressureIconWrap });
+            }
+          }
+        } else if (pressureStripEl && !Number.isNaN(currentPressure)) {
+          pressureStripEl.classList.remove("lrf-pressure-strip--neutral", "lrf-pressure-strip--falling", "lrf-pressure-strip--rising", "lrf-pressure-strip--stable", "lrf-pressure-strip--storm");
           const diffSign = pressureDiff !== null && pressureDiff > 0 ? "+" : "";
           const diffText = pressureDiff !== null ? ` (${diffSign}${pressureDiff.toFixed(1)} hPa / 6s)` : "";
 
           if (pressureValEl) pressureValEl.textContent = `${Math.round(currentPressure)} hPa${diffText}`;
 
           let iconName = "minus";
-          if (pressureDiff !== null && pressureDiff <= -1.5) {
+          if (pressureDiff !== null && pressureDiff < -3.5) {
+            pressureStripEl.classList.add("lrf-pressure-strip--storm");
+            iconName = "trending-down";
+            if (pressureBadgeEl) {
+              pressureBadgeEl.className = "lrf-badge lrf-badge--red lrf-badge--sm";
+              pressureBadgeEl.textContent = "Sert Basınç Düşüşü • Hava Bozulabilir";
+            }
+            if (pressureDescEl) {
+              pressureDescEl.textContent = "Atmosfer basıncı hızla düşüyor; sert rüzgar ve dalga yaklaşabilir. Açık kayalıklarda kıyı güvenliğine dikkat edin ve avı korunaklı alanlarda kısa tutun.";
+            }
+          } else if (pressureDiff !== null && pressureDiff <= -1.5) {
             pressureStripEl.classList.add("lrf-pressure-strip--falling");
             iconName = "trending-down";
             if (pressureBadgeEl) {
-              pressureBadgeEl.className = "lrf-badge lrf-badge--orange lrf-badge--sm";
+              pressureBadgeEl.className = "lrf-badge lrf-badge--cyan lrf-badge--sm";
               pressureBadgeEl.textContent = "Basınç Düşüyor • Aktivite Artabilir";
             }
             if (pressureDescEl) {
@@ -1138,7 +1260,7 @@ document.addEventListener("DOMContentLoaded", () => {
             pressureStripEl.classList.add("lrf-pressure-strip--rising");
             iconName = "trending-up";
             if (pressureBadgeEl) {
-              pressureBadgeEl.className = "lrf-badge lrf-badge--blue lrf-badge--sm";
+              pressureBadgeEl.className = "lrf-badge lrf-badge--orange lrf-badge--sm";
               pressureBadgeEl.textContent = "Basınç Yükseliyor • Seçici Balık";
             }
             if (pressureDescEl) {
@@ -1159,7 +1281,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (pressureIconWrap) {
             pressureIconWrap.innerHTML = `<i data-lucide="${iconName}"></i>`;
             if (window.lucide && typeof window.lucide.createIcons === "function") {
-              window.lucide.createIcons();
+              window.lucide.createIcons({ root: pressureIconWrap });
             }
           }
         }
@@ -1193,11 +1315,16 @@ document.addEventListener("DOMContentLoaded", () => {
             else if (waveHeight >= 0.45) issues.push(`dalgalı deniz (${waveHeight.toFixed(2)} m)`);
           }
           if (typeof pressureDiff === "number" && !Number.isNaN(pressureDiff)) {
-            if (pressureDiff < -2.8) issues.push(`sert basınç düşüşü (${pressureDiff.toFixed(1)} hPa)`);
+            if (pressureDiff < -3.5) issues.push(`sert basınç düşüşü (${pressureDiff.toFixed(1)} hPa)`);
             else if (pressureDiff >= 2.0) issues.push(`hızlı basınç yükselişi (+${pressureDiff.toFixed(1)} hPa)`);
           }
-          if (!Number.isNaN(temp) && temp < 8) {
-            issues.push(`soğuk hava (${temp.toFixed(1)} °C)`);
+          if (!Number.isNaN(currentPressure)) {
+            if (currentPressure < 1006) issues.push(`düşük atmosfer basıncı (${Math.round(currentPressure)} hPa)`);
+            else if (currentPressure > 1024) issues.push(`yüksek atmosfer basıncı (${Math.round(currentPressure)} hPa)`);
+          }
+          if (!Number.isNaN(temp)) {
+            if (temp < 10) issues.push(`soğuk hava (${temp.toFixed(1)} °C)`);
+            else if (temp > 30) issues.push(`yüksek hava sıcaklığı (${temp.toFixed(1)} °C)`);
           }
 
           const formatIssues = (arr) => {
@@ -1264,19 +1391,25 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
 
+        window.lrfUseLiveWindForSink = true;
         if (typeof window.lrfRefreshSinkTime === "function") {
           try {
             window.lrfRefreshSinkTime();
           } catch {}
         }
 
-        const advice = buildLrfTackleAdvice(!Number.isNaN(windSpeed) ? windSpeed : 0, hasWave ? waveHeight : null);
+        const advice = buildLrfTackleAdvice(windSpeed, hasWave ? waveHeight : null);
+        const adviceBoxEl = document.getElementById("lrfSpotAdvice");
+        if (adviceBoxEl) {
+          adviceBoxEl.classList.remove("lrf-tool-advice--cyan", "lrf-tool-advice--teal", "lrf-tool-advice--orange", "lrf-tool-advice--red");
+          if (advice.tone) adviceBoxEl.classList.add(`lrf-tool-advice--${advice.tone}`);
+        }
         if (adviceBadgeEl) {
           adviceBadgeEl.className = advice.badgeClass;
           adviceBadgeEl.textContent = advice.badge;
         }
         if (adviceTitleEl) adviceTitleEl.textContent = advice.title;
-        if (adviceTextEl) adviceTextEl.textContent = advice.desc + (hasWave ? "" : " (Not: Bu koordinatta açık deniz dalga verisi bulunamadığı için tavsiye yalnızca rüzgar hızına göre hesaplanmıştır.)");
+        if (adviceTextEl) adviceTextEl.textContent = advice.desc;
 
         const updatedTime = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
         spotStatusEl.textContent = `${label} analizi güncellendi (${updatedTime})`;
@@ -1287,14 +1420,27 @@ document.addEventListener("DOMContentLoaded", () => {
           window.lrfSyncCalculatorsFromSpot(Number(lat), Number(lon), label, window.lrfLiveSpotConditions);
         }
         return true;
-      } catch {
-        spotStatusEl.textContent = "Veriler çekilirken bir bağlantı sorunu oluştu. Lütfen internetinizi kontrol edip tekrar deneyin.";
+      } catch (err) {
+        if (currentSeq !== spotRequestSeq) return false;
+        window.lrfLiveSpotConditions = { windSpeed: null, waveHeight: null, active: false };
+        window.lrfUseLiveWindForSink = false;
+        resetSpotMetricsToNeutral();
+        spotStatusEl.textContent =
+          timedOut || (err && err.name === "AbortError")
+            ? "Hava/deniz servisi zaman aşımına uğradı. Lütfen birkaç saniye sonra tekrar deneyin."
+            : "Veriler çekilirken bir bağlantı sorunu oluştu. Lütfen internetinizi kontrol edip tekrar deneyin.";
         spotStatusEl.classList.add("lrf-tool-status--error");
         return false;
       } finally {
         if (fetchTimeoutId) window.clearTimeout(fetchTimeoutId);
-        if (fetchSpotBtn) fetchSpotBtn.disabled = false;
-        if (citySelectEl) citySelectEl.disabled = false;
+        if (activeSpotController === fetchController) {
+          activeSpotController = null;
+        }
+        if (currentSeq === spotRequestSeq) {
+          if (fetchSpotBtn) fetchSpotBtn.disabled = false;
+          if (spotPickMapBtn) spotPickMapBtn.disabled = false;
+          if (citySelectEl) citySelectEl.disabled = false;
+        }
       }
     };
 
@@ -1313,6 +1459,7 @@ document.addEventListener("DOMContentLoaded", () => {
           citySelectEl.disabled = true;
         }
         fetchSpotBtn.disabled = true;
+        if (spotPickMapBtn) spotPickMapBtn.disabled = true;
         spotStatusEl.classList.remove("lrf-tool-status--error");
         spotStatusEl.textContent = "Konum izni bekleniyor...";
 
@@ -1324,6 +1471,7 @@ document.addEventListener("DOMContentLoaded", () => {
           },
           (error) => {
             fetchSpotBtn.disabled = false;
+            if (spotPickMapBtn) spotPickMapBtn.disabled = false;
             if (citySelectEl) citySelectEl.disabled = false;
             spotStatusEl.classList.add("lrf-tool-status--error");
             if (error.code === error.PERMISSION_DENIED) {
@@ -1361,7 +1509,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const loadSavedChecklist = () => {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : {};
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
         } catch {
           return {};
         }
@@ -1375,7 +1525,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       };
 
-      const syncChecklistUI = () => {
+      const syncChecklistUI = (shouldPersist = true) => {
         let checkedCount = 0;
         const stateObj = {};
 
@@ -1394,7 +1544,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (checklistCountEl) {
           checklistCountEl.textContent = `${checkedCount} / ${checkboxes.length} Hazır`;
         }
-        saveChecklist(stateObj);
+        if (shouldPersist) {
+          saveChecklist(stateObj);
+        }
       };
 
       const savedState = loadSavedChecklist();
@@ -1403,9 +1555,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (key && savedState[key]) {
           box.checked = true;
         }
-        box.addEventListener("change", syncChecklistUI);
+        box.addEventListener("change", () => syncChecklistUI(true));
       });
-      syncChecklistUI();
+      syncChecklistUI(false);
 
       if (checklistResetBtn) {
         checklistResetBtn.addEventListener("click", () => {
@@ -1570,6 +1722,7 @@ document.addEventListener("DOMContentLoaded", () => {
       let audioCtx = null;
       let masterGain = null;
       let isPlaying = false;
+      let isTransitioning = false;
       let suspendTimer = null;
 
       const TARGET_VOLUME = 0.3;
@@ -1711,26 +1864,32 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       const start = async () => {
-        if (!ensureGraph()) return false;
-        if (suspendTimer) {
-          window.clearTimeout(suspendTimer);
-          suspendTimer = null;
+        if (isTransitioning) return isPlaying;
+        isTransitioning = true;
+        try {
+          if (!ensureGraph()) return false;
+          if (suspendTimer) {
+            window.clearTimeout(suspendTimer);
+            suspendTimer = null;
+          }
+
+          if (audioCtx.state === "suspended") {
+            await audioCtx.resume();
+          }
+
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+          masterGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_IN_SEC);
+
+          isPlaying = true;
+          return true;
+        } finally {
+          isTransitioning = false;
         }
-
-        if (audioCtx.state === "suspended") {
-          await audioCtx.resume();
-        }
-
-        const now = audioCtx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
-        masterGain.gain.linearRampToValueAtTime(TARGET_VOLUME, now + FADE_IN_SEC);
-
-        isPlaying = true;
-        return true;
       };
 
-      const stop = () => {
+      const stop = (immediate = false) => {
         if (!audioCtx || !masterGain) {
           isPlaying = false;
           return;
@@ -1738,11 +1897,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const now = audioCtx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
+        isPlaying = false;
+        if (suspendTimer) {
+          window.clearTimeout(suspendTimer);
+          suspendTimer = null;
+        }
+
+        if (immediate) {
+          masterGain.gain.setValueAtTime(0.0001, now);
+          if (audioCtx.state === "running") {
+            audioCtx.suspend().catch(() => {});
+          }
+          return;
+        }
+
         masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
         masterGain.gain.linearRampToValueAtTime(0.0001, now + FADE_OUT_SEC);
 
-        isPlaying = false;
-        if (suspendTimer) window.clearTimeout(suspendTimer);
         suspendTimer = window.setTimeout(
           () => {
             if (!isPlaying && audioCtx && audioCtx.state === "running") {
@@ -1756,8 +1927,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return {
         isPlaying: () => isPlaying,
         toggle: async () => {
+          if (isTransitioning) return isPlaying;
           if (isPlaying) {
-            stop();
+            stop(false);
             return false;
           }
           return start();
@@ -1787,7 +1959,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addEventListener("pagehide", () => {
       if (waveEngine.isPlaying()) {
-        waveEngine.stop();
+        waveEngine.stop(true);
         syncAmbientButtonUI(false);
       }
     });
@@ -1871,6 +2043,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let streetLayer = null;
     let isSatellite = true;
     let leafletLoadPromise = null;
+    let mapInitPromise = null;
 
     const escapeHtml = (str) =>
       String(str || "")
@@ -1903,34 +2076,77 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    const loadExternalCss = (href) =>
+    const loadExternalCss = (href, timeoutMs = 10000) =>
       new Promise((resolve, reject) => {
-        const existing = document.querySelector('link[data-lrf-leaflet="css"]');
-        if (existing) {
+        const existingLoaded = document.querySelector('link[data-lrf-leaflet="css"][data-lrf-loaded="true"]');
+        if (existingLoaded) {
           resolve();
           return;
         }
+        document.querySelectorAll('link[data-lrf-leaflet="css"]:not([data-lrf-loaded="true"])').forEach((el) => el.remove());
+
         const link = document.createElement("link");
         link.rel = "stylesheet";
         link.href = href;
         link.setAttribute("data-lrf-leaflet", "css");
-        link.onload = () => resolve();
-        link.onerror = () => reject(new Error("CSS yüklenemedi: " + href));
+
+        let settled = false;
+        const timer = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          link.remove();
+          reject(new Error("CSS zaman aşımı: " + href));
+        }, timeoutMs);
+
+        link.onload = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          link.setAttribute("data-lrf-loaded", "true");
+          resolve();
+        };
+        link.onerror = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          link.remove();
+          reject(new Error("CSS yüklenemedi: " + href));
+        };
         document.head.appendChild(link);
       });
 
-    const loadExternalScript = (src) =>
+    const loadExternalScript = (src, timeoutMs = 10000) =>
       new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = src;
         s.async = true;
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error("Script yüklenemedi: " + src));
+
+        let settled = false;
+        const timer = window.setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          s.remove();
+          reject(new Error("Script zaman aşımı: " + src));
+        }, timeoutMs);
+
+        s.onload = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          resolve();
+        };
+        s.onerror = () => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          s.remove();
+          reject(new Error("Script yüklenemedi: " + src));
+        };
         document.head.appendChild(s);
       });
 
     const ensureLeafletLoaded = () => {
-      if (window.L && typeof window.L.map === "function" && document.querySelector('link[data-lrf-leaflet="css"]')) {
+      if (window.L && typeof window.L.map === "function" && document.querySelector('link[data-lrf-leaflet="css"][data-lrf-loaded="true"]')) {
         return Promise.resolve(window.L);
       }
       if (leafletLoadPromise) return leafletLoadPromise;
@@ -2015,6 +2231,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return mapInstance;
       }
+      if (mapInitPromise) {
+        const existingMap = await mapInitPromise;
+        if (existingMap && targetLat !== null && targetLon !== null && moveActivePin) {
+          updateActiveCoordsUI(targetLat, targetLon, true, targetZoom);
+        }
+        return existingMap;
+      }
 
       if (loadMapBtn) {
         loadMapBtn.disabled = true;
@@ -2022,6 +2245,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       setStatus("Uydu ve kıyı haritası yükleniyor...");
 
+      mapInitPromise = (async () => {
       try {
         const L = await ensureLeafletLoaded();
         const startNorm = normalizeCoords(targetLat !== null ? targetLat : latInput ? latInput.value : 41.0422, targetLon !== null ? targetLon : lonInput ? lonInput.value : 29.0083) || { lat: 41.0422, lon: 29.0083 };
@@ -2114,7 +2338,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         setStatus("Harita kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip tekrar deneyebilirsin.", true);
         return null;
+      } finally {
+        mapInitPromise = null;
       }
+      })();
+      return mapInitPromise;
     };
 
     const updateSpotLimitUI = (count) => {
@@ -2147,6 +2375,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       spots.forEach((spot, index) => {
+        const normSpot = normalizeCoords(spot && spot.lat, spot && spot.lon);
+        if (!normSpot) return;
         const card = document.createElement("article");
         card.className = "lrf-saved-spot-card";
 
@@ -2159,7 +2389,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const meta = document.createElement("p");
         meta.className = "lrf-saved-spot-card__meta";
-        meta.textContent = `${Number(spot.lat).toFixed(5)}, ${Number(spot.lon).toFixed(5)}${spot.fish ? " • " + spot.fish : ""}`;
+        meta.textContent = `${normSpot.lat.toFixed(5)}, ${normSpot.lon.toFixed(5)}${spot.fish ? " • " + spot.fish : ""}`;
 
         const note = document.createElement("p");
         note.className = "lrf-saved-spot-card__note";
@@ -2214,7 +2444,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const mapLink = document.createElement("a");
         mapLink.className = "lrf-saved-spot-card__btn";
-        mapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(spot.lat + "," + spot.lon)}`;
+        mapLink.href = `https://www.google.com/maps?q=${encodeURIComponent(normSpot.lat.toFixed(5) + "," + normSpot.lon.toFixed(5))}`;
         mapLink.target = "_blank";
         mapLink.rel = "noopener noreferrer";
         mapLink.textContent = "Google Haritalar";
@@ -2228,6 +2458,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (nameInput) nameInput.value = spot.name;
           if (fishInput) fishInput.value = spot.fish || "";
           if (noteInput) noteInput.value = spot.note || "";
+          updateActiveCoordsUI(spot.lat, spot.lon, false);
           if (cancelEditBtn) cancelEditBtn.hidden = false;
           updateSpotLimitUI(loadSpots().length);
           centerSpotCleanly(false, nameInput);
@@ -2252,11 +2483,11 @@ document.addEventListener("DOMContentLoaded", () => {
           if (delConfirmTimer) window.clearTimeout(delConfirmTimer);
           const updated = loadSpots().filter((s) => s.id !== spot.id);
           saveSpots(updated);
-          if (editIdInput && editIdInput.value === spot.id) {
-            editIdInput.value = "";
-            if (cancelEditBtn) cancelEditBtn.hidden = true;
-          }
+          const wasEditingDeleted = Boolean(editIdInput && editIdInput.value === spot.id);
           renderSpots();
+          if (wasEditingDeleted) {
+            resetFormMode();
+          }
           setStatus(`"${spot.name}" kaydı silindi.`);
         });
 
@@ -2473,7 +2704,16 @@ document.addEventListener("DOMContentLoaded", () => {
       importInput.addEventListener("change", () => {
         const file = importInput.files && importInput.files[0];
         if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+          setStatus("Yedek dosyası çok büyük (en fazla 2 MB desteklenir).", true);
+          importInput.value = "";
+          return;
+        }
         const reader = new FileReader();
+        reader.onerror = () => {
+          setStatus("Yedek dosyası okunamadı. Lütfen dosyayı kontrol edip tekrar deneyin.", true);
+          importInput.value = "";
+        };
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
@@ -2482,7 +2722,8 @@ document.addEventListener("DOMContentLoaded", () => {
               importInput.value = "";
               return;
             }
-            const valid = parsed.filter((s) => s && s.name && !Number.isNaN(Number(s.lat)) && !Number.isNaN(Number(s.lon)));
+            const isValidCoordVal = (v) => v !== null && v !== undefined && String(v).trim() !== "" && Number.isFinite(Number(v));
+            const valid = parsed.filter((s) => s && String(s.name || "").trim() && isValidCoordVal(s.lat) && isValidCoordVal(s.lon));
             if (!valid.length) {
               setStatus("Yedek dosyasında geçerli mera kaydı bulunamadı.", true);
               importInput.value = "";
@@ -2490,6 +2731,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             const existing = loadSpots();
             const seenKeys = new Set(existing.map((s) => `${String(s.name).trim().toLowerCase()}|${Number(s.lat).toFixed(4)}|${Number(s.lon).toFixed(4)}`));
+            const seenIds = new Set(existing.map((s) => String(s.id)));
             let addedCount = 0;
             const merged = [...existing];
             valid.forEach((s) => {
@@ -2498,8 +2740,13 @@ document.addEventListener("DOMContentLoaded", () => {
               const key = `${String(s.name).trim().toLowerCase()}|${norm.lat.toFixed(4)}|${norm.lon.toFixed(4)}`;
               if (!seenKeys.has(key)) {
                 seenKeys.add(key);
+                let nextId = s.id ? String(s.id) : `${Date.now()}_${addedCount}`;
+                if (seenIds.has(nextId)) {
+                  nextId = `${Date.now()}_${addedCount}_${Math.random().toString(36).slice(2, 6)}`;
+                }
+                seenIds.add(nextId);
                 merged.push({
-                  id: s.id ? String(s.id) : `${Date.now()}_${addedCount}`,
+                  id: nextId,
                   name: String(s.name).trim(),
                   fish: s.fish ? String(s.fish).trim() : "",
                   lat: Number(norm.lat.toFixed(5)),
@@ -2568,8 +2815,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!peSelect || !terrainSelect) return;
       const cfg = RIG_TABLE[peSelect.value] || RIG_TABLE["0.3"];
       const offset = terrainSelect.value === "finesse" ? -0.02 : terrainSelect.value === "rocky" ? 0.02 : 0;
-      const lMin = Math.max(0.12, cfg.baseLeader + offset).toFixed(2);
-      const lMax = Math.max(0.14, cfg.baseLeader + offset + 0.02).toFixed(2);
+      let rawMin = Math.max(0.12, cfg.baseLeader + offset);
+      let rawMax = Math.max(0.14, cfg.baseLeader + offset + 0.02);
+      if (peSelect.value === "0.2" && terrainSelect.value === "rocky") {
+        // PE #0.2 ana ip çekerini aşmamak için lider tavanını 0.15–0.16 mm ile sınırla
+        rawMin = 0.15;
+        rawMax = 0.16;
+      }
+      const lMin = rawMin.toFixed(2);
+      const lMax = rawMax.toFixed(2);
       if (resLeader) resLeader.textContent = `${lMin} mm – ${lMax} mm`;
       if (resLeaderLen) resLeaderLen.textContent = LEADER_LENGTH_TABLE[terrainSelect.value] || LEADER_LENGTH_TABLE.balanced;
       if (resClip) resClip.textContent = cfg.clip;
@@ -2635,6 +2889,7 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       levrek: {
         siliconeWeight: 0,
+        sinkType: "hard",
         minTotal: 2.5,
         maxTotal: 8.0,
         lure: "Sinking Minnow (5–7 cm) veya Dart Jig Head + Shad",
@@ -2643,9 +2898,10 @@ document.addEventListener("DOMContentLoaded", () => {
       },
       lufer: {
         siliconeWeight: 0,
+        sinkType: "metal",
         minTotal: 4.0,
         maxTotal: 9.0,
-        lure: "Mikro Metal Jig (5–9 gr) veya Hızlı Batan Minnow",
+        lure: "Mikro Metal Jig veya Hızlı Batan Minnow",
         action: "Hızlı Sarım + Sert Jerking (Micro Jigging)",
         color: "Zebra Glow, Gümüş-Mavi, Pembe-Gümüş",
       },
@@ -2680,12 +2936,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       let lureText = profile.lure;
-      if (rodSelect.value === "5") {
-        if (fishSelect.value === "lufer") {
-          lureText = "Mikro Metal Jig (3–5 gr) • Not: 0.5–5 gr XUL kamış lüfer için zayıf kalabilir";
-        } else if (fishSelect.value === "levrek") {
-          lureText = "Hafif Dart Jig Head + Shad veya 3–5 gr Mikro Minnow";
+      if (fishSelect.value === "lufer") {
+        if (rodSelect.value === "5") {
+          lureText = `Mikro Metal Jig (${totalMin.toFixed(1)}–${totalMax.toFixed(1)} gr) • Not: 0.5–5 gr XUL kamış lüfer için zayıf kalabilir`;
+        } else {
+          lureText = `Mikro Metal Jig (${totalMin.toFixed(1)}–${totalMax.toFixed(1)} gr) veya Hızlı Batan Minnow`;
         }
+      } else if (rodSelect.value === "5" && fishSelect.value === "levrek") {
+        lureText = "Hafif Dart Jig Head + Shad veya 3–5 gr Mikro Minnow";
       }
       if (resLureType) resLureType.textContent = lureText;
       if (resAction) resAction.textContent = profile.action;
@@ -2696,28 +2954,33 @@ document.addEventListener("DOMContentLoaded", () => {
         const avgWeight = (totalMin + totalMax) / 2;
         const depthMeters = depthSelect.value === "shallow" ? 1.8 : depthSelect.value === "mid" ? 3.8 : 6.5;
 
-        // Taban batış hızı (m/sn): LRF silikon + jighead su direnci dahil gerçekçi terminal hız
-        const isHardOrMetal = profile.siliconeWeight === 0;
-        const baseSpeed = isHardOrMetal
-          ? 0.42 + Math.min(avgWeight, 10) * 0.055
-          : 0.26 + Math.min(avgWeight, 8) * 0.052;
+        // Taban batış hızı (m/sn): metal jig, plastik maket (sinking minnow) ve silikon + jig head ayrı modellenir
+        const sinkType = profile.sinkType || "soft";
+        const baseSpeed =
+          sinkType === "metal"
+            ? 0.42 + Math.min(avgWeight, 10) * 0.055
+            : sinkType === "hard"
+              ? 0.22 + Math.min(avgWeight, 8) * 0.032
+              : 0.26 + Math.min(avgWeight, 8) * 0.052;
 
         // İp kalınlığı (Kart 1'deki PE seçimiyle senkronize paraşüt direnci)
         const peVal = peSelect ? Number(peSelect.value) : 0.3;
         const peDragFactor = peVal >= 0.8 ? 1.18 : peVal >= 0.6 ? 1.12 : peVal >= 0.4 ? 1.06 : peVal === 0.2 ? 0.96 : 1.0;
 
-        // Canlı hava paneli seçiliyse oradaki rüzgar/dalga verisini, değilse karttaki rüzgar seçimini kullan
+        const depthTag = depthSelect.value === "shallow" ? "~1.8m sığ" : depthSelect.value === "mid" ? "~3.8m orta" : "~6.5m derin";
+
+        // Canlı hava paneli aktifse ve kullanıcı rüzgarı manuel değiştirmediyse canlı rüzgar/dalga verisini kullan
         let envDragFactor = 1.0;
-        let sourceTag = "";
+        let sourceTag = depthTag;
         const liveCond = window.lrfLiveSpotConditions;
-        if (liveCond && liveCond.active && liveCond.windSpeed !== null) {
+        if (window.lrfUseLiveWindForSink && liveCond && liveCond.active && liveCond.windSpeed !== null) {
           const wSpd = liveCond.windSpeed;
-          const wHgt = liveCond.waveHeight || 0;
+          const hasLiveWave = liveCond.waveHeight !== null && !Number.isNaN(liveCond.waveHeight);
+          const wHgt = hasLiveWave ? liveCond.waveHeight : 0;
           envDragFactor = 1 + Math.min(0.38, wSpd * 0.008 + wHgt * 0.14);
-          sourceTag = "canlı hava/dalga dahil";
+          sourceTag = `${depthTag} • ${hasLiveWave ? "canlı rüzgar/dalga" : "canlı rüzgar"}`;
         } else {
           envDragFactor = windSelect.value === "calm" ? 0.96 : windSelect.value === "strong" ? 1.24 : 1.08;
-          sourceTag = depthSelect.value === "shallow" ? "~1.8m sığ" : depthSelect.value === "mid" ? "~3.8m orta" : "~6.5m derin";
         }
 
         const rawSec = (depthMeters / baseSpeed) * peDragFactor * envDragFactor;
@@ -2730,7 +2993,13 @@ document.addEventListener("DOMContentLoaded", () => {
     window.lrfRefreshSinkTime = updateLureCalc;
 
     if (rodSelect && fishSelect && depthSelect && windSelect) {
-      [rodSelect, fishSelect, depthSelect, windSelect].forEach((el) => el.addEventListener("change", updateLureCalc));
+      [rodSelect, fishSelect, depthSelect].forEach((el) => el.addEventListener("change", updateLureCalc));
+      windSelect.addEventListener("change", (ev) => {
+        if (ev && ev.isTrusted) {
+          window.lrfUseLiveWindForSink = false;
+        }
+        updateLureCalc();
+      });
       if (peSelect) peSelect.addEventListener("change", updateLureCalc);
       updateLureCalc();
     }
@@ -2952,6 +3221,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const geoCache = new Map();
     let pickerBackdrop = null;
     let pickerMap = null;
+    let pickerMapInitPromise = null;
     let pickerMarker = null;
     let pickerSavedLayer = null;
     let pickerSatLayer = null;
@@ -3048,10 +3318,10 @@ document.addEventListener("DOMContentLoaded", () => {
           lureTipEl.innerHTML = "<strong>Takılma Uyarısı:</strong> Sığ suda rüzgar yüzünden gramajı artırmak sahteyi dibe erken oturtur; Dart jig head ile hızlı topla veya yüzen (floating) maket/su üstü dene.";
         } else if (depth === "shallow" && fish === "mirmir") {
           lureTipEl.innerHTML = '<strong>Zemin Güvenliği:</strong> Sığ kumlukta dip tararken trakonya/varsam ihtimaline karşı balığı asla çıplak elle tutma (<a href="#zehirli-baliklar">İlk Yardım</a>).';
-        } else if (depth === "deep" && (fish === "istavrit" || fish === "levrek")) {
-          lureTipEl.innerHTML = "<strong>Derinlik İpucu:</strong> Derin kıyılarda balık her zaman dipte olmaz; önce 3–5 saniye sayarak orta suyu (pelajik) tara, vuruş yoksa kademeli dibe in.";
         } else if (rod === 5 && wind === "strong" && depth === "deep") {
           lureTipEl.innerHTML = "<strong>Kamış Limiti:</strong> 0.5–5 gr XUL kamış sert rüzgarlı derin merada üst sınırına yaklaşır; 3–4 gr mikro metal jig ile daha temiz erim alırsın.";
+        } else if (depth === "deep" && (fish === "istavrit" || fish === "levrek")) {
+          lureTipEl.innerHTML = "<strong>Derinlik İpucu:</strong> Derin kıyılarda balık her zaman dipte olmaz; önce 3–5 saniye sayarak orta suyu (pelajik) tara, vuruş yoksa kademeli dibe in.";
         } else if (fish === "iskorpit" || fish === "eskina") {
           lureTipEl.innerHTML = '<strong>Dip Stratejisi:</strong> Taş arası vuruşlarda tasmayı geciktirme; iskorpit dikenlerine karşı maşa kullan (<a href="#zehirli-baliklar">Zehirli Balıklar</a>).';
         } else {
@@ -3061,7 +3331,11 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     [peSelect, terrainSelect, rodSelect, fishSelect, depthSelect, windSelect].forEach((el) => {
-      if (el) el.addEventListener("change", updateInlineCardTips);
+      if (el) {
+        el.addEventListener("change", () => {
+          if (!suppressInlineTips) updateInlineCardTips();
+        });
+      }
     });
     updateInlineCardTips();
 
@@ -3070,7 +3344,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)}`;
       if (geoCache.has(cacheKey)) return geoCache.get(cacheKey);
 
-      const isIstBogaz = lat >= 40.98 && lat <= 41.25 && lon >= 28.94 && lon <= 29.16;
+      const isIstBogaz = lat >= 41.005 && lat <= 41.24 && lon >= 28.975 && lon <= 29.155;
       const isCanBogaz = lat >= 39.98 && lat <= 40.46 && lon >= 26.15 && lon <= 26.76;
       const isAntalyaCliff = lat >= 36.84 && lat <= 36.90 && lon >= 30.67 && lon <= 30.78;
 
@@ -3097,7 +3371,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const [elevData, osmData] = await Promise.all([
         fetchWithTimeout(elevUrl, {}, 3000),
-        fetchWithTimeout("https://overpass-api.de/api/interpreter", { method: "POST", body: overpassQuery }, 3200),
+        fetchWithTimeout(
+          "https://overpass-api.de/api/interpreter",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: `data=${encodeURIComponent(overpassQuery)}`,
+          },
+          4000,
+        ),
       ]);
 
       // Eğim hesapla
@@ -3122,9 +3404,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const hasCoastline = tags.some((t) => t.natural === "coastline");
       const hasAnyCoastalTag = hasBreakwater || hasPier || hasRock || hasBeach || hasCoastline;
 
-      // Kara içi (ev/ofis) ve açık deniz (kıyıdan >250m açıkta) koruması
-      const isInland = minElev !== null && minElev > 35 && !hasAnyCoastalTag && !isIstBogaz && !isCanBogaz && !isAntalyaCliff;
-      const isOffshore = maxElev !== null && maxElev <= 0 && !hasAnyCoastalTag && !isIstBogaz && !isCanBogaz && !isAntalyaCliff;
+      // Kara içi (ev/ofis) koruması (Boğaz/Antalya kutuları dahil, kıyı etiketi yoksa 35m üstü kara içi sayılır)
+      const isInland = minElev !== null && minElev > 35 && !hasAnyCoastalTag;
 
       // Zemin & Derinlik Karar Ağacı
       let terrain = "balanced";
@@ -3138,14 +3419,6 @@ document.addEventListener("DOMContentLoaded", () => {
           tone: "info",
           title: "📍 Kıyıdan İçeride Görünüyorsun (Kara İçi Konum)",
           desc: "Hava ve rüzgar verileri çekildi ancak bulunduğun nokta sahil çizgisinden içeride. Kesin zemin ve derinlik analizi için 'Haritadan Kıyı Seç' ile avlanacağın sahile dokunabilirsin.",
-        });
-      } else if (isOffshore) {
-        terrainLabel = "Açık Deniz (Kıyı Dışı)";
-        depthLabel = "Kıyı Çizgisi Seçilmedi";
-        alerts.push({
-          tone: "info",
-          title: "🌊 Açık Deniz Noktası Seçtin",
-          desc: "Rüzgar, dalga ve su sıcaklığı verileri çekildi ancak işaretlediğin nokta kıyı çizgisinden açıkta. Doğru zemin ve derinlik tahmini için 'Haritadan Kıyı Seç' ile tam sahil hattına, mendireğe veya iskeleye dokunabilirsin.",
         });
       } else {
         if (isIstBogaz || isCanBogaz) {
@@ -3213,6 +3486,12 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (isCanBogaz) {
           depth = "deep";
           depthLabel = "Derin Boğaz Hattı (5 m+)";
+        } else {
+          alerts.push({
+            tone: "info",
+            title: "🌊 Orta Derinlik (2–5 m) • Katman & Süzülüş Notu",
+            desc: "Kıyı profili dengeli ve orta derinlik (2–5 m) bandında seyrediyor. Sahteyi 3–6 saniye sayarak orta suya indir, dur-kalk ve süzülüş anındaki vuruşlara odaklan.",
+          });
         }
 
         if (terrain === "finesse" && depth === "shallow") {
@@ -3226,18 +3505,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      const result = { terrain, terrainLabel, depth, depthLabel, relief, isInland, isOffshore, isBogaz: isIstBogaz || isCanBogaz, alerts };
-      geoCache.set(cacheKey, result);
+      const result = { terrain, terrainLabel, depth, depthLabel, relief, isInland, isBogaz: !isInland && (isIstBogaz || isCanBogaz), alerts };
+      if (elevData || osmData) {
+        geoCache.set(cacheKey, result);
+      }
       return result;
     };
 
     /* ── 4. ARAÇ 4'Ü KONUM + CANLI HAVA VERİSİYLE GÜNCELLE ── */
-    const applyAnalysisToCalculators = async (lat, lon, label, liveWeather = null) => {
+    let calcSyncSeq = 0;
+    let suppressInlineTips = false;
+
+    const applyAnalysisToCalculators = async (lat, lon, label, liveWeather = undefined) => {
+      const currentCalcSeq = ++calcSyncSeq;
       setSyncStatus(`${label} için kıyı yapısı, eğim ve hava dengesi analiz ediliyor...`);
       const profile = await analyzeCoastalProfile(lat, lon);
+      if (currentCalcSeq !== calcSyncSeq) return;
 
       let windLevel = null;
-      const cond = liveWeather || window.lrfLiveSpotConditions;
+      const cond = liveWeather === undefined ? window.lrfLiveSpotConditions : liveWeather;
       if (cond && cond.active && cond.windSpeed !== null) {
         const w = cond.windSpeed;
         const wv = cond.waveHeight || 0;
@@ -3253,7 +3539,7 @@ document.addEventListener("DOMContentLoaded", () => {
         windLevel = "strong";
       }
 
-      if (!profile.isInland && !profile.isOffshore) {
+      if (!profile.isInland) {
         if (terrainSelect) terrainSelect.value = profile.terrain;
         if (depthSelect) depthSelect.value = profile.depth;
       }
@@ -3261,9 +3547,13 @@ document.addEventListener("DOMContentLoaded", () => {
         windSelect.value = windLevel;
       }
 
-      if (terrainSelect) terrainSelect.dispatchEvent(new Event("change"));
-      if (depthSelect) depthSelect.dispatchEvent(new Event("change"));
-      if (windSelect) windSelect.dispatchEvent(new Event("change"));
+      suppressInlineTips = true;
+      try {
+        if (terrainSelect) terrainSelect.dispatchEvent(new Event("change"));
+        if (windSelect) windSelect.dispatchEvent(new Event("change"));
+      } finally {
+        suppressInlineTips = false;
+      }
       updateInlineCardTips();
 
       if (summaryEl) {
@@ -3357,10 +3647,13 @@ document.addEventListener("DOMContentLoaded", () => {
         setSyncStatus("Konum izni bekleniyor...");
 
         const onOk = async (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          await runFullLocationSync(lat, lon, `Konumun (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
-          gpsBtn.disabled = false;
+          try {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            await runFullLocationSync(lat, lon, `Konumun (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+          } finally {
+            gpsBtn.disabled = false;
+          }
         };
 
         navigator.geolocation.getCurrentPosition(
@@ -3494,7 +3787,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="lrf-picker-toolbar__right">
                 <label for="lrfPickerCitySelect" class="lrf-sr-only">Şehir veya kayıtlı meraya odaklan</label>
                 <select id="lrfPickerCitySelect" class="lrf-tool-select lrf-picker-city-select"></select>
-                <button type="button" id="lrfPickerLayerBtn" class="lrf-checklist-reset">Harita Görünümüne Geç</button>
+                <button type="button" id="lrfPickerLayerBtn" class="lrf-checklist-reset" aria-pressed="true">Harita Görünümüne Geç</button>
               </div>
             </div>
             <div id="lrfPickerMapMount" class="lrf-picker-map-box"></div>
@@ -3528,6 +3821,9 @@ document.addEventListener("DOMContentLoaded", () => {
               } else if (!e.shiftKey && document.activeElement === lastEl) {
                 e.preventDefault();
                 firstEl.focus();
+              } else if (!pickerBackdrop.contains(document.activeElement)) {
+                e.preventDefault();
+                firstEl.focus();
               }
             }
           }
@@ -3553,11 +3849,13 @@ document.addEventListener("DOMContentLoaded", () => {
             pickerOsmLayer.addTo(pickerMap);
             pickerIsSat = false;
             e.currentTarget.textContent = "Uydu Görünümüne Geç";
+            e.currentTarget.setAttribute("aria-pressed", "false");
           } else {
             pickerMap.removeLayer(pickerOsmLayer);
             pickerSatLayer.addTo(pickerMap);
             pickerIsSat = true;
             e.currentTarget.textContent = "Harita Görünümüne Geç";
+            e.currentTarget.setAttribute("aria-pressed", "true");
           }
         });
 
@@ -3565,6 +3863,9 @@ document.addEventListener("DOMContentLoaded", () => {
           const targetLabel = pickerSelected.name
             ? pickerSelected.name
             : `Seçili Kıyı (${pickerSelected.lat.toFixed(4)}, ${pickerSelected.lon.toFixed(4)})`;
+          if (mainCitySelect && !pickerSelected.name) {
+            mainCitySelect.value = "";
+          }
           closeCoastPickerModal();
           runFullLocationSync(pickerSelected.lat, pickerSelected.lon, targetLabel);
         });
@@ -3579,45 +3880,68 @@ document.addEventListener("DOMContentLoaded", () => {
       if (closeBtn) closeBtn.focus();
 
       if (!pickerMap && typeof window.lrfEnsureLeafletLoaded === "function") {
-        try {
-          const L = await window.lrfEnsureLeafletLoaded();
+        if (pickerMapInitPromise) {
+          await pickerMapInitPromise;
+        } else {
           const mount = pickerBackdrop.querySelector("#lrfPickerMapMount");
+          pickerMapInitPromise = (async () => {
+            try {
+              const L = await window.lrfEnsureLeafletLoaded();
+              if (mount) mount.replaceChildren();
 
-          if (window.lrfLiveSpotConditions && window.lrfLiveSpotConditions.lat && window.lrfLiveSpotConditions.lon) {
-            pickerSelected = {
-              lat: window.lrfLiveSpotConditions.lat,
-              lon: window.lrfLiveSpotConditions.lon,
-              name: window.lrfLiveSpotConditions.label || "",
-            };
-          }
+              if (window.lrfLiveSpotConditions && window.lrfLiveSpotConditions.lat != null && window.lrfLiveSpotConditions.lon != null) {
+                pickerSelected = {
+                  lat: window.lrfLiveSpotConditions.lat,
+                  lon: window.lrfLiveSpotConditions.lon,
+                  name: window.lrfLiveSpotConditions.label || "",
+                };
+              }
 
-          pickerMap = L.map(mount, { center: [pickerSelected.lat, pickerSelected.lon], zoom: 14, worldCopyJump: true });
-          pickerSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, noWrap: true, attribution: "Uydu: Esri" }).addTo(pickerMap);
-          pickerOsmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, noWrap: true, attribution: "&copy; OpenStreetMap" });
-          pickerSavedLayer = L.layerGroup().addTo(pickerMap);
+              pickerMap = L.map(mount, { center: [pickerSelected.lat, pickerSelected.lon], zoom: 14, worldCopyJump: true });
+              pickerSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, noWrap: true, attribution: "Uydu: Esri" }).addTo(pickerMap);
+              pickerOsmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, noWrap: true, attribution: "&copy; OpenStreetMap" });
+              pickerSavedLayer = L.layerGroup().addTo(pickerMap);
 
-          const icon = L.divIcon({ className: "lrf-leaflet-pin-icon", html: "📍", iconSize: [32, 32], iconAnchor: [16, 30] });
-          pickerMarker = L.marker([pickerSelected.lat, pickerSelected.lon], { icon, draggable: true, zIndexOffset: 300 }).addTo(pickerMap);
+              const icon = L.divIcon({ className: "lrf-leaflet-pin-icon", html: "📍", iconSize: [32, 32], iconAnchor: [16, 30] });
+              pickerMarker = L.marker([pickerSelected.lat, pickerSelected.lon], { icon, draggable: true, zIndexOffset: 300 }).addTo(pickerMap);
 
-          pickerMap.on("click", (ev) => {
-            const p = ev.latlng.wrap();
-            updatePickerPin(p.lat, p.lng, "", false);
-          });
-          pickerMarker.on("dragend", () => {
-            const p = pickerMarker.getLatLng().wrap();
-            updatePickerPin(p.lat, p.lng, "", false);
-          });
+              pickerMap.on("click", (ev) => {
+                const p = ev.latlng.wrap();
+                updatePickerPin(p.lat, p.lng, "", false);
+              });
+              pickerMarker.on("dragend", () => {
+                const p = pickerMarker.getLatLng().wrap();
+                updatePickerPin(p.lat, p.lng, "", false);
+              });
 
-          updatePickerPin(pickerSelected.lat, pickerSelected.lon, pickerSelected.name, false);
-          syncPickerSavedMarkers();
+              updatePickerPin(pickerSelected.lat, pickerSelected.lon, pickerSelected.name, false);
+              syncPickerSavedMarkers();
 
-          window.setTimeout(() => {
-            if (pickerMap) pickerMap.invalidateSize({ animate: false });
-          }, 220);
-        } catch {
-          setSyncStatus("Harita kütüphanesi yüklenemedi; internet bağlantını kontrol edip tekrar deneyebilirsin.", true);
+              window.setTimeout(() => {
+                if (pickerMap) pickerMap.invalidateSize({ animate: false });
+              }, 220);
+            } catch {
+              const errMsg = "Harita kütüphanesi yüklenemedi; internet bağlantını kontrol edip pencereyi kapatıp tekrar deneyebilirsin.";
+              if (mount) {
+                mount.replaceChildren();
+                const errBox = document.createElement("p");
+                errBox.className = "lrf-tool-status lrf-tool-status--error";
+                errBox.style.padding = "24px";
+                errBox.style.textAlign = "center";
+                errBox.textContent = errMsg;
+                mount.appendChild(errBox);
+              }
+              setSyncStatus(errMsg, true);
+            } finally {
+              pickerMapInitPromise = null;
+            }
+          })();
+          await pickerMapInitPromise;
         }
       } else if (pickerMap) {
+        if (window.lrfLiveSpotConditions && window.lrfLiveSpotConditions.active && window.lrfLiveSpotConditions.lat && window.lrfLiveSpotConditions.lon) {
+          updatePickerPin(window.lrfLiveSpotConditions.lat, window.lrfLiveSpotConditions.lon, window.lrfLiveSpotConditions.label || "", true, 14);
+        }
         syncPickerSavedMarkers();
         window.setTimeout(() => {
           if (pickerMap) pickerMap.invalidateSize({ animate: false });
@@ -3625,8 +3949,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
+    const spotPickMapBtnRef = document.getElementById("lrfSpotPickMapBtn");
     if (pickMapBtn) {
       pickMapBtn.addEventListener("click", () => openCoastPickerModal(pickMapBtn));
+    }
+    if (spotPickMapBtnRef) {
+      spotPickMapBtnRef.addEventListener("click", () => openCoastPickerModal(spotPickMapBtnRef));
     }
 
     window.lrfRefreshSavedSpotSelects = populateQuickSelects;
