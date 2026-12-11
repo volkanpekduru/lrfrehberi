@@ -1120,6 +1120,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (adviceTitleEl) adviceTitleEl.textContent = "Canlı Mera Verileri Alınamadı";
       if (adviceTextEl) adviceTextEl.textContent = "İnternet bağlantınızı kontrol edip farklı bir kıyı şehri seçebilir veya yeniden deneyebilirsiniz.";
+      const jumpLink = document.getElementById("lrfSyncJumpLink");
+      if (jumpLink) jumpLink.hidden = true;
     };
 
     const fetchSpotAnalysis = async (lat, lon, label) => {

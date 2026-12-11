@@ -4631,24 +4631,12 @@ div[tabindex="-1"]:focus {
   text-align: center;
 }
 
-.lrf-tool-advice--teal {
-  border-color: var(--lrf-opac-teal-border);
-  background-color: var(--lrf-opac-teal-bg);
-}
-
-.lrf-tool-advice--cyan {
-  border-color: var(--lrf-opac-cyan-border);
-  background-color: var(--lrf-opac-cyan-bg);
-}
-
-.lrf-tool-advice--orange {
-  border-color: var(--lrf-opac-orange-border);
-  background-color: var(--lrf-opac-orange-bg);
-}
-
+.lrf-tool-advice--teal,
+.lrf-tool-advice--cyan,
+.lrf-tool-advice--orange,
 .lrf-tool-advice--red {
-  border-color: var(--lrf-opac-red-border);
-  background-color: var(--lrf-opac-red-bg);
+  border-color: var(--lrf-opac-cyan-border);
+  background-color: var(--lrf-color-bg);
 }
 
 .lrf-tool-advice__title {
@@ -6734,6 +6722,14 @@ div[tabindex="-1"]:focus {
   color: var(--lrf-color-blue);
   font-weight: 700;
   text-decoration: underline;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.lrf-sync-jump-link[hidden] {
+  display: none !important;
 }
 
 .lrf-sync-jump-link {
