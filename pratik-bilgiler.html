@@ -14,7 +14,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=4" media="all" />
+    <link rel="stylesheet" href="assets/css/style.css?v=9" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/pratik-bilgiler.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -329,6 +329,16 @@
               </div>
             </div>
 
+            <div id="lrfConditionScoreStrip" class="lrf-score-strip lrf-score-strip--neutral" aria-live="polite">
+              <div class="lrf-score-ring" id="lrfScoreRing" role="img" aria-label="LRF Saha Koşul Skoru">
+                <span class="lrf-score-ring__val" id="lrfScoreValue">--%</span>
+                <span class="lrf-score-ring__sub">Uygunluk</span>
+              </div>
+              <span id="lrfScoreBadge" class="lrf-badge lrf-badge--cyan lrf-badge--sm">Veri Bekleniyor</span>
+              <strong class="lrf-score-strip__title">LRF Saha Koşul Skoru</strong>
+              <p id="lrfScoreDesc" class="lrf-score-strip__desc">Konum veya kıyı şehri seçildiğinde rüzgar, dalga boyu, sıcaklık ve 6 saatlik basınç dengesine göre LRF av konforu yüzdesi hesaplanır.</p>
+            </div>
+
             <div id="lrfPressureStrip" class="lrf-pressure-strip lrf-pressure-strip--neutral" aria-live="polite">
               <div class="lrf-pressure-strip__head">
                 <span id="lrfPressureIconWrap" class="lrf-pressure-strip__icon" aria-hidden="true">
@@ -347,6 +357,7 @@
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm" id="lrfAdviceBadge">Takım Sihirbazı Hazır</span>
               <p id="lrfAdviceTitle" class="lrf-tool-advice__title">Mera verisi bekleniyor</p>
               <p id="lrfAdviceText" class="lrf-tool-advice__desc">Konum veya şehir analizi tamamlandığında rüzgar ve dalga şiddetine göre ideal jig head gramajı, mikro metal jig aralığı ve atış açısı tavsiyesi burada görünecektir.</p>
+              <a href="#hizli-hesaplayicilar" id="lrfSyncJumpLink" class="lrf-sync-jump-link" hidden>Takım &amp; Sahte Hesaplayıcıları bu meraya göre güncellendi — İncele &darr;</a>
             </div>
           </div>
         </div>
@@ -549,14 +560,43 @@
             <span class="lrf-badge lrf-badge--cyan">Araç 4 • Takım &amp; Sahte</span>
           </div>
           <h2 id="hizli-hesaplayicilar-title" class="lrf-podyum-title">LRF Takım &amp; Sahte Hesaplayıcıları</h2>
-          <p class="lrf-podyum-desc">Misina–lider–klips çeker dengesini ve saha koşullarına göre ideal sahte ağırlığı ile aksiyonunu saniyeler içinde hesapla.</p>
+          <p class="lrf-podyum-desc">Misina–lider–klips çeker dengesini ve saha koşullarına göre ideal sahte ağırlığı ile aksiyonunu saniyeler içinde hesapla. İstersen konumunu çekip veya haritadan kıyı noktası seçip iki hesaplayıcıyı birden otomatik doldur.</p>
+        </div>
+
+        <!-- 📍 AKILLI MERA SENKRON ÇUBUĞU (ARAÇ 4 — KONUM / HARİTA / KAYITLI MERA) -->
+        <div class="lrf-calc-sync-bar" id="lrfCalcSyncBar">
+          <div class="lrf-calc-sync-bar__top">
+            <div class="lrf-calc-sync-bar__info">
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Akıllı Mera Senkronu</span>
+              <p class="lrf-calc-sync-bar__desc" id="lrfCalcSyncStatus">Konumunu çek, haritadan kıyı noktası işaretle veya kayıtlı meranı seç; zemin zorluğu, derinlik eğimi ve canlı rüzgar iki hesaplayıcıda birden otomatik dolsun.</p>
+            </div>
+            <div class="lrf-calc-sync-bar__actions">
+              <button type="button" id="lrfCalcGpsBtn" class="lrf-tool-btn lrf-calc-sync-btn">
+                <i data-lucide="map-pin" aria-hidden="true"></i>
+                <span>Konumumdan Doldur</span>
+              </button>
+              <button type="button" id="lrfCalcPickMapBtn" class="lrf-calc-sync-btn--secondary">
+                <i data-lucide="map" aria-hidden="true"></i>
+                <span>Haritadan Kıyı Seç</span>
+              </button>
+              <div class="lrf-tool-select-wrap lrf-calc-sync-select-wrap">
+                <label for="lrfCalcQuickSpot" class="lrf-sr-only">Kayıtlı mera veya kıyı şehri seç</label>
+                <select id="lrfCalcQuickSpot" class="lrf-tool-select" aria-label="Kayıtlı mera veya kıyı şehri seç">
+                  <option value="">Kayıtlı Mera / Şehir Seç</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="lrfCalcTerrainSummary" class="lrf-calc-terrain-summary" hidden aria-live="polite"></div>
+          <div id="lrfCalcFieldAlerts" class="lrf-calc-field-alerts" hidden aria-live="polite"></div>
         </div>
 
         <div class="lrf-grid-matrix lrf-grid-matrix--2col">
           <!-- KART 1: MİSİNA + LİDER + KLİPS UYUM HESAPLAYICI -->
           <article class="lrf-grid-card lrf-calc-card">
             <div class="lrf-grid-card__header">
-              <span class="lrf-grid-card__badge-wrap lrf-grid-card__badge-wrap--square">
+              <span class="lrf-icon-box lrf-icon-box--cyan">
                 <i data-lucide="scale" aria-hidden="true"></i>
               </span>
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Takım Dengesi</span>
@@ -591,12 +631,13 @@
               <div class="lrf-calc-result__row"><span>İdeal İp–Lider Düğümü:</span><strong id="lrfResKnot">FG veya Albright Düğümü</strong></div>
               <div class="lrf-calc-result__row"><span>Önerilen Kalama Ayarı:</span><strong id="lrfResDrag">~0.8 – 1.1 kg (%30 çeker)</strong></div>
             </div>
+            <p id="lrfRigFieldTip" class="lrf-calc-inline-tip" aria-live="polite"></p>
           </article>
 
           <!-- KART 2: SAHTE AĞIRLIK & AKSİYON HESAPLAYICI -->
           <article class="lrf-grid-card lrf-calc-card">
             <div class="lrf-grid-card__header">
-              <span class="lrf-grid-card__badge-wrap lrf-grid-card__badge-wrap--square">
+              <span class="lrf-icon-box lrf-icon-box--teal">
                 <i data-lucide="wind" aria-hidden="true"></i>
               </span>
               <span class="lrf-badge lrf-badge--teal lrf-badge--sm">Sahte Sihirbazı</span>
@@ -650,7 +691,9 @@
               <div class="lrf-calc-result__row"><span>Önerilen Sahte:</span><strong id="lrfResLureType">Round / Dart Jig Head + 4–5 cm Kokulu Silikon</strong></div>
               <div class="lrf-calc-result__row"><span>Aksiyon Stili:</span><strong id="lrfResAction">Düz Sarım + Kısa Duraklatma (Stop &amp; Go)</strong></div>
               <div class="lrf-calc-result__row"><span>Renk Önerisi:</span><strong id="lrfResColor">Pembe, Beyaz-Simli, UV Şeffaf</strong></div>
+              <div class="lrf-calc-result__row"><span>Tahmini Dibe İniş:</span><strong id="lrfResSinkTime">~8 – 11 sn (Orta mera)</strong></div>
             </div>
+            <p id="lrfLureFieldTip" class="lrf-calc-inline-tip lrf-calc-inline-tip--teal" aria-live="polite"></p>
           </article>
         </div>
       </section>
@@ -1361,7 +1404,10 @@
               </button>
             </dt>
             <dd id="pratik-faq-ans-2" class="lrf-faq__content" role="region" aria-labelledby="pratik-faq-btn-2">
-              <p class="lrf-faq__answer">Evet, tarayıcının site verilerini temizlediğinde yerel kayıtlar silinir. Bu yüzden önemli meralarını ekledikten sonra <strong>JSON Yedek İndir</strong> butonuna basıp küçük yedek dosyasını telefonuna veya bilgisayarına kaydetmeni öneririz; istediğin zaman <strong>JSON Yükle</strong> ile geri alabilirsin.</p>
+              <p class="lrf-faq__answer">
+                Evet, tarayıcının site verilerini temizlediğinde yerel kayıtlar silinir. Bu yüzden önemli meralarını ekledikten sonra <strong>JSON Yedek İndir</strong> butonuna basıp küçük yedek dosyasını telefonuna veya bilgisayarına kaydetmeni öneririz; istediğin zaman
+                <strong>JSON Yükle</strong> ile geri alabilirsin.
+              </p>
             </dd>
           </div>
 
@@ -1373,7 +1419,10 @@
               </button>
             </dt>
             <dd id="pratik-faq-ans-3" class="lrf-faq__content" role="region" aria-labelledby="pratik-faq-btn-3">
-              <p class="lrf-faq__answer">Florokarbon lider, kayalık sürtünmesine dayanır ve suda düşük görünürlük sağlar. Ancak lider ana ipten aşırı kalınsa takılma anında ana ipin ortasından kopabilir; aşırı inceyse de büyük balıkta düğümden patlar. İdeal denge, liderin ana ip çekerine yakın veya bir kademe altında olmasıdır.</p>
+              <p class="lrf-faq__answer">
+                Florokarbon lider, kayalık sürtünmesine dayanır ve suda düşük görünürlük sağlar. Ancak lider ana ipten aşırı kalınsa takılma anında ana ipin ortasından kopabilir; aşırı inceyse de büyük balıkta düğümden patlar. İdeal denge, liderin ana ip çekerine yakın veya bir kademe altında
+                olmasıdır.
+              </p>
             </dd>
           </div>
 
@@ -1550,6 +1599,6 @@
     </footer>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js" defer></script>
-    <script src="assets/js/main.js?v=4" defer></script>
+    <script src="assets/js/main.js?v=7" defer></script>
   </body>
 </html>

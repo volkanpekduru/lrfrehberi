@@ -347,14 +347,17 @@ svg,
 .lrf-navbar__menu {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: clamp(8px, 1.5vw, 24px);
 }
 
 .lrf-navbar__item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
   color: var(--lrf-color-muted);
   font-weight: 600;
   font-size: 15px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 8px;
   transition:
     color var(--lrf-transition-fast),
@@ -390,6 +393,7 @@ svg,
   align-items: center;
   justify-content: center;
   gap: 8px;
+  white-space: nowrap;
   font-weight: 800;
   font-size: 15px;
   box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
@@ -456,33 +460,54 @@ svg,
 }
 
 /* 🛡️ NAVBAR RESPONSIVE MOBİL SİGORTASI */
+@media (max-width: 1280px) {
+  .lrf-navbar {
+    padding: 0 22px;
+  }
+  .lrf-navbar__logo-img {
+    width: 148px;
+    height: 37px;
+  }
+  .lrf-navbar__menu {
+    gap: clamp(6px, 1.1vw, 16px);
+  }
+  .lrf-navbar__item {
+    font-size: 14px;
+    padding: 7px 11px;
+  }
+  .lrf-navbar__btn {
+    padding: 9px 18px;
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 1024px) {
   .lrf-header {
     padding: 12px 0 0 0;
   }
   .lrf-navbar {
-    width: 92%;
-    padding: 0 20px;
+    width: 94%;
+    padding: 0 16px;
     height: 70px;
   }
   .lrf-navbar__logo-img {
-    width: 140px;
-    height: 35px;
+    width: 132px;
+    height: 33px;
   }
   .lrf-navbar__menu {
-    gap: 12px;
+    gap: clamp(4px, 0.8vw, 10px);
   }
   .lrf-navbar__item {
-    font-size: 13.5px;
-    padding: 6px 10px;
+    font-size: 13px;
+    padding: 6px 8px;
   }
   .lrf-navbar__btn {
-    padding: 8px 16px;
-    font-size: 13.5px;
+    padding: 8px 14px;
+    font-size: 13px;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 980px) {
   .lrf-navbar__btn {
     display: inline-flex;
   }
@@ -4643,8 +4668,9 @@ div[tabindex="-1"]:focus {
 
 .lrf-tool-advice--purple {
   border-color: var(--lrf-opac-purple-border);
-  align-items: flex-start;
-  text-align: left;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .lrf-tool-advice__title {
@@ -4704,6 +4730,7 @@ div[tabindex="-1"]:focus {
 .lrf-moon-tags {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
   margin-top: 4px;
 }
@@ -5797,6 +5824,11 @@ div[tabindex="-1"]:focus {
   justify-content: space-between;
 }
 
+.lrf-grid-matrix--2col .lrf-calc-card .lrf-grid-card__title,
+.lrf-grid-matrix--2col .lrf-calc-card .lrf-grid-card__desc {
+  text-align: center;
+}
+
 .lrf-calc-result {
   width: 100%;
   margin-top: 16px;
@@ -6149,6 +6181,120 @@ div[tabindex="-1"]:focus {
 /* ==========================================================================
    🧭 CANLI MERA: 6 SAATLİK ATMOSFER BASINÇ TRENDİ ŞERİDİ
    ========================================================================== */
+.lrf-score-strip {
+  width: 100%;
+  margin-top: 14px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--lrf-opac-cyan-border);
+  background-color: var(--lrf-color-bg-soft, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  box-sizing: border-box;
+  transition: border-color var(--lrf-transition-fast), background-color var(--lrf-transition-fast);
+}
+
+.lrf-score-strip--high {
+  border-color: rgba(13, 148, 136, 0.36);
+  background-color: rgba(13, 148, 136, 0.05);
+}
+
+.lrf-score-strip--mid {
+  border-color: rgba(217, 119, 6, 0.36);
+  background-color: rgba(245, 158, 11, 0.05);
+}
+
+.lrf-score-strip--low {
+  border-color: rgba(220, 38, 38, 0.34);
+  background-color: rgba(220, 38, 38, 0.05);
+}
+
+.lrf-score-ring {
+  width: 74px;
+  height: 74px;
+  padding: 6px;
+  border-radius: 50%;
+  border: 3.5px solid rgba(0, 188, 212, 0.38);
+  background: radial-gradient(circle at 30% 30%, rgba(0, 188, 212, 0.12), #ffffff);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  margin-bottom: 2px;
+  transition: border-color var(--lrf-transition-fast), background var(--lrf-transition-fast);
+}
+
+.lrf-score-strip--high .lrf-score-ring {
+  border-color: #0d9488;
+  background: radial-gradient(circle at 30% 30%, rgba(13, 148, 136, 0.14), #ffffff);
+}
+
+.lrf-score-strip--mid .lrf-score-ring {
+  border-color: #d97706;
+  background: radial-gradient(circle at 30% 30%, rgba(245, 158, 11, 0.15), #ffffff);
+}
+
+.lrf-score-strip--low .lrf-score-ring {
+  border-color: #dc2626;
+  background: radial-gradient(circle at 30% 30%, rgba(220, 38, 38, 0.14), #ffffff);
+}
+
+.lrf-score-ring__val {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-score-ring__sub {
+  margin-top: 3px;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-score-strip__title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--lrf-color-dark);
+  line-height: 1.3;
+}
+
+.lrf-score-strip__desc {
+  margin: 0;
+  max-width: 680px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--lrf-color-slate-tok);
+}
+
+@media (max-width: 640px) {
+  .lrf-score-strip {
+    padding: 15px 16px;
+  }
+  .lrf-score-ring {
+    width: 68px;
+    height: 68px;
+  }
+  .lrf-score-ring__val {
+    font-size: 16px;
+  }
+  .lrf-score-ring__sub {
+    font-size: 8px;
+  }
+}
+
 .lrf-pressure-strip {
   width: 100%;
   margin-top: 14px;
@@ -6290,5 +6436,352 @@ div[tabindex="-1"]:focus {
   .lrf-catch-release-banner .lrf-grid-card__list {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+}
+
+
+/* ==========================================================================
+   🧭 AKILLI MERA SENKRON ÇUBUĞU, SAHA UYARILARI & HARİTA SEÇİCİ MODALI (V5)
+   ========================================================================== */
+.lrf-calc-sync-bar {
+  width: 100%;
+  margin: 0 0 22px 0;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background-color: var(--lrf-color-bg);
+  border: 1px solid var(--lrf-opac-cyan-border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.lrf-calc-sync-bar__top {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.lrf-calc-sync-bar__info {
+  width: 100%;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.lrf-calc-sync-bar__desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--lrf-color-slate-tok);
+  text-align: center;
+}
+
+.lrf-calc-sync-bar__desc.is-error {
+  color: var(--lrf-color-red);
+  font-weight: 600;
+}
+
+.lrf-calc-sync-bar__actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lrf-calc-sync-btn {
+  padding: 10px 16px;
+  font-size: 13.5px;
+}
+
+.lrf-calc-sync-btn--secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 100px;
+  border: 1.5px solid var(--lrf-opac-cyan-border);
+  background-color: rgba(0, 188, 212, 0.06);
+  color: var(--lrf-color-dark);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--lrf-transition-fast),
+    background-color var(--lrf-transition-fast),
+    transform var(--lrf-transition-fast);
+}
+
+.lrf-calc-sync-btn--secondary:hover:not(:disabled) {
+  border-color: var(--lrf-color-cyan);
+  background-color: rgba(0, 188, 212, 0.12);
+  transform: translateY(-1px);
+}
+
+.lrf-calc-sync-btn--secondary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.lrf-calc-sync-btn--secondary svg {
+  width: 16px;
+  height: 16px;
+  color: var(--lrf-color-cyan-hover);
+}
+
+.lrf-calc-sync-select-wrap {
+  min-width: 210px;
+}
+
+.lrf-calc-sync-select-wrap .lrf-tool-select {
+  padding: 10px 32px 10px 14px;
+  font-size: 13.5px;
+  min-width: 210px;
+}
+
+.lrf-calc-terrain-summary {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.lrf-calc-terrain-summary[hidden],
+.lrf-calc-field-alerts[hidden] {
+  display: none;
+}
+
+.lrf-calc-terrain-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lrf-color-dark);
+  background-color: rgba(241, 245, 249, 0.9);
+  border: 1px solid var(--lrf-color-border);
+}
+
+.lrf-calc-terrain-pill--cyan {
+  background-color: rgba(0, 188, 212, 0.08);
+  border-color: rgba(0, 188, 212, 0.28);
+  color: var(--lrf-color-blue);
+}
+
+.lrf-calc-terrain-pill--teal {
+  background-color: rgba(13, 148, 136, 0.08);
+  border-color: rgba(13, 148, 136, 0.28);
+  color: var(--lrf-color-teal);
+}
+
+.lrf-calc-field-alerts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.lrf-field-alert {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 188, 212, 0.25);
+  background-color: rgba(0, 188, 212, 0.05);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.lrf-field-alert--warn {
+  border-color: rgba(217, 119, 6, 0.32);
+  background-color: rgba(245, 158, 11, 0.06);
+}
+
+.lrf-field-alert--danger {
+  border-color: rgba(220, 38, 38, 0.28);
+  background-color: rgba(220, 38, 38, 0.05);
+}
+
+.lrf-field-alert--gold {
+  border-color: rgba(13, 148, 136, 0.34);
+  background-color: rgba(13, 148, 136, 0.06);
+}
+
+.lrf-field-alert__title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-field-alert__desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-field-alert__desc a {
+  color: var(--lrf-color-blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.lrf-calc-inline-tip {
+  margin: 12px 0 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: rgba(248, 250, 252, 0.95);
+  border: 1px solid rgba(0, 188, 212, 0.2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--lrf-color-slate-tok);
+  text-align: left;
+}
+
+.lrf-calc-inline-tip--teal {
+  border-color: rgba(13, 148, 136, 0.22);
+  background-color: rgba(13, 148, 136, 0.04);
+}
+
+.lrf-calc-inline-tip:empty {
+  display: none;
+}
+
+.lrf-calc-inline-tip strong {
+  color: var(--lrf-color-dark);
+}
+
+.lrf-calc-inline-tip a {
+  color: var(--lrf-color-blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.lrf-sync-jump-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lrf-color-blue);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: rgba(0, 119, 182, 0.08);
+  border: 1px solid rgba(0, 119, 182, 0.2);
+  transition:
+    background-color var(--lrf-transition-fast),
+    transform var(--lrf-transition-fast);
+}
+
+.lrf-sync-jump-link:hover {
+  background-color: rgba(0, 119, 182, 0.14);
+  transform: translateY(-1px);
+}
+
+.lrf-saved-spot-card__btn--analyze {
+  border-color: rgba(0, 188, 212, 0.38);
+  background-color: rgba(0, 188, 212, 0.08);
+  color: var(--lrf-color-blue);
+  font-weight: 700;
+}
+
+.lrf-saved-spot-card__btn--analyze:hover {
+  background-color: rgba(0, 188, 212, 0.16);
+}
+
+/* Haritadan Kıyı Seç Modalı */
+.lrf-picker-modal {
+  max-width: 740px;
+  padding: 20px;
+}
+
+.lrf-picker-map-box {
+  width: 100%;
+  height: 360px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--lrf-color-border);
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e2e8f0 100%);
+}
+
+.lrf-picker-map-box .leaflet-container {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  font-family: inherit;
+}
+
+.lrf-picker-map-box .leaflet-container img,
+.lrf-picker-map-box .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.lrf-picker-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lrf-picker-toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lrf-picker-city-select {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  min-width: 165px;
+}
+
+@media (max-width: 640px) {
+  .lrf-calc-sync-bar {
+    padding: 15px;
+  }
+  .lrf-calc-sync-bar__actions {
+    width: 100%;
+  }
+  .lrf-calc-sync-btn,
+  .lrf-calc-sync-btn--secondary,
+  .lrf-calc-sync-select-wrap,
+  .lrf-calc-sync-select-wrap .lrf-tool-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .lrf-picker-map-box {
+    height: 300px;
+  }
+  .lrf-picker-city-select {
+    width: 100%;
+    min-width: 0;
   }
 }

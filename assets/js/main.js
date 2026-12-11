@@ -596,7 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* ── 6. MOBİL HAMBURGER MENÜ KONTROL MOTORU (INERT & FOCUS RETURN DESTEKLİ) ── */
-  const mobileMediaQuery = window.matchMedia("(max-width: 768px)");
+  const mobileMediaQuery = window.matchMedia("(max-width: 980px)");
 
   const syncMobileMenuAccessibility = (isOpen) => {
     if (!navMenu) return;
@@ -925,6 +925,72 @@ document.addEventListener("DOMContentLoaded", () => {
     const adviceBadgeEl = document.getElementById("lrfAdviceBadge");
     const adviceTitleEl = document.getElementById("lrfAdviceTitle");
     const adviceTextEl = document.getElementById("lrfAdviceText");
+    const scoreStripEl = document.getElementById("lrfConditionScoreStrip");
+    const scoreValueEl = document.getElementById("lrfScoreValue");
+    const scoreBadgeEl = document.getElementById("lrfScoreBadge");
+    const scoreDescEl = document.getElementById("lrfScoreDesc");
+
+    window.lrfLiveSpotConditions = { windSpeed: null, waveHeight: null, active: false };
+
+    const computeLrfConditionScore = (windSpeed, waveHeight, pressureDiff, currentPressure, temp) => {
+      let score = 96;
+
+      // 1. Rüzgar Hızı (Sürekli eğri: 6–10 km/s LRF için altın aralık)
+      if (typeof windSpeed === "number" && !Number.isNaN(windSpeed)) {
+        if (windSpeed < 6) {
+          // Aşırı çarşaf su: balık daha seçici olabilir (maks ~4.5 puan kırar)
+          score -= (6 - windSpeed) * 0.75;
+        } else if (windSpeed > 10) {
+          // 10 km/s üstünde kademeli ve artan direnç (ip karnı & hissiyat kaybı)
+          const excess = windSpeed - 10;
+          score -= excess * 1.45 + Math.pow(Math.max(0, windSpeed - 18), 1.35) * 0.65;
+        }
+      }
+
+      // 2. Dalga Yüksekliği (Sürekli eğri: 0.15–0.25 m ideal çırpıntı)
+      if (typeof waveHeight === "number" && !Number.isNaN(waveHeight)) {
+        if (waveHeight < 0.08) {
+          score -= (0.08 - waveHeight) * 25;
+        } else if (waveHeight > 0.25) {
+          const waveExcess = waveHeight - 0.25;
+          score -= waveExcess * 24 + Math.pow(Math.max(0, waveHeight - 0.7), 1.4) * 14;
+        }
+      }
+
+      // 3. 6 Saatlik Barometrik Basınç Trendi (Sürekli hesaplama)
+      if (typeof pressureDiff === "number" && !Number.isNaN(pressureDiff)) {
+        if (pressureDiff < -0.5 && pressureDiff >= -2.8) {
+          // Tatlı basınç düşüşü: balık beslenmesini tetikler (maks +3.5 puan)
+          score += Math.min(3.5, Math.abs(pressureDiff + 0.5) * 1.5);
+        } else if (pressureDiff < -2.8) {
+          // Sert fırtına öncesi şok düşüş
+          score -= (Math.abs(pressureDiff) - 2.8) * 4.5;
+        } else if (pressureDiff > 0.8) {
+          // Yükselen basınç: balık daha temkinli ve dipte
+          score -= (pressureDiff - 0.8) * 2.8;
+        }
+      }
+
+      // 4. Mutlak Basınç Dengesi (1010–1020 hPa ideal bant)
+      if (typeof currentPressure === "number" && !Number.isNaN(currentPressure)) {
+        if (currentPressure < 1006) {
+          score -= Math.min(8, (1006 - currentPressure) * 0.7);
+        } else if (currentPressure > 1024) {
+          score -= Math.min(6, (currentPressure - 1024) * 0.5);
+        }
+      }
+
+      // 5. Hava Sıcaklığı Konfor & Kıyı Aktivitesi Etkisi (14–26 °C ideal)
+      if (typeof temp === "number" && !Number.isNaN(temp)) {
+        if (temp < 10) {
+          score -= Math.min(7, (10 - temp) * 0.55);
+        } else if (temp > 30) {
+          score -= Math.min(6, (temp - 30) * 0.7);
+        }
+      }
+
+      return Math.max(8, Math.min(99, Math.round(score)));
+    };
 
     const getCompassDirection = (deg) => {
       if (typeof deg !== "number" || Number.isNaN(deg)) return "--";
@@ -990,7 +1056,7 @@ document.addEventListener("DOMContentLoaded", () => {
       spotStatusEl.textContent = `${label} için Open-Meteo hava ve deniz verileri çekiliyor...`;
 
       const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,pressure_msl&hourly=pressure_msl&past_days=1&forecast_days=1&wind_speed_unit=kmh&timezone=auto`;
-      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height&timezone=auto`;
+      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,sea_surface_temperature,ocean_current_velocity&timezone=auto`;
 
       const fetchController = typeof AbortController !== "undefined" ? new AbortController() : null;
       const fetchTimeoutId = fetchController ? window.setTimeout(() => fetchController.abort(), 12000) : null;
@@ -1016,10 +1082,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const temp = currentWeather.temperature_2m != null ? Number(currentWeather.temperature_2m) : Number.NaN;
         const rawWave = marineData && marineData.current ? marineData.current.wave_height : null;
         const waveHeight = rawWave !== null && rawWave !== undefined ? Number(rawWave) : null;
+        const rawSeaTemp = marineData && marineData.current ? marineData.current.sea_surface_temperature : null;
+        const seaTemp = rawSeaTemp !== null && rawSeaTemp !== undefined ? Number(rawSeaTemp) : null;
+        const rawCurrent = marineData && marineData.current ? marineData.current.ocean_current_velocity : null;
+        const currentVelocity = rawCurrent !== null && rawCurrent !== undefined ? Number(rawCurrent) : null;
 
         if (windSpeedEl) windSpeedEl.textContent = !Number.isNaN(windSpeed) ? `${windSpeed.toFixed(1)} km/s` : "--";
         if (windDirEl) windDirEl.textContent = !Number.isNaN(windDir) ? `${getCompassDirection(windDir)} (${Math.round(windDir)}°)` : "--";
-        if (tempEl) tempEl.textContent = !Number.isNaN(temp) ? `${temp.toFixed(1)} °C` : "--";
+        if (tempEl) {
+          const airTxt = !Number.isNaN(temp) ? `${temp.toFixed(1)} °C` : "--";
+          const seaTxt = seaTemp !== null && !Number.isNaN(seaTemp) ? ` • Su ${seaTemp.toFixed(1)} °C` : "";
+          tempEl.textContent = `${airTxt}${seaTxt}`;
+        }
         if (waveEl) waveEl.textContent = waveHeight !== null && !Number.isNaN(waveHeight) ? `${waveHeight.toFixed(2)} m` : "Kıyı dışı / Veri yok";
 
         const pressureStripEl = document.getElementById("lrfPressureStrip");
@@ -1091,6 +1165,111 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const hasWave = waveHeight !== null && !Number.isNaN(waveHeight);
+        window.lrfLiveSpotConditions = {
+          lat: Number(lat),
+          lon: Number(lon),
+          label,
+          windSpeed: !Number.isNaN(windSpeed) ? windSpeed : null,
+          windDir: !Number.isNaN(windDir) ? windDir : null,
+          waveHeight: hasWave ? waveHeight : null,
+          seaTemp: seaTemp !== null && !Number.isNaN(seaTemp) ? seaTemp : null,
+          currentVelocity: currentVelocity !== null && !Number.isNaN(currentVelocity) ? currentVelocity : null,
+          active: true,
+        };
+
+        const condScore = computeLrfConditionScore(windSpeed, hasWave ? waveHeight : null, pressureDiff, currentPressure, temp);
+        if (scoreStripEl && scoreValueEl) {
+          scoreStripEl.classList.remove("lrf-score-strip--neutral", "lrf-score-strip--high", "lrf-score-strip--mid", "lrf-score-strip--low");
+          scoreValueEl.textContent = `%${condScore}`;
+
+          // Puanı gerçekten düşüren etkenleri dinamik tespit et (çelişkiyi önler)
+          const issues = [];
+          if (!Number.isNaN(windSpeed)) {
+            if (windSpeed >= 24) issues.push(`sert rüzgar (${windSpeed.toFixed(1)} km/s)`);
+            else if (windSpeed >= 14) issues.push(`orta-kuvvetli rüzgar (${windSpeed.toFixed(1)} km/s)`);
+          }
+          if (hasWave) {
+            if (waveHeight >= 0.9) issues.push(`yüksek dalga (${waveHeight.toFixed(2)} m)`);
+            else if (waveHeight >= 0.45) issues.push(`dalgalı deniz (${waveHeight.toFixed(2)} m)`);
+          }
+          if (typeof pressureDiff === "number" && !Number.isNaN(pressureDiff)) {
+            if (pressureDiff < -2.8) issues.push(`sert basınç düşüşü (${pressureDiff.toFixed(1)} hPa)`);
+            else if (pressureDiff >= 2.0) issues.push(`hızlı basınç yükselişi (+${pressureDiff.toFixed(1)} hPa)`);
+          }
+          if (!Number.isNaN(temp) && temp < 8) {
+            issues.push(`soğuk hava (${temp.toFixed(1)} °C)`);
+          }
+
+          const formatIssues = (arr) => {
+            if (arr.length === 0) return "";
+            if (arr.length === 1) return arr[0];
+            return `${arr.slice(0, -1).join(", ")} ve ${arr[arr.length - 1]}`;
+          };
+          const capFirst = (str) => (str ? str.charAt(0).toUpperCase() + str.slice(1) : "");
+          const issueText = formatIssues(issues);
+
+          if (condScore >= 85) {
+            scoreStripEl.classList.add("lrf-score-strip--high");
+            if (scoreBadgeEl) {
+              scoreBadgeEl.className = "lrf-badge lrf-badge--teal lrf-badge--sm";
+              scoreBadgeEl.textContent = "Mükemmel LRF Koşulu";
+            }
+            if (scoreDescEl) {
+              scoreDescEl.textContent = "Rüzgar, dalga boyu, sıcaklık ve basınç dengesi ultra hafif LRF takımları için altın dengede; maksimum hissiyatla verimli av yapabilirsiniz.";
+            }
+          } else if (condScore >= 70) {
+            scoreStripEl.classList.add("lrf-score-strip--high");
+            if (scoreBadgeEl) {
+              scoreBadgeEl.className = "lrf-badge lrf-badge--teal lrf-badge--sm";
+              scoreBadgeEl.textContent = "İdeal Av Koşulu";
+            }
+            if (scoreDescEl) {
+              scoreDescEl.textContent = issueText
+                ? `Genel denge LRF için oldukça elverişli; yalnızca ${issueText} nedeniyle atışta ip boşluğunu kontrollü almanız yeterli.`
+                : "Hava ve deniz dengesi LRF sunumları için oldukça elverişli; standart jig head ve silikon kombinasyonlarıyla yüksek verim alabilirsiniz.";
+            }
+          } else if (condScore >= 52) {
+            scoreStripEl.classList.add("lrf-score-strip--mid");
+            if (scoreBadgeEl) {
+              scoreBadgeEl.className = "lrf-badge lrf-badge--orange lrf-badge--sm";
+              scoreBadgeEl.textContent = "Orta / Kontrollü Koşul";
+            }
+            if (scoreDescEl) {
+              scoreDescEl.textContent = issueText
+                ? `${capFirst(issueText)} sebebiyle ip karnı oluşabilir; gramajı bir kademe artırıp kamış ucunu suya yakın tutarak kontrollü av yapın.`
+                : "Koşullar orta seviyede; gramajı bir kademe artırıp kamış ucunu suya yakın tutarak kontrollü av yapabilirsiniz.";
+            }
+          } else if (condScore >= 35) {
+            scoreStripEl.classList.add("lrf-score-strip--low");
+            if (scoreBadgeEl) {
+              scoreBadgeEl.className = "lrf-badge lrf-badge--red lrf-badge--sm";
+              scoreBadgeEl.textContent = "Zorlu Saha Koşulu";
+            }
+            if (scoreDescEl) {
+              scoreDescEl.textContent = issueText
+                ? `${capFirst(issueText)} LRF hassasiyetini ciddi düşürür; rüzgarı kesen korunaklı koy veya liman içlerini tercih edin.`
+                : "Mevcut saha koşulları LRF hassasiyetini ciddi düşürür; rüzgarı kesen korunaklı koy veya liman içlerini tercih edin.";
+            }
+          } else {
+            scoreStripEl.classList.add("lrf-score-strip--low");
+            if (scoreBadgeEl) {
+              scoreBadgeEl.className = "lrf-badge lrf-badge--red lrf-badge--sm";
+              scoreBadgeEl.textContent = "Olumsuz / Sert Hava";
+            }
+            if (scoreDescEl) {
+              scoreDescEl.textContent = issueText
+                ? `${capFirst(issueText)} nedeniyle açık kıyılarda ultra hafif LRF ve güvenlik için koşullar elverişsiz; hava yatışana kadar avı erteleyin.`
+                : "Açık kıyılarda ultra hafif LRF disiplini ve güvenlik için koşullar elverişsiz; hava yatışana kadar avı ertelemek en doğrusudur.";
+            }
+          }
+        }
+
+        if (typeof window.lrfRefreshSinkTime === "function") {
+          try {
+            window.lrfRefreshSinkTime();
+          } catch {}
+        }
+
         const advice = buildLrfTackleAdvice(!Number.isNaN(windSpeed) ? windSpeed : 0, hasWave ? waveHeight : null);
         if (adviceBadgeEl) {
           adviceBadgeEl.className = advice.badgeClass;
@@ -1101,15 +1280,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const updatedTime = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
         spotStatusEl.textContent = `${label} analizi güncellendi (${updatedTime})`;
+
+        const jumpLink = document.getElementById("lrfSyncJumpLink");
+        if (jumpLink) jumpLink.hidden = false;
+        if (typeof window.lrfSyncCalculatorsFromSpot === "function") {
+          window.lrfSyncCalculatorsFromSpot(Number(lat), Number(lon), label, window.lrfLiveSpotConditions);
+        }
+        return true;
       } catch {
         spotStatusEl.textContent = "Veriler çekilirken bir bağlantı sorunu oluştu. Lütfen internetinizi kontrol edip tekrar deneyin.";
         spotStatusEl.classList.add("lrf-tool-status--error");
+        return false;
       } finally {
         if (fetchTimeoutId) window.clearTimeout(fetchTimeoutId);
         if (fetchSpotBtn) fetchSpotBtn.disabled = false;
         if (citySelectEl) citySelectEl.disabled = false;
       }
     };
+
+    window.lrfFetchSpotAnalysis = fetchSpotAnalysis;
 
     if (fetchSpotBtn && spotStatusEl) {
       fetchSpotBtn.addEventListener("click", () => {
@@ -1769,6 +1958,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return leafletLoadPromise;
     };
 
+    window.lrfEnsureLeafletLoaded = ensureLeafletLoaded;
+
     const normalizeCoords = (lat, lon) => {
       let nLat = Number(lat);
       let nLon = Number(lon);
@@ -1949,6 +2140,9 @@ document.addEventListener("DOMContentLoaded", () => {
         empty.textContent = "Henüz kayıtlı kişisel meran yok. Haritayı açıp dilediğin kıyı noktalarına pin bırakarak özel meralarını kaydedebilirsin.";
         listEl.appendChild(empty);
         syncSavedMarkersOnMap();
+        if (typeof window.lrfRefreshSavedSpotSelects === "function") {
+          window.lrfRefreshSavedSpotSelects();
+        }
         return;
       }
 
@@ -2066,12 +2260,29 @@ document.addEventListener("DOMContentLoaded", () => {
           setStatus(`"${spot.name}" kaydı silindi.`);
         });
 
-        actions.append(showOnMapBtn, mapLink, editBtn, delBtn);
+        const analyzeBtn = document.createElement("button");
+        analyzeBtn.type = "button";
+        analyzeBtn.className = "lrf-saved-spot-card__btn lrf-saved-spot-card__btn--analyze";
+        analyzeBtn.textContent = "Hava & Takım Analizi";
+        analyzeBtn.addEventListener("click", () => {
+          if (typeof window.lrfFetchSpotAnalysis === "function") {
+            window.lrfFetchSpotAnalysis(Number(spot.lat).toFixed(4), Number(spot.lon).toFixed(4), spot.name);
+          } else if (typeof window.lrfSyncCalculatorsFromSpot === "function") {
+            window.lrfSyncCalculatorsFromSpot(Number(spot.lat), Number(spot.lon), spot.name, null);
+          }
+          const calcSection = document.getElementById("hizli-hesaplayicilar");
+          if (calcSection) calcSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        actions.append(analyzeBtn, showOnMapBtn, mapLink, editBtn, delBtn);
         card.append(top, meta, note, actions);
         listEl.appendChild(card);
       });
 
       syncSavedMarkersOnMap();
+      if (typeof window.lrfRefreshSavedSpotSelects === "function") {
+        window.lrfRefreshSavedSpotSelects();
+      }
     };
 
     const getBrowserLocationWithFallback = () =>
@@ -2479,10 +2690,48 @@ document.addEventListener("DOMContentLoaded", () => {
       if (resLureType) resLureType.textContent = lureText;
       if (resAction) resAction.textContent = profile.action;
       if (resColor) resColor.textContent = profile.color;
+
+      const resSinkTime = document.getElementById("lrfResSinkTime");
+      if (resSinkTime) {
+        const avgWeight = (totalMin + totalMax) / 2;
+        const depthMeters = depthSelect.value === "shallow" ? 1.8 : depthSelect.value === "mid" ? 3.8 : 6.5;
+
+        // Taban batış hızı (m/sn): LRF silikon + jighead su direnci dahil gerçekçi terminal hız
+        const isHardOrMetal = profile.siliconeWeight === 0;
+        const baseSpeed = isHardOrMetal
+          ? 0.42 + Math.min(avgWeight, 10) * 0.055
+          : 0.26 + Math.min(avgWeight, 8) * 0.052;
+
+        // İp kalınlığı (Kart 1'deki PE seçimiyle senkronize paraşüt direnci)
+        const peVal = peSelect ? Number(peSelect.value) : 0.3;
+        const peDragFactor = peVal >= 0.8 ? 1.18 : peVal >= 0.6 ? 1.12 : peVal >= 0.4 ? 1.06 : peVal === 0.2 ? 0.96 : 1.0;
+
+        // Canlı hava paneli seçiliyse oradaki rüzgar/dalga verisini, değilse karttaki rüzgar seçimini kullan
+        let envDragFactor = 1.0;
+        let sourceTag = "";
+        const liveCond = window.lrfLiveSpotConditions;
+        if (liveCond && liveCond.active && liveCond.windSpeed !== null) {
+          const wSpd = liveCond.windSpeed;
+          const wHgt = liveCond.waveHeight || 0;
+          envDragFactor = 1 + Math.min(0.38, wSpd * 0.008 + wHgt * 0.14);
+          sourceTag = "canlı hava/dalga dahil";
+        } else {
+          envDragFactor = windSelect.value === "calm" ? 0.96 : windSelect.value === "strong" ? 1.24 : 1.08;
+          sourceTag = depthSelect.value === "shallow" ? "~1.8m sığ" : depthSelect.value === "mid" ? "~3.8m orta" : "~6.5m derin";
+        }
+
+        const rawSec = (depthMeters / baseSpeed) * peDragFactor * envDragFactor;
+        const minSec = Math.max(2, Math.round(rawSec * 0.88));
+        const maxSec = Math.max(minSec + 1, Math.round(rawSec * 1.14));
+        resSinkTime.textContent = `~${minSec} – ${maxSec} sn (${sourceTag})`;
+      }
     };
+
+    window.lrfRefreshSinkTime = updateLureCalc;
 
     if (rodSelect && fishSelect && depthSelect && windSelect) {
       [rodSelect, fishSelect, depthSelect, windSelect].forEach((el) => el.addEventListener("change", updateLureCalc));
+      if (peSelect) peSelect.addEventListener("change", updateLureCalc);
       updateLureCalc();
     }
   })();
@@ -2674,4 +2923,714 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   })();
+
+  /* ==========================================================================
+   🌊 PRATİK BİLGİLER: TÜRKİYE GENELİ KIYI/DİP MOTORU & AKILLI HESAPLAYICI SENKRONU (V5)
+   ========================================================================== */
+  (() => {
+    const syncBar = document.getElementById("lrfCalcSyncBar");
+    if (!syncBar) return;
+
+    const SPOTS_KEY = "lrfrehberi_kisisel_meralar_v1";
+    const gpsBtn = document.getElementById("lrfCalcGpsBtn");
+    const pickMapBtn = document.getElementById("lrfCalcPickMapBtn");
+    const quickSpotSelect = document.getElementById("lrfCalcQuickSpot");
+    const statusEl = document.getElementById("lrfCalcSyncStatus");
+    const summaryEl = document.getElementById("lrfCalcTerrainSummary");
+    const alertsEl = document.getElementById("lrfCalcFieldAlerts");
+    const rigTipEl = document.getElementById("lrfRigFieldTip");
+    const lureTipEl = document.getElementById("lrfLureFieldTip");
+
+    const peSelect = document.getElementById("lrfCalcPe");
+    const terrainSelect = document.getElementById("lrfCalcTerrain");
+    const rodSelect = document.getElementById("lrfLureRod");
+    const fishSelect = document.getElementById("lrfLureFish");
+    const depthSelect = document.getElementById("lrfLureDepth");
+    const windSelect = document.getElementById("lrfLureWind");
+    const mainCitySelect = document.getElementById("lrfCitySelect");
+
+    const geoCache = new Map();
+    let pickerBackdrop = null;
+    let pickerMap = null;
+    let pickerMarker = null;
+    let pickerSavedLayer = null;
+    let pickerSatLayer = null;
+    let pickerOsmLayer = null;
+    let pickerIsSat = true;
+    let pickerInertEls = [];
+    let pickerLastTrigger = null;
+    let pickerSelected = { lat: 41.0422, lon: 29.0083, name: "" };
+
+    const setSyncStatus = (msg, isErr = false) => {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.classList.toggle("is-error", Boolean(isErr));
+    };
+
+    const loadSavedSpots = () => {
+      try {
+        const raw = localStorage.getItem(SPOTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    };
+
+    /* ── 1. KAYITLI MERALARI ARAÇ 1 VE ARAÇ 4 SEÇİCİLERİNE SENKRONLA ── */
+    const populateQuickSelects = () => {
+      const spots = loadSavedSpots();
+
+      // Araç 1 şehir listesine "Kayıtlı Meralarım" grubu ekle/güncelle
+      if (mainCitySelect) {
+        const prevMain = mainCitySelect.value;
+        const oldGroup = mainCitySelect.querySelector('optgroup[data-lrf-saved-group="true"]');
+        if (oldGroup) oldGroup.remove();
+        if (spots.length > 0) {
+          const grp = document.createElement("optgroup");
+          grp.label = "★ Kayıtlı Meralarım";
+          grp.setAttribute("data-lrf-saved-group", "true");
+          spots.forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = `${Number(s.lat).toFixed(5)},${Number(s.lon).toFixed(5)}`;
+            opt.textContent = `★ ${s.name}`;
+            grp.appendChild(opt);
+          });
+          mainCitySelect.insertBefore(grp, mainCitySelect.children[1] || null);
+        }
+        if (prevMain) mainCitySelect.value = prevMain;
+      }
+
+      // Araç 4 hızlı seçicisini Araç 1 şehirleri + Kayıtlı Meralarım ile doldur
+      if (quickSpotSelect && mainCitySelect) {
+        const currentVal = quickSpotSelect.value;
+        quickSpotSelect.replaceChildren();
+        const defOpt = document.createElement("option");
+        defOpt.value = "";
+        defOpt.textContent = spots.length > 0 ? "Kayıtlı Mera / Şehir Seç" : "Kıyı Şehri Seç";
+        quickSpotSelect.appendChild(defOpt);
+
+        Array.from(mainCitySelect.querySelectorAll("optgroup")).forEach((srcGrp) => {
+          quickSpotSelect.appendChild(srcGrp.cloneNode(true));
+        });
+        if (currentVal) quickSpotSelect.value = currentVal;
+      }
+
+      // Picker modal açıksa veya oluşturulmuşsa şehir seçicisi ve kayıtlı pinleri güncelle
+      if (pickerBackdrop) {
+        syncPickerSavedMarkers();
+      }
+    };
+
+    /* ── 2. KART İÇİ AKILLI MANUEL + KONUMLU SAHA NOTLARI ── */
+    const updateInlineCardTips = () => {
+      if (rigTipEl && peSelect && terrainSelect) {
+        const pe = Number(peSelect.value);
+        const terr = terrainSelect.value;
+        if (terr === "rocky" && pe <= 0.2) {
+          rigTipEl.innerHTML = "<strong>Saha Notu:</strong> PE #0.2 çok incedir; sert midyeli/kayalık merada lideri 100+ cm tutup kalama ayarını yumuşak bırak, her 5–10 atışta lider ucunu parmakla kontrol et.";
+        } else if (terr === "rocky") {
+          rigTipEl.innerHTML = "<strong>Saha Notu:</strong> Sert kayalık ve taş dolguda takılmayı azaltmak için Cheburashka + offset (gizli uçlu) iğne tercih edebilir, düğüm olarak FG kullanabilirsin.";
+        } else if (terr === "finesse") {
+          rigTipEl.innerHTML = "<strong>Saha Notu:</strong> Açık ve sakin kumluk suda ince florokarbon lider (60–80 cm) hem atış erimini artırır hem berrak suda yemi doğal gösterir.";
+        } else {
+          rigTipEl.innerHTML = "<strong>Saha Notu:</strong> Karma kıyı ve mendirek uçlarında 75–95 cm lider hem sürtünme koruması hem de rahat atış dengesi sunar.";
+        }
+      }
+
+      if (lureTipEl && rodSelect && fishSelect && depthSelect && windSelect) {
+        const rod = Number(rodSelect.value);
+        const fish = fishSelect.value;
+        const depth = depthSelect.value;
+        const wind = windSelect.value;
+
+        if (depth === "shallow" && wind === "strong") {
+          lureTipEl.innerHTML = "<strong>Takılma Uyarısı:</strong> Sığ suda rüzgar yüzünden gramajı artırmak sahteyi dibe erken oturtur; Dart jig head ile hızlı topla veya yüzen (floating) maket/su üstü dene.";
+        } else if (depth === "shallow" && fish === "mirmir") {
+          lureTipEl.innerHTML = '<strong>Zemin Güvenliği:</strong> Sığ kumlukta dip tararken trakonya/varsam ihtimaline karşı balığı asla çıplak elle tutma (<a href="#zehirli-baliklar">İlk Yardım</a>).';
+        } else if (depth === "deep" && (fish === "istavrit" || fish === "levrek")) {
+          lureTipEl.innerHTML = "<strong>Derinlik İpucu:</strong> Derin kıyılarda balık her zaman dipte olmaz; önce 3–5 saniye sayarak orta suyu (pelajik) tara, vuruş yoksa kademeli dibe in.";
+        } else if (rod === 5 && wind === "strong" && depth === "deep") {
+          lureTipEl.innerHTML = "<strong>Kamış Limiti:</strong> 0.5–5 gr XUL kamış sert rüzgarlı derin merada üst sınırına yaklaşır; 3–4 gr mikro metal jig ile daha temiz erim alırsın.";
+        } else if (fish === "iskorpit" || fish === "eskina") {
+          lureTipEl.innerHTML = '<strong>Dip Stratejisi:</strong> Taş arası vuruşlarda tasmayı geciktirme; iskorpit dikenlerine karşı maşa kullan (<a href="#zehirli-baliklar">Zehirli Balıklar</a>).';
+        } else {
+          lureTipEl.innerHTML = "<strong>Aksiyon İpucu:</strong> Atış sonrası sahte dibe inerken ipi gergin tut; LRF vuruşlarının büyük bölümü serbest düşüş (fall) anında gelir.";
+        }
+      }
+    };
+
+    [peSelect, terrainSelect, rodSelect, fishSelect, depthSelect, windSelect].forEach((el) => {
+      if (el) el.addEventListener("change", updateInlineCardTips);
+    });
+    updateInlineCardTips();
+
+    /* ── 3. TÜRKİYE GENELİ 4 KATMANLI KIYI, EĞİM & DİP PROFİLİ ANALİZİ ── */
+    const analyzeCoastalProfile = async (lat, lon) => {
+      const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)}`;
+      if (geoCache.has(cacheKey)) return geoCache.get(cacheKey);
+
+      const isIstBogaz = lat >= 40.98 && lat <= 41.25 && lon >= 28.94 && lon <= 29.16;
+      const isCanBogaz = lat >= 39.98 && lat <= 40.46 && lon >= 26.15 && lon <= 26.76;
+      const isAntalyaCliff = lat >= 36.84 && lat <= 36.90 && lon >= 30.67 && lon <= 30.78;
+
+      // 5 Noktalı ~150m Kıyı Eğimi Sorgusu (Open-Meteo Elevation — ücretsiz & hızlı)
+      const dLat = 0.00135;
+      const dLon = 0.00135 / Math.max(0.2, Math.cos((lat * Math.PI) / 180));
+      const elevLats = [lat, lat + dLat, lat - dLat, lat, lat].map((v) => v.toFixed(5)).join(",");
+      const elevLons = [lon, lon, lon, lon + dLon, lon - dLon].map((v) => v.toFixed(5)).join(",");
+      const elevUrl = `https://api.open-meteo.com/v1/elevation?latitude=${elevLats}&longitude=${elevLons}`;
+
+      // OpenStreetMap Overpass 250m Kıyı Yapısı Taraması
+      const overpassQuery = `[out:json][timeout:3];(way(around:250,${lat.toFixed(5)},${lon.toFixed(5)})["natural"~"beach|cliff|bare_rock|rock|reef|shingle|sand|coastline"];way(around:250,${lat.toFixed(5)},${lon.toFixed(5)})["man_made"~"breakwater|pier|groyne|jetty"];way(around:250,${lat.toFixed(5)},${lon.toFixed(5)})["leisure"~"marina|slipway"];);out tags;`;
+
+      const fetchWithTimeout = (url, opts = {}, ms = 3200) => {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const tid = ctrl ? window.setTimeout(() => ctrl.abort(), ms) : null;
+        return fetch(url, ctrl ? { ...opts, signal: ctrl.signal } : opts)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+          .finally(() => {
+            if (tid) window.clearTimeout(tid);
+          });
+      };
+
+      const [elevData, osmData] = await Promise.all([
+        fetchWithTimeout(elevUrl, {}, 3000),
+        fetchWithTimeout("https://overpass-api.de/api/interpreter", { method: "POST", body: overpassQuery }, 3200),
+      ]);
+
+      // Eğim hesapla
+      let minElev = null;
+      let maxElev = null;
+      let relief = null;
+      if (elevData && Array.isArray(elevData.elevation) && elevData.elevation.length >= 5) {
+        const vals = elevData.elevation.map(Number).filter((n) => !Number.isNaN(n));
+        if (vals.length) {
+          minElev = Math.min(...vals);
+          maxElev = Math.max(...vals);
+          relief = maxElev - minElev;
+        }
+      }
+
+      // OSM kıyı etiketlerini sınıflandır
+      const tags = osmData && Array.isArray(osmData.elements) ? osmData.elements.map((e) => e.tags || {}) : [];
+      const hasBreakwater = tags.some((t) => ["breakwater", "groyne"].includes(t.man_made));
+      const hasPier = tags.some((t) => ["pier", "jetty"].includes(t.man_made) || ["marina", "slipway"].includes(t.leisure));
+      const hasRock = tags.some((t) => ["cliff", "bare_rock", "rock", "reef"].includes(t.natural));
+      const hasBeach = tags.some((t) => ["beach", "sand", "shingle"].includes(t.natural) || t.surface === "sand");
+      const hasCoastline = tags.some((t) => t.natural === "coastline");
+      const hasAnyCoastalTag = hasBreakwater || hasPier || hasRock || hasBeach || hasCoastline;
+
+      // Kara içi (ev/ofis) ve açık deniz (kıyıdan >250m açıkta) koruması
+      const isInland = minElev !== null && minElev > 35 && !hasAnyCoastalTag && !isIstBogaz && !isCanBogaz && !isAntalyaCliff;
+      const isOffshore = maxElev !== null && maxElev <= 0 && !hasAnyCoastalTag && !isIstBogaz && !isCanBogaz && !isAntalyaCliff;
+
+      // Zemin & Derinlik Karar Ağacı
+      let terrain = "balanced";
+      let terrainLabel = "Karma Kıyı Yapısı";
+      let depth = "mid";
+      let depthLabel = "Orta Derinlik (2–5 m)";
+      const alerts = [];
+
+      if (isInland) {
+        alerts.push({
+          tone: "info",
+          title: "📍 Kıyıdan İçeride Görünüyorsun (Kara İçi Konum)",
+          desc: "Hava ve rüzgar verileri çekildi ancak bulunduğun nokta sahil çizgisinden içeride. Kesin zemin ve derinlik analizi için 'Haritadan Kıyı Seç' ile avlanacağın sahile dokunabilirsin.",
+        });
+      } else if (isOffshore) {
+        terrainLabel = "Açık Deniz (Kıyı Dışı)";
+        depthLabel = "Kıyı Çizgisi Seçilmedi";
+        alerts.push({
+          tone: "info",
+          title: "🌊 Açık Deniz Noktası Seçtin",
+          desc: "Rüzgar, dalga ve su sıcaklığı verileri çekildi ancak işaretlediğin nokta kıyı çizgisinden açıkta. Doğru zemin ve derinlik tahmini için 'Haritadan Kıyı Seç' ile tam sahil hattına, mendireğe veya iskeleye dokunabilirsin.",
+        });
+      } else {
+        if (isIstBogaz || isCanBogaz) {
+          terrain = "rocky";
+          terrainLabel = isIstBogaz ? "İstanbul Boğazı • Akıntılı & Midyeli" : "Çanakkale Boğazı • Akıntılı & Taşlık";
+          alerts.push({
+            tone: "warn",
+            title: "🌊 Boğaz Akıntısı & Midyeli Zemin",
+            desc: "Yanal akıntı sahteyi erken sürükler ve midyeli taşlar ince lideri aşındırır. Gramajı bir kademe artırıp akıntıya 45° açıyla atış yap, liderini sık kontrol et.",
+          });
+        } else if ((hasRock || hasBreakwater) && hasBeach) {
+          terrain = "balanced";
+          terrainLabel = "Kumluk–Kayalık Geçiş Hattı";
+          alerts.push({
+            tone: "gold",
+            title: "✨ Kumluk–Kayalık Altın Geçiş Sınırı",
+            desc: "Bu noktada kumsal ile kayalık/mendirek yan yana. Tam geçiş sınırına atış yapmak mırmır, levrek ve eşkina için en yüksek vuruş şansını verir.",
+          });
+        } else if (isAntalyaCliff || hasRock || hasBreakwater) {
+          terrain = "rocky";
+          terrainLabel = hasBreakwater ? "Mendirek / Taş Dolgu Hattı" : "Sert Kayalık / Falez Kıyısı";
+        } else if (hasBeach) {
+          terrain = "finesse";
+          terrainLabel = "Kumluk / Açık Kumsal";
+        } else if (hasPier) {
+          terrain = "balanced";
+          terrainLabel = "İskele / Liman Çevresi";
+          alerts.push({
+            tone: "gold",
+            title: "⚓ İskele & Gölge Sınırı Avantajı",
+            desc: "İskele ayakları ve gece lamba gölgeleri istavrit, eşkina ve levrek için doğal pusu hattıdır. Önce 3–5 sn sayarak orta suyu tara.",
+          });
+        } else if (relief !== null && relief >= 16) {
+          terrain = "rocky";
+          terrainLabel = "Dik Kıyı / Kayalık Uzantı";
+        } else if (relief !== null && relief < 5 && maxElev <= 4) {
+          terrain = "finesse";
+          terrainLabel = "Düz Kıyı / Kumluk Eğilim";
+        }
+
+        if (hasBreakwater) {
+          alerts.push({
+            tone: "warn",
+            title: "🪨 Mendirek / Su Altı Taş Bloğu Sınırı",
+            desc: "Kıyıya 3–4 metre kala su altı taş blokları başlar. Sahteyi kıyıya tam yaklaştırmadan kamış ucunu dikleştirip erken sudan kes.",
+          });
+        }
+
+        if (isAntalyaCliff || isIstBogaz || (relief !== null && relief >= 18 && !hasBeach)) {
+          depth = "deep";
+          depthLabel = "Ani Derinleşen / Derin (5 m+)";
+          alerts.push({
+            tone: "danger",
+            title: "📉 Ani Derinleşme Uyarısı (Dik Kıyı Profili)",
+            desc: "Kıyı önü hızla derinleşebilir. Sahteyi tamamen dibe oturtmak için uzun süre bekleme; önce orta suyu (pelajik) tara ve düşüş (fall) anındaki vuruşlara odaklan.",
+          });
+        } else if (relief !== null && relief < 5 && maxElev <= 4 && !hasBreakwater && !isCanBogaz) {
+          depth = "shallow";
+          depthLabel = "Sığ & Yavaş Derinleşen (0–2 m)";
+          alerts.push({
+            tone: "warn",
+            title: "🏖️ Sığ Zemin & Erken Takılma Riski",
+            desc: "Kıyı eğimi oldukça düz ve sığ görünüyor. 2 gr üzeri jig head dibe hemen oturup takılabilir; 0.8–1.5 gr hafif gramaj veya yüzen (floating) maket tercih et.",
+          });
+        } else if (isCanBogaz) {
+          depth = "deep";
+          depthLabel = "Derin Boğaz Hattı (5 m+)";
+        }
+
+        if (terrain === "finesse" && depth === "shallow") {
+          alerts.push({
+            tone: "danger",
+            title: "⚠️ Kumlu Sığ Kıyı: Trakonya / Varsam Uyarısı",
+            desc: "Sığ kumluk tabanda dipte sürünen silikonlara trakonya gelebilir; balığı asla çıplak elle tutma, maşa kullan.",
+            linkHref: "#zehirli-baliklar",
+            linkLabel: "İlk Yardım Rehberi →",
+          });
+        }
+      }
+
+      const result = { terrain, terrainLabel, depth, depthLabel, relief, isInland, isOffshore, isBogaz: isIstBogaz || isCanBogaz, alerts };
+      geoCache.set(cacheKey, result);
+      return result;
+    };
+
+    /* ── 4. ARAÇ 4'Ü KONUM + CANLI HAVA VERİSİYLE GÜNCELLE ── */
+    const applyAnalysisToCalculators = async (lat, lon, label, liveWeather = null) => {
+      setSyncStatus(`${label} için kıyı yapısı, eğim ve hava dengesi analiz ediliyor...`);
+      const profile = await analyzeCoastalProfile(lat, lon);
+
+      let windLevel = null;
+      const cond = liveWeather || window.lrfLiveSpotConditions;
+      if (cond && cond.active && cond.windSpeed !== null) {
+        const w = cond.windSpeed;
+        const wv = cond.waveHeight || 0;
+        const cur = cond.currentVelocity || 0;
+        if (w >= 18 || wv >= 0.65 || cur >= 0.75 || profile.isBogaz) {
+          windLevel = "strong";
+        } else if (w < 8 && wv < 0.25 && cur < 0.35) {
+          windLevel = "calm";
+        } else {
+          windLevel = "light";
+        }
+      } else if (profile.isBogaz) {
+        windLevel = "strong";
+      }
+
+      if (!profile.isInland && !profile.isOffshore) {
+        if (terrainSelect) terrainSelect.value = profile.terrain;
+        if (depthSelect) depthSelect.value = profile.depth;
+      }
+      if (windSelect && windLevel) {
+        windSelect.value = windLevel;
+      }
+
+      if (terrainSelect) terrainSelect.dispatchEvent(new Event("change"));
+      if (depthSelect) depthSelect.dispatchEvent(new Event("change"));
+      if (windSelect) windSelect.dispatchEvent(new Event("change"));
+      updateInlineCardTips();
+
+      if (summaryEl) {
+        summaryEl.replaceChildren();
+        const pills = [
+          { txt: `📍 ${label}`, cls: "lrf-calc-terrain-pill--cyan" },
+          { txt: `Zemin: ${profile.terrainLabel}`, cls: "" },
+          { txt: `Derinlik: ${profile.depthLabel}`, cls: "lrf-calc-terrain-pill--teal" },
+        ];
+        if (cond && cond.active && cond.windSpeed !== null) {
+          pills.push({ txt: `Rüzgar: ${cond.windSpeed.toFixed(1)} km/s`, cls: "" });
+        }
+        if (cond && cond.active && cond.seaTemp !== null) {
+          pills.push({ txt: `Su: ${cond.seaTemp.toFixed(1)} °C`, cls: "lrf-calc-terrain-pill--cyan" });
+        }
+        pills.forEach((p) => {
+          const sp = document.createElement("span");
+          sp.className = `lrf-calc-terrain-pill ${p.cls}`.trim();
+          sp.textContent = p.txt;
+          summaryEl.appendChild(sp);
+        });
+        summaryEl.hidden = false;
+      }
+
+      if (alertsEl) {
+        alertsEl.replaceChildren();
+        const alertList = [...profile.alerts];
+        if (cond && cond.active && cond.windSpeed !== null && cond.windSpeed >= 22 && !profile.isBogaz) {
+          alertList.push({
+            tone: "warn",
+            title: `💨 Kuvvetli Rüzgar (${cond.windSpeed.toFixed(1)} km/s)`,
+            desc: "İnce örgü ipte ip karnı oluşur; kamış ucunu suya yakın tutup atış sonrası boşluğu hızlıca al.",
+          });
+        }
+        if (alertList.length > 0) {
+          alertList.slice(0, 3).forEach((item) => {
+            const box = document.createElement("div");
+            const toneCls = item.tone === "warn" ? "lrf-field-alert--warn" : item.tone === "danger" ? "lrf-field-alert--danger" : item.tone === "gold" ? "lrf-field-alert--gold" : "";
+            box.className = `lrf-field-alert ${toneCls}`.trim();
+            const t = document.createElement("strong");
+            t.className = "lrf-field-alert__title";
+            t.textContent = item.title;
+            const d = document.createElement("p");
+            d.className = "lrf-field-alert__desc";
+            d.textContent = item.desc;
+            if (item.linkHref && item.linkLabel) {
+              d.appendChild(document.createTextNode(" "));
+              const a = document.createElement("a");
+              a.href = item.linkHref;
+              a.textContent = item.linkLabel;
+              d.appendChild(a);
+            }
+            box.append(t, d);
+            alertsEl.appendChild(box);
+          });
+          alertsEl.hidden = false;
+        } else {
+          alertsEl.hidden = true;
+        }
+      }
+
+      setSyncStatus(`${label} için hesaplayıcılar güncellendi — istersen alttaki kutucuklardan ince ayar yapabilirsin.`);
+    };
+
+    window.lrfSyncCalculatorsFromSpot = applyAnalysisToCalculators;
+
+    const runFullLocationSync = async (lat, lon, label) => {
+      setSyncStatus(`${label} için canlı hava, deniz ve kıyı yapısı çekiliyor...`);
+      if (typeof window.lrfFetchSpotAnalysis === "function") {
+        const ok = await window.lrfFetchSpotAnalysis(lat.toFixed(4), lon.toFixed(4), label);
+        if (!ok) {
+          await applyAnalysisToCalculators(lat, lon, label, null);
+        }
+      } else {
+        await applyAnalysisToCalculators(lat, lon, label, null);
+      }
+    };
+
+    /* ── 5. GPS BUTONU & HIZLI SEÇİCİ ── */
+    if (gpsBtn) {
+      gpsBtn.addEventListener("click", () => {
+        if (!window.isSecureContext && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+          setSyncStatus("GPS konumu tarayıcı güvenliği gereği yalnızca HTTPS (canlı site) veya localhost üzerinden çalışır; 'Haritadan Kıyı Seç'i kullanabilirsin.", true);
+          return;
+        }
+        if (!("geolocation" in navigator)) {
+          setSyncStatus("Tarayıcın konum özelliğini desteklemiyor; 'Haritadan Kıyı Seç' veya şehir listesini kullanabilirsin.", true);
+          return;
+        }
+        gpsBtn.disabled = true;
+        setSyncStatus("Konum izni bekleniyor...");
+
+        const onOk = async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          await runFullLocationSync(lat, lon, `Konumun (${lat.toFixed(4)}, ${lon.toFixed(4)})`);
+          gpsBtn.disabled = false;
+        };
+
+        navigator.geolocation.getCurrentPosition(
+          onOk,
+          (err) => {
+            if (err && err.code === 1) {
+              setSyncStatus("Konum izni reddedildi; 'Haritadan Kıyı Seç' veya listeden şehir seçebilirsin.", true);
+              gpsBtn.disabled = false;
+              return;
+            }
+            navigator.geolocation.getCurrentPosition(
+              onOk,
+              () => {
+                setSyncStatus("Konum alınamadı; 'Haritadan Kıyı Seç' ile kıyı noktanı işaretleyebilirsin.", true);
+                gpsBtn.disabled = false;
+              },
+              { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+            );
+          },
+          { enableHighAccuracy: true, timeout: 7000, maximumAge: 60000 },
+        );
+      });
+    }
+
+    if (quickSpotSelect) {
+      quickSpotSelect.addEventListener("change", () => {
+        if (!quickSpotSelect.value) return;
+        const [latStr, lonStr] = quickSpotSelect.value.split(",");
+        const lat = Number(latStr);
+        const lon = Number(lonStr);
+        const opt = quickSpotSelect.options[quickSpotSelect.selectedIndex];
+        const label = opt ? opt.textContent.replace(/^★\s*/, "") : "Seçili Mera";
+        if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+          runFullLocationSync(lat, lon, label);
+        }
+      });
+    }
+
+    /* ── 6. ON-DEMAND HARİTADAN KIYI SEÇİCİ MODALI (0 KB AÇILIŞ YÜKÜ, WCAG 2.2 AA) ── */
+    const setPickerBackgroundInert = (shouldInert) => {
+      if (shouldInert) {
+        pickerInertEls = [];
+        Array.from(document.body.children).forEach((child) => {
+          if (child === pickerBackdrop || child.tagName === "SCRIPT" || child.hasAttribute("inert")) return;
+          child.setAttribute("inert", "");
+          pickerInertEls.push(child);
+        });
+      } else {
+        pickerInertEls.forEach((el) => el.removeAttribute("inert"));
+        pickerInertEls = [];
+      }
+    };
+
+    const updatePickerPin = (la, lo, customName = "", panMap = false, zoom = null) => {
+      pickerSelected = { lat: la, lon: lo, name: customName };
+      if (pickerMarker) pickerMarker.setLatLng([la, lo]);
+      if (pickerMap && panMap) {
+        pickerMap.setView([la, lo], zoom || Math.max(pickerMap.getZoom(), 13), { animate: true });
+      }
+      const badge = pickerBackdrop ? pickerBackdrop.querySelector("#lrfPickerCoordBadge") : null;
+      if (badge) {
+        badge.textContent = customName
+          ? `Seçili Mera: ${customName} (${la.toFixed(4)}, ${lo.toFixed(4)})`
+          : `Seçili Nokta: ${la.toFixed(5)}, ${lo.toFixed(5)}`;
+      }
+    };
+
+    const syncPickerSavedMarkers = () => {
+      if (!pickerMap || !pickerSavedLayer || !window.L) return;
+      pickerSavedLayer.clearLayers();
+      loadSavedSpots().forEach((s, i) => {
+        const la = Number(s.lat);
+        const lo = Number(s.lon);
+        if (Number.isNaN(la) || Number.isNaN(lo)) return;
+        const sIcon = window.L.divIcon({
+          className: "lrf-leaflet-pin-icon lrf-leaflet-pin-icon--saved",
+          html: `<span class="lrf-leaflet-saved-badge">${i + 1}</span>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+        });
+        window.L.marker([la, lo], { icon: sIcon })
+          .addTo(pickerSavedLayer)
+          .on("click", () => updatePickerPin(la, lo, s.name, false));
+      });
+
+      const citySel = pickerBackdrop ? pickerBackdrop.querySelector("#lrfPickerCitySelect") : null;
+      if (citySel && mainCitySelect) {
+        citySel.replaceChildren();
+        const defOpt = document.createElement("option");
+        defOpt.value = "";
+        defOpt.textContent = "Şehre / Meraya Git...";
+        citySel.appendChild(defOpt);
+        Array.from(mainCitySelect.querySelectorAll("optgroup")).forEach((g) => {
+          citySel.appendChild(g.cloneNode(true));
+        });
+      }
+    };
+
+    const closeCoastPickerModal = () => {
+      if (!pickerBackdrop) return;
+      pickerBackdrop.classList.remove("is-open");
+      pickerBackdrop.setAttribute("inert", "");
+      setPickerBackgroundInert(false);
+      document.documentElement.style.overflow = "";
+      if (pickerLastTrigger && typeof pickerLastTrigger.focus === "function") {
+        pickerLastTrigger.focus();
+        pickerLastTrigger = null;
+      }
+    };
+
+    const openCoastPickerModal = async (triggerEl) => {
+      pickerLastTrigger = triggerEl || pickMapBtn;
+
+      if (!pickerBackdrop) {
+        pickerBackdrop = document.createElement("div");
+        pickerBackdrop.className = "lrf-report-backdrop";
+        pickerBackdrop.id = "lrfCoastPickerBackdrop";
+        pickerBackdrop.setAttribute("role", "dialog");
+        pickerBackdrop.setAttribute("aria-modal", "true");
+        pickerBackdrop.setAttribute("aria-labelledby", "lrfCoastPickerTitle");
+
+        pickerBackdrop.innerHTML = `
+          <div class="lrf-report-modal lrf-picker-modal">
+            <div class="lrf-report-modal__head">
+              <h3 id="lrfCoastPickerTitle" class="lrf-report-modal__title">Haritadan Kıyı Noktası Seç</h3>
+              <button type="button" class="lrf-report-modal__close" id="lrfPickerCloseBtn" aria-label="Pencereyi kapat">&times;</button>
+            </div>
+            <p class="lrf-report-modal__desc">Avlanacağın mendirek, kayalık veya kumsal çizgisine dokun; dip yapısı, derinlik eğimi ve canlı rüzgar iki hesaplayıcıya otomatik aktarılsın.</p>
+            <div class="lrf-picker-toolbar">
+              <span id="lrfPickerCoordBadge" class="lrf-badge lrf-badge--blue lrf-badge--sm">Seçili Nokta: 41.04220, 29.00830</span>
+              <div class="lrf-picker-toolbar__right">
+                <label for="lrfPickerCitySelect" class="lrf-sr-only">Şehir veya kayıtlı meraya odaklan</label>
+                <select id="lrfPickerCitySelect" class="lrf-tool-select lrf-picker-city-select"></select>
+                <button type="button" id="lrfPickerLayerBtn" class="lrf-checklist-reset">Harita Görünümüne Geç</button>
+              </div>
+            </div>
+            <div id="lrfPickerMapMount" class="lrf-picker-map-box"></div>
+            <div class="lrf-report-modal__actions">
+              <button type="button" id="lrfPickerApplyBtn" class="lrf-tool-btn">Bu Noktayı Analiz Et</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(pickerBackdrop);
+
+        pickerBackdrop.querySelector("#lrfPickerCloseBtn").addEventListener("click", closeCoastPickerModal);
+        pickerBackdrop.addEventListener("click", (e) => {
+          if (e.target === pickerBackdrop) closeCoastPickerModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (!pickerBackdrop || !pickerBackdrop.classList.contains("is-open")) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeCoastPickerModal();
+            return;
+          }
+          if (e.key === "Tab") {
+            const focusables = Array.from(pickerBackdrop.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            if (focusables.length > 0) {
+              const firstEl = focusables[0];
+              const lastEl = focusables[focusables.length - 1];
+              if (e.shiftKey && document.activeElement === firstEl) {
+                e.preventDefault();
+                lastEl.focus();
+              } else if (!e.shiftKey && document.activeElement === lastEl) {
+                e.preventDefault();
+                firstEl.focus();
+              }
+            }
+          }
+        });
+
+        pickerBackdrop.querySelector("#lrfPickerCitySelect").addEventListener("change", (e) => {
+          const val = e.currentTarget.value;
+          if (!val) return;
+          const [laStr, loStr] = val.split(",");
+          const la = Number(laStr);
+          const lo = Number(loStr);
+          const opt = e.currentTarget.options[e.currentTarget.selectedIndex];
+          const nm = opt ? opt.textContent.replace(/^★\s*/, "") : "";
+          if (!Number.isNaN(la) && !Number.isNaN(lo)) {
+            updatePickerPin(la, lo, nm, true, 13);
+          }
+        });
+
+        pickerBackdrop.querySelector("#lrfPickerLayerBtn").addEventListener("click", (e) => {
+          if (!pickerMap || !pickerSatLayer || !pickerOsmLayer) return;
+          if (pickerIsSat) {
+            pickerMap.removeLayer(pickerSatLayer);
+            pickerOsmLayer.addTo(pickerMap);
+            pickerIsSat = false;
+            e.currentTarget.textContent = "Uydu Görünümüne Geç";
+          } else {
+            pickerMap.removeLayer(pickerOsmLayer);
+            pickerSatLayer.addTo(pickerMap);
+            pickerIsSat = true;
+            e.currentTarget.textContent = "Harita Görünümüne Geç";
+          }
+        });
+
+        pickerBackdrop.querySelector("#lrfPickerApplyBtn").addEventListener("click", () => {
+          const targetLabel = pickerSelected.name
+            ? pickerSelected.name
+            : `Seçili Kıyı (${pickerSelected.lat.toFixed(4)}, ${pickerSelected.lon.toFixed(4)})`;
+          closeCoastPickerModal();
+          runFullLocationSync(pickerSelected.lat, pickerSelected.lon, targetLabel);
+        });
+      }
+
+      setPickerBackgroundInert(true);
+      pickerBackdrop.removeAttribute("inert");
+      document.documentElement.style.overflow = "hidden";
+      pickerBackdrop.classList.add("is-open");
+
+      const closeBtn = pickerBackdrop.querySelector("#lrfPickerCloseBtn");
+      if (closeBtn) closeBtn.focus();
+
+      if (!pickerMap && typeof window.lrfEnsureLeafletLoaded === "function") {
+        try {
+          const L = await window.lrfEnsureLeafletLoaded();
+          const mount = pickerBackdrop.querySelector("#lrfPickerMapMount");
+
+          if (window.lrfLiveSpotConditions && window.lrfLiveSpotConditions.lat && window.lrfLiveSpotConditions.lon) {
+            pickerSelected = {
+              lat: window.lrfLiveSpotConditions.lat,
+              lon: window.lrfLiveSpotConditions.lon,
+              name: window.lrfLiveSpotConditions.label || "",
+            };
+          }
+
+          pickerMap = L.map(mount, { center: [pickerSelected.lat, pickerSelected.lon], zoom: 14, worldCopyJump: true });
+          pickerSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, noWrap: true, attribution: "Uydu: Esri" }).addTo(pickerMap);
+          pickerOsmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, noWrap: true, attribution: "&copy; OpenStreetMap" });
+          pickerSavedLayer = L.layerGroup().addTo(pickerMap);
+
+          const icon = L.divIcon({ className: "lrf-leaflet-pin-icon", html: "📍", iconSize: [32, 32], iconAnchor: [16, 30] });
+          pickerMarker = L.marker([pickerSelected.lat, pickerSelected.lon], { icon, draggable: true, zIndexOffset: 300 }).addTo(pickerMap);
+
+          pickerMap.on("click", (ev) => {
+            const p = ev.latlng.wrap();
+            updatePickerPin(p.lat, p.lng, "", false);
+          });
+          pickerMarker.on("dragend", () => {
+            const p = pickerMarker.getLatLng().wrap();
+            updatePickerPin(p.lat, p.lng, "", false);
+          });
+
+          updatePickerPin(pickerSelected.lat, pickerSelected.lon, pickerSelected.name, false);
+          syncPickerSavedMarkers();
+
+          window.setTimeout(() => {
+            if (pickerMap) pickerMap.invalidateSize({ animate: false });
+          }, 220);
+        } catch {
+          setSyncStatus("Harita kütüphanesi yüklenemedi; internet bağlantını kontrol edip tekrar deneyebilirsin.", true);
+        }
+      } else if (pickerMap) {
+        syncPickerSavedMarkers();
+        window.setTimeout(() => {
+          if (pickerMap) pickerMap.invalidateSize({ animate: false });
+        }, 180);
+      }
+    };
+
+    if (pickMapBtn) {
+      pickMapBtn.addEventListener("click", () => openCoastPickerModal(pickMapBtn));
+    }
+
+    window.lrfRefreshSavedSpotSelects = populateQuickSelects;
+    populateQuickSelects();
+  })();
+
 });
