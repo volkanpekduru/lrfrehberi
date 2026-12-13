@@ -353,10 +353,15 @@ svg,
 .lrf-navbar__menu {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 28px;
 }
 
 .lrf-navbar__item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--lrf-color-muted);
   font-weight: 600;
   font-size: 15px;
@@ -396,6 +401,8 @@ svg,
   align-items: center;
   justify-content: center;
   gap: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-weight: 800;
   font-size: 15px;
   box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
@@ -6423,29 +6430,78 @@ div[tabindex="-1"]:focus {
 
    ========================================================================== */
 
+/* Smart TV (1280px) & %125–%150 Zoom */
+@media (max-width: 1360px) {
+  .lrf-navbar {
+    padding: 0 22px;
+    gap: 12px;
+  }
+  .lrf-navbar__logo-img {
+    width: 148px;
+    height: 37px;
+  }
+  .lrf-navbar__menu {
+    gap: 10px;
+  }
+  .lrf-navbar__item {
+    font-size: 14px;
+    padding: 7px 10px;
+  }
+  .lrf-navbar__btn {
+    padding: 9px 16px;
+    font-size: 14px;
+  }
+}
+
+/* %175 Zoom & Dar Masaüstü */
+@media (max-width: 1180px) {
+  .lrf-navbar {
+    width: 95%;
+    padding: 0 18px;
+    gap: 10px;
+  }
+  .lrf-navbar__logo-img {
+    width: 136px;
+    height: 34px;
+  }
+  .lrf-navbar__menu {
+    gap: 6px;
+  }
+  .lrf-navbar__item {
+    font-size: 13.5px;
+    padding: 6px 8px;
+  }
+  .lrf-navbar__btn {
+    padding: 8px 14px;
+    font-size: 13.5px;
+  }
+}
+
 @media (max-width: 1024px) {
   .lrf-header {
     padding: 12px 0 0 0;
   }
   .lrf-navbar {
-    width: 92%;
-    padding: 0 20px;
+    width: 95%;
+    padding: 0 14px;
     height: 70px;
+    gap: 8px;
   }
   .lrf-navbar__logo-img {
-    width: 140px;
-    height: 35px;
+    width: 124px;
+    height: 31px;
   }
   .lrf-navbar__menu {
-    gap: 12px;
+    gap: 4px;
   }
   .lrf-navbar__item {
-    font-size: 13.5px;
-    padding: 6px 10px;
+    font-size: 12.5px;
+    padding: 6px 7px;
   }
   .lrf-navbar__btn {
-    padding: 8px 16px;
-    font-size: 13.5px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    gap: 6px;
   }
 
   .lrf-fluid-banner {
@@ -6486,7 +6542,7 @@ div[tabindex="-1"]:focus {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .lrf-navbar__btn {
     display: inline-flex;
   }
@@ -6531,6 +6587,9 @@ div[tabindex="-1"]:focus {
     text-align: left;
     border-radius: 10px;
   }
+}
+
+@media (max-width: 768px) {
 
   .lrf-hero {
     padding-top: 96px;

@@ -11,26 +11,9 @@ const PANEL_TAB_TEXTS = Object.freeze({
   surface: "Su yüzeyi ve sığ katmanların silahı. Sabah-akşam oynaklarında hızlı ve etkili tepki alır.",
 });
 
-const JIG_KEYWORDS = Object.freeze(["round", "dart", "standup", "football", "shaky", "swimbait", "cheburashka", "hirsiz"]);
+const JIG_KEYWORDS = Object.freeze(["round", "dart", "standup", "football", "shaky", "swimbait", "cheburashka", "texas"]);
 
-const MOBILE_HOVER_SELECTORS = [
-  ".lrf-hero__btn-primary",
-  ".lrf-hero__btn-secondary",
-  ".lrf-tab-system-container--capsule .lrf-tab-system-btn",
-  ".lrf-grid-card",
-  ".lrf-start-card",
-  ".lrf-premium-info-card",
-  ".lrf-zigzag__row",
-  ".lrf-zigzag__list-item--boxed",
-  ".lrf-video-facade",
-  ".lrf-jig-gallery__item",
-  ".lrf-layers-row",
-  ".lrf-strategy-panel",
-  ".lrf-faq__item",
-  ".lrf-cta__btn-white",
-  ".lrf-cta__btn-trans",
-  ".lrf-puffer-alert-wrap",
-].join(", ");
+const MOBILE_HOVER_SELECTORS = [".lrf-grid-card", ".lrf-start-card", ".lrf-premium-info-card", ".lrf-zigzag__row", ".lrf-zigzag__list-item--boxed", ".lrf-video-facade", ".lrf-layers-row", ".lrf-strategy-panel", ".lrf-puffer-alert-wrap"].join(", ");
 
 /* Eski Smart TV (Tizen/webOS) ve tarayıcı uyumluluğu için güvenli DOM/Klavye yardımcıları */
 const lrfClearNode = (el) => {
@@ -684,7 +667,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   /* ── 6. MOBİL HAMBURGER MENÜ KONTROL MOTORU (INERT & FOCUS RETURN DESTEKLİ) ── */
-  const mobileMediaQuery = window.matchMedia("(max-width: 768px)");
+  const mobileMediaQuery = window.matchMedia("(max-width: 900px)");
 
   const syncMobileMenuAccessibility = (isOpen) => {
     if (!navMenu) return;
@@ -1343,15 +1326,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const seaTemp = !Number.isNaN(parsedSeaTemp) ? parsedSeaTemp : null;
         const parsedCurrent = toFiniteNum(marineData && marineData.current ? marineData.current.ocean_current_velocity : null);
         const rawCurUnit = String((marineData && marineData.current_units && marineData.current_units.ocean_current_velocity) || "km/h").toLowerCase();
-        const currentVelocity = !Number.isNaN(parsedCurrent)
-          ? rawCurUnit.includes("m/s")
-            ? parsedCurrent
-            : rawCurUnit.includes("kn")
-              ? parsedCurrent * 0.514444
-              : rawCurUnit.includes("mp")
-                ? parsedCurrent * 0.44704
-                : parsedCurrent / 3.6
-          : null;
+        const currentVelocity = !Number.isNaN(parsedCurrent) ? (rawCurUnit.includes("m/s") ? parsedCurrent : rawCurUnit.includes("kn") ? parsedCurrent * 0.514444 : rawCurUnit.includes("mp") ? parsedCurrent * 0.44704 : parsedCurrent / 3.6) : null;
 
         if (windSpeedEl) windSpeedEl.textContent = !Number.isNaN(windSpeed) ? `${windSpeed.toFixed(1)} km/s` : "--";
         if (windDirEl) windDirEl.textContent = !Number.isNaN(windDir) ? `${getCompassDirection(windDir)} (${Math.round(windDir)}°)` : "--";
@@ -1558,9 +1533,7 @@ document.addEventListener("DOMContentLoaded", () => {
               scoreBadgeEl.textContent = "Zorlu Saha Koşulu";
             }
             if (scoreDescEl) {
-              scoreDescEl.textContent = issueText
-                ? `${capFirst(issueText)} LRF hassasiyetini ciddi düşürür; rüzgarı kesen korunaklı koy veya liman içlerini tercih edin.`
-                : "Mevcut saha koşulları LRF hassasiyetini ciddi düşürür; rüzgarı kesen korunaklı koy veya liman içlerini tercih edin.";
+              scoreDescEl.textContent = issueText ? `${capFirst(issueText)} LRF hassasiyetini ciddi düşürür; rüzgarı kesen korunaklı koy veya liman içlerini tercih edin.` : "Mevcut saha koşulları LRF hassasiyetini ciddi düşürür; rüzgarı kesen korunaklı koy veya liman içlerini tercih edin.";
             }
           } else {
             scoreStripEl.classList.add("lrf-score-strip--low");
@@ -1610,9 +1583,7 @@ document.addEventListener("DOMContentLoaded", () => {
             window.lrfRefreshSinkTime();
           } catch {}
         }
-        spotStatusEl.textContent = isTimedOut
-          ? "Hava ve deniz servisi zaman aşımına uğradı. Lütfen birkaç saniye sonra tekrar deneyin."
-          : "Veriler çekilirken bir bağlantı sorunu oluştu. Lütfen internetinizi kontrol edip tekrar deneyin.";
+        spotStatusEl.textContent = isTimedOut ? "Hava ve deniz servisi zaman aşımına uğradı. Lütfen birkaç saniye sonra tekrar deneyin." : "Veriler çekilirken bir bağlantı sorunu oluştu. Lütfen internetinizi kontrol edip tekrar deneyin.";
         spotStatusEl.classList.add("lrf-tool-status--error");
         return "error";
       } finally {
@@ -1767,9 +1738,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const savedOk = shouldSave ? saveChecklist(stateObj) : true;
         if (checklistCountEl) {
-          checklistCountEl.textContent = savedOk
-            ? `${checkedCount} / ${checkboxes.length} Hazır`
-            : `${checkedCount} / ${checkboxes.length} Hazır (Kayıt yapılamadı)`;
+          checklistCountEl.textContent = savedOk ? `${checkedCount} / ${checkboxes.length} Hazır` : `${checkedCount} / ${checkboxes.length} Hazır (Kayıt yapılamadı)`;
         }
       };
 
@@ -2452,14 +2421,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       leafletLoadPromise = (async () => {
         try {
-          const loadCssWithFallback = () =>
-            loadExternalCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", LEAFLET_CSS_SRI).catch(() =>
-              loadExternalCss("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", LEAFLET_CSS_SRI),
-            );
-          const loadJsWithFallback = () =>
-            loadExternalScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", LEAFLET_JS_SRI).catch(() =>
-              loadExternalScript("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", LEAFLET_JS_SRI),
-            );
+          const loadCssWithFallback = () => loadExternalCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", LEAFLET_CSS_SRI).catch(() => loadExternalCss("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css", LEAFLET_CSS_SRI));
+          const loadJsWithFallback = () => loadExternalScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", LEAFLET_JS_SRI).catch(() => loadExternalScript("https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js", LEAFLET_JS_SRI));
           await Promise.all([loadCssWithFallback(), loadJsWithFallback()]);
           if (!window.L) throw new Error("Leaflet başlatılamadı.");
           return window.L;
@@ -2550,133 +2513,134 @@ document.addEventListener("DOMContentLoaded", () => {
       setStatus("Uydu ve kıyı haritası yükleniyor...");
 
       mapInitPromise = (async () => {
-      try {
-        const L = await ensureLeafletLoaded();
-        const startNorm = normalizeCoords(targetLat !== null ? targetLat : latInput ? latInput.value : 41.0422, targetLon !== null ? targetLon : lonInput ? lonInput.value : 29.0083) || { lat: 41.0422, lon: 29.0083 };
+        try {
+          const L = await ensureLeafletLoaded();
+          const startNorm = normalizeCoords(targetLat !== null ? targetLat : latInput ? latInput.value : 41.0422, targetLon !== null ? targetLon : lonInput ? lonInput.value : 29.0083) || { lat: 41.0422, lon: 29.0083 };
 
-        if (mapFacade) {
-          mapFacade.classList.add("is-hidden");
-          mapFacade.hidden = true;
-        }
-        if (layerToggleBtn) layerToggleBtn.hidden = false;
-
-        mapInstance = L.map(leafletMount, {
-          center: [startNorm.lat, startNorm.lon],
-          zoom: targetZoom,
-          zoomControl: true,
-          worldCopyJump: true,
-          keyboard: true,
-        });
-
-        satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-          maxZoom: 19,
-          noWrap: true,
-          attribution: "Uydu: Esri",
-        });
-
-        streetLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          noWrap: true,
-          attribution: "&copy; OpenStreetMap",
-        });
-
-        satelliteLayer.addTo(mapInstance);
-        isSatellite = true;
-
-        savedLayerGroup = L.layerGroup().addTo(mapInstance);
-
-        const activeIcon = L.divIcon({
-          className: "lrf-leaflet-pin-icon",
-          html: "📍",
-          iconSize: [32, 32],
-          iconAnchor: [16, 30],
-        });
-
-        activeMarker = L.marker([startNorm.lat, startNorm.lon], { icon: activeIcon, draggable: true, zIndexOffset: 200 }).addTo(mapInstance);
-
-        activeMarker.on("dragend", () => {
-          pinSelectionSeq += 1;
-          const pos = activeMarker.getLatLng().wrap();
-          updateActiveCoordsUI(pos.lat, pos.lng, false);
-          setStatus("Pin yeni konuma taşındı. Mera adını ve notunu yazıp kaydedebilirsin.");
-        });
-
-        mapInstance.on("click", (e) => {
-          pinSelectionSeq += 1;
-          const pos = e.latlng.wrap();
-          updateActiveCoordsUI(pos.lat, pos.lng, false);
-          setStatus("Tıkladığın nokta tam olarak işaretlendi. İstersen pini sürükleyip kaydedebilirsin.");
-          if (leafletMount && typeof leafletMount.blur === "function") leafletMount.blur();
-        });
-
-        leafletMount.addEventListener("keydown", (ev) => {
-          if (document.activeElement !== leafletMount || !mapInstance) return;
-          if (ev.key === "Enter" || ev.key === " ") {
-            ev.preventDefault();
-            pinSelectionSeq += 1;
-            const center = mapInstance.getCenter().wrap();
-            updateActiveCoordsUI(center.lat, center.lng, false);
-            setStatus("Harita merkezi pinlendi. Mera adını ve notunu yazıp kaydedebilirsin.");
+          if (mapFacade) {
+            mapFacade.classList.add("is-hidden");
+            mapFacade.hidden = true;
           }
-        });
+          if (layerToggleBtn) layerToggleBtn.hidden = false;
 
-        // Konteyner boyutu değiştiğinde (mobil adres çubuğu, yön değişimi, sekme geçişi) haritayı anında yeniden kalibre et
-        if ("ResizeObserver" in window) {
-          let mapResizeRaf = null;
-          const mapResizeObserver = new ResizeObserver(() => {
-            if (!mapInstance) return;
-            if (mapResizeRaf) window.cancelAnimationFrame(mapResizeRaf);
-            mapResizeRaf = window.requestAnimationFrame(() => {
-              mapResizeRaf = null;
-              if (mapInstance) {
-                const centerBefore = mapInstance.getCenter();
-                mapInstance.invalidateSize({ animate: false });
-                mapInstance.setView(centerBefore, mapInstance.getZoom(), { animate: false });
-              }
-            });
+          mapInstance = L.map(leafletMount, {
+            center: [startNorm.lat, startNorm.lon],
+            zoom: targetZoom,
+            zoomControl: true,
+            worldCopyJump: true,
+            keyboard: false,
           });
-          mapResizeObserver.observe(leafletMount);
-        }
+          if (leafletMount) leafletMount.setAttribute("tabindex", "-1");
 
-        // CSS yerleşimi tamamlandıktan sonra tıklama koordinatlarını kesin hizala
-        window.requestAnimationFrame(() => {
-          if (mapInstance) mapInstance.invalidateSize({ animate: false });
-        });
-        window.setTimeout(() => {
-          if (mapInstance) mapInstance.invalidateSize({ animate: false });
-        }, 250);
+          satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19,
+            noWrap: true,
+            attribution: "Uydu: Esri",
+          });
 
-        updateActiveCoordsUI(startNorm.lat, startNorm.lon, false);
-        syncSavedMarkersOnMap();
-        setStatus("Gerçek uydu haritası aktif! Yakınlaştırıp kıyıya veya denize tıkla, pinini bırak ve notunu kaydet.");
-        return mapInstance;
-      } catch {
-        if (mapInstance) {
-          try {
-            mapInstance.remove();
-          } catch {}
-          mapInstance = null;
-          activeMarker = null;
-          savedLayerGroup = null;
-          satelliteLayer = null;
-          streetLayer = null;
+          streetLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            noWrap: true,
+            attribution: "&copy; OpenStreetMap",
+          });
+
+          satelliteLayer.addTo(mapInstance);
+          isSatellite = true;
+
+          savedLayerGroup = L.layerGroup().addTo(mapInstance);
+
+          const activeIcon = L.divIcon({
+            className: "lrf-leaflet-pin-icon",
+            html: "📍",
+            iconSize: [32, 32],
+            iconAnchor: [16, 30],
+          });
+
+          activeMarker = L.marker([startNorm.lat, startNorm.lon], { icon: activeIcon, draggable: true, zIndexOffset: 200 }).addTo(mapInstance);
+
+          activeMarker.on("dragend", () => {
+            pinSelectionSeq += 1;
+            const pos = activeMarker.getLatLng().wrap();
+            updateActiveCoordsUI(pos.lat, pos.lng, false);
+            setStatus("Pin yeni konuma taşındı. Mera adını ve notunu yazıp kaydedebilirsin.");
+          });
+
+          mapInstance.on("click", (e) => {
+            pinSelectionSeq += 1;
+            const pos = e.latlng.wrap();
+            updateActiveCoordsUI(pos.lat, pos.lng, false);
+            setStatus("Tıkladığın nokta tam olarak işaretlendi. İstersen pini sürükleyip kaydedebilirsin.");
+            if (leafletMount && typeof leafletMount.blur === "function") leafletMount.blur();
+          });
+
+          leafletMount.addEventListener("keydown", (ev) => {
+            if (document.activeElement !== leafletMount || !mapInstance) return;
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              pinSelectionSeq += 1;
+              const center = mapInstance.getCenter().wrap();
+              updateActiveCoordsUI(center.lat, center.lng, false);
+              setStatus("Harita merkezi pinlendi. Mera adını ve notunu yazıp kaydedebilirsin.");
+            }
+          });
+
+          // Konteyner boyutu değiştiğinde (mobil adres çubuğu, yön değişimi, sekme geçişi) haritayı anında yeniden kalibre et
+          if ("ResizeObserver" in window) {
+            let mapResizeRaf = null;
+            const mapResizeObserver = new ResizeObserver(() => {
+              if (!mapInstance) return;
+              if (mapResizeRaf) window.cancelAnimationFrame(mapResizeRaf);
+              mapResizeRaf = window.requestAnimationFrame(() => {
+                mapResizeRaf = null;
+                if (mapInstance) {
+                  const centerBefore = mapInstance.getCenter();
+                  mapInstance.invalidateSize({ animate: false });
+                  mapInstance.setView(centerBefore, mapInstance.getZoom(), { animate: false });
+                }
+              });
+            });
+            mapResizeObserver.observe(leafletMount);
+          }
+
+          // CSS yerleşimi tamamlandıktan sonra tıklama koordinatlarını kesin hizala
+          window.requestAnimationFrame(() => {
+            if (mapInstance) mapInstance.invalidateSize({ animate: false });
+          });
+          window.setTimeout(() => {
+            if (mapInstance) mapInstance.invalidateSize({ animate: false });
+          }, 250);
+
+          updateActiveCoordsUI(startNorm.lat, startNorm.lon, false);
+          syncSavedMarkersOnMap();
+          setStatus("Gerçek uydu haritası aktif! Yakınlaştırıp kıyıya veya denize tıkla, pinini bırak ve notunu kaydet.");
+          return mapInstance;
+        } catch {
+          if (mapInstance) {
+            try {
+              mapInstance.remove();
+            } catch {}
+            mapInstance = null;
+            activeMarker = null;
+            savedLayerGroup = null;
+            satelliteLayer = null;
+            streetLayer = null;
+          }
+          if (mapFacade) {
+            mapFacade.hidden = false;
+            mapFacade.classList.remove("is-hidden");
+          }
+          if (layerToggleBtn) layerToggleBtn.hidden = true;
+          if (loadMapBtn) {
+            loadMapBtn.disabled = false;
+            const loadMapLabel = loadMapBtn.querySelector("span");
+            if (loadMapLabel) loadMapLabel.textContent = "Tekrar Dene";
+            else loadMapBtn.textContent = "Tekrar Dene";
+          }
+          setStatus("Harita kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip tekrar deneyebilirsin.", true);
+          return null;
+        } finally {
+          mapInitPromise = null;
         }
-        if (mapFacade) {
-          mapFacade.hidden = false;
-          mapFacade.classList.remove("is-hidden");
-        }
-        if (layerToggleBtn) layerToggleBtn.hidden = true;
-        if (loadMapBtn) {
-          loadMapBtn.disabled = false;
-          const loadMapLabel = loadMapBtn.querySelector("span");
-          if (loadMapLabel) loadMapLabel.textContent = "Tekrar Dene";
-          else loadMapBtn.textContent = "Tekrar Dene";
-        }
-        setStatus("Harita kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip tekrar deneyebilirsin.", true);
-        return null;
-      } finally {
-        mapInitPromise = null;
-      }
       })();
       return mapInitPromise;
     };
@@ -3376,12 +3340,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Taban batış hızı (m/sn): metal jig, plastik maket (sinking minnow) ve silikon + jig head ayrı modellenir
         const sinkType = profile.sinkType || "soft";
-        const baseSpeed =
-          sinkType === "metal"
-            ? 0.42 + Math.min(avgWeight, 10) * 0.055
-            : sinkType === "hard"
-              ? 0.22 + Math.min(avgWeight, 8) * 0.032
-              : 0.26 + Math.min(avgWeight, 8) * 0.052;
+        const baseSpeed = sinkType === "metal" ? 0.42 + Math.min(avgWeight, 10) * 0.055 : sinkType === "hard" ? 0.22 + Math.min(avgWeight, 8) * 0.032 : 0.26 + Math.min(avgWeight, 8) * 0.052;
 
         // İp kalınlığı (Kart 1'deki PE seçimiyle senkronize paraşüt direnci)
         const peVal = peSelect ? Number(peSelect.value) : 0.3;
@@ -3596,12 +3555,7 @@ document.addEventListener("DOMContentLoaded", () => {
           safeBody = `${safeBody}${suffix}`;
         }
         const mailtoUrl = `${prefix}${safeEncode(safeBody)}`;
-        setReportStatus(
-          wasTruncated
-            ? "Mesaj e-posta sınırı için kısaltılarak taslağa aktarıldı; tam metin için 'Metni Kopyala' kullanabilirsin."
-            : "E-posta taslağı hazırlanıyor...",
-          false,
-        );
+        setReportStatus(wasTruncated ? "Mesaj e-posta sınırı için kısaltılarak taslağa aktarıldı; tam metin için 'Metni Kopyala' kullanabilirsin." : "E-posta taslağı hazırlanıyor...", false);
         window.location.href = mailtoUrl;
       });
 
@@ -3840,7 +3794,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const isIstBogaz = lat >= 41.005 && lat <= 41.24 && lon >= 28.975 && lon <= 29.155;
       const canBogazCenterLon = 26.2 + (lat - 40.0) * 1.22;
       const isCanBogaz = lat >= 39.98 && lat <= 40.45 && lon >= 26.15 && lon <= 26.76 && Math.abs(lon - canBogazCenterLon) <= 0.085;
-      const isAntalyaCliff = lat >= 36.84 && lat <= 36.90 && lon >= 30.67 && lon <= 30.78;
+      const isAntalyaCliff = lat >= 36.84 && lat <= 36.9 && lon >= 30.67 && lon <= 30.78;
 
       // 5 Noktalı ~150m Kıyı Eğimi Sorgusu (Open-Meteo Elevation — ücretsiz & hızlı)
       const dLat = 0.00135;
@@ -3937,13 +3891,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         if ((isActiveIstBogaz || isActiveCanBogaz) && hasApiBeachOnly) {
           terrain = "finesse";
-          terrainLabel = isActiveIstBogaz
-            ? hasApiShallowProfile
-              ? "İstanbul Boğazı • Kumluk / Sığ Kıyı"
-              : "İstanbul Boğazı • Kumluk Kıyı"
-            : hasApiShallowProfile
-              ? "Çanakkale Boğazı • Kumluk / Sığ Kıyı"
-              : "Çanakkale Boğazı • Kumluk Kıyı";
+          terrainLabel = isActiveIstBogaz ? (hasApiShallowProfile ? "İstanbul Boğazı • Kumluk / Sığ Kıyı" : "İstanbul Boğazı • Kumluk Kıyı") : hasApiShallowProfile ? "Çanakkale Boğazı • Kumluk / Sığ Kıyı" : "Çanakkale Boğazı • Kumluk Kıyı";
           alerts.push({
             tone: "warn",
             title: "🌊 Boğaz Kıyısı • Akıntılı Kumsal",
@@ -4090,116 +4038,116 @@ document.addEventListener("DOMContentLoaded", () => {
       const reqId = ++calcAnalysisSeq;
       beginCalcBusy();
       try {
-      setSyncStatus(`${label} için kıyı yapısı, eğim ve hava dengesi analiz ediliyor...`);
-      const profile = await analyzeCoastalProfile(lat, lon);
-      if (reqId !== calcAnalysisSeq) return;
+        setSyncStatus(`${label} için kıyı yapısı, eğim ve hava dengesi analiz ediliyor...`);
+        const profile = await analyzeCoastalProfile(lat, lon);
+        if (reqId !== calcAnalysisSeq) return;
 
-      let windLevel = null;
-      const cond = liveWeather === undefined ? window.lrfLiveSpotConditions : liveWeather;
-      if (cond && cond.active && cond.windSpeed !== null) {
-        const w = cond.windSpeed;
-        const wv = cond.waveHeight || 0;
-        const cur = cond.currentVelocity || 0;
-        if (w >= 18 || wv >= 0.65 || cur >= 0.75 || profile.isBogaz) {
-          windLevel = "strong";
-        } else if (w < 8 && wv < 0.25 && cur < 0.35) {
-          windLevel = "calm";
-        } else {
-          windLevel = "light";
-        }
-      } else if (profile.isBogaz) {
-        windLevel = "strong";
-      }
-
-      if (!profile.isInland) {
-        if (terrainSelect) terrainSelect.value = profile.terrain;
-        if (depthSelect) depthSelect.value = profile.depth;
-      }
-      if (windSelect && windLevel) {
-        windSelect.value = windLevel;
-      }
-
-      suppressInlineTips = true;
-      try {
-        if (terrainSelect) terrainSelect.dispatchEvent(new Event("change"));
-        if (windSelect) {
-          windSelect.dispatchEvent(new Event("change"));
-        } else if (depthSelect) {
-          depthSelect.dispatchEvent(new Event("change"));
-        }
-      } finally {
-        suppressInlineTips = false;
-      }
-      updateInlineCardTips();
-
-      if (summaryEl) {
-        lrfClearNode(summaryEl);
-        const pills = [
-          { txt: `📍 ${label}`, cls: "lrf-calc-terrain-pill--cyan" },
-          { txt: `Zemin: ${profile.terrainLabel}`, cls: "" },
-          { txt: `Derinlik: ${profile.depthLabel}`, cls: "lrf-calc-terrain-pill--teal" },
-        ];
+        let windLevel = null;
+        const cond = liveWeather === undefined ? window.lrfLiveSpotConditions : liveWeather;
         if (cond && cond.active && cond.windSpeed !== null) {
-          pills.push({ txt: `Rüzgar: ${cond.windSpeed.toFixed(1)} km/s`, cls: "" });
+          const w = cond.windSpeed;
+          const wv = cond.waveHeight || 0;
+          const cur = cond.currentVelocity || 0;
+          if (w >= 18 || wv >= 0.65 || cur >= 0.75 || profile.isBogaz) {
+            windLevel = "strong";
+          } else if (w < 8 && wv < 0.25 && cur < 0.35) {
+            windLevel = "calm";
+          } else {
+            windLevel = "light";
+          }
+        } else if (profile.isBogaz) {
+          windLevel = "strong";
         }
-        if (cond && cond.active && cond.seaTemp !== null) {
-          pills.push({ txt: `Su: ${cond.seaTemp.toFixed(1)} °C`, cls: "lrf-calc-terrain-pill--cyan" });
-        }
-        pills.forEach((p) => {
-          const sp = document.createElement("span");
-          sp.className = `lrf-calc-terrain-pill ${p.cls}`.trim();
-          sp.textContent = p.txt;
-          summaryEl.appendChild(sp);
-        });
-        summaryEl.hidden = false;
-      }
 
-      if (alertsEl) {
-        lrfClearNode(alertsEl);
-        const alertList = [...profile.alerts];
-        if (cond && cond.active && cond.windSpeed !== null && cond.windSpeed >= 22 && !profile.isBogaz) {
-          alertList.push({
-            tone: "warn",
-            title: `💨 Kuvvetli Rüzgar (${cond.windSpeed.toFixed(1)} km/s)`,
-            desc: "İnce örgü ipte ip karnı oluşur; kamış ucunu suya yakın tutup atış sonrası boşluğu hızlıca al.",
-          });
+        if (!profile.isInland) {
+          if (terrainSelect) terrainSelect.value = profile.terrain;
+          if (depthSelect) depthSelect.value = profile.depth;
         }
-        if (alertList.length > 0) {
-          const alertPriority = { danger: 0, warn: 1, gold: 2, info: 3 };
-          alertList.sort((a, b) => (alertPriority[a.tone] ?? 4) - (alertPriority[b.tone] ?? 4));
-          alertList.slice(0, 3).forEach((item) => {
-            const box = document.createElement("div");
-            const toneCls = item.tone === "warn" ? "lrf-field-alert--warn" : item.tone === "danger" ? "lrf-field-alert--danger" : item.tone === "gold" ? "lrf-field-alert--gold" : "";
-            box.className = `lrf-field-alert ${toneCls}`.trim();
-            const t = document.createElement("strong");
-            t.className = "lrf-field-alert__title";
-            t.textContent = item.title;
-            const d = document.createElement("p");
-            d.className = "lrf-field-alert__desc";
-            d.textContent = item.desc;
-            if (item.linkHref && item.linkLabel) {
-              d.appendChild(document.createTextNode(" "));
-              const a = document.createElement("a");
-              a.href = item.linkHref;
-              a.textContent = item.linkLabel;
-              d.appendChild(a);
-            }
-            box.append(t, d);
-            alertsEl.appendChild(box);
+        if (windSelect && windLevel) {
+          windSelect.value = windLevel;
+        }
+
+        suppressInlineTips = true;
+        try {
+          if (terrainSelect) terrainSelect.dispatchEvent(new Event("change"));
+          if (windSelect) {
+            windSelect.dispatchEvent(new Event("change"));
+          } else if (depthSelect) {
+            depthSelect.dispatchEvent(new Event("change"));
+          }
+        } finally {
+          suppressInlineTips = false;
+        }
+        updateInlineCardTips();
+
+        if (summaryEl) {
+          lrfClearNode(summaryEl);
+          const pills = [
+            { txt: `📍 ${label}`, cls: "lrf-calc-terrain-pill--cyan" },
+            { txt: `Zemin: ${profile.terrainLabel}`, cls: "" },
+            { txt: `Derinlik: ${profile.depthLabel}`, cls: "lrf-calc-terrain-pill--teal" },
+          ];
+          if (cond && cond.active && cond.windSpeed !== null) {
+            pills.push({ txt: `Rüzgar: ${cond.windSpeed.toFixed(1)} km/s`, cls: "" });
+          }
+          if (cond && cond.active && cond.seaTemp !== null) {
+            pills.push({ txt: `Su: ${cond.seaTemp.toFixed(1)} °C`, cls: "lrf-calc-terrain-pill--cyan" });
+          }
+          pills.forEach((p) => {
+            const sp = document.createElement("span");
+            sp.className = `lrf-calc-terrain-pill ${p.cls}`.trim();
+            sp.textContent = p.txt;
+            summaryEl.appendChild(sp);
           });
-          alertsEl.hidden = false;
+          summaryEl.hidden = false;
+        }
+
+        if (alertsEl) {
+          lrfClearNode(alertsEl);
+          const alertList = [...profile.alerts];
+          if (cond && cond.active && cond.windSpeed !== null && cond.windSpeed >= 22 && !profile.isBogaz) {
+            alertList.push({
+              tone: "warn",
+              title: `💨 Kuvvetli Rüzgar (${cond.windSpeed.toFixed(1)} km/s)`,
+              desc: "İnce örgü ipte ip karnı oluşur; kamış ucunu suya yakın tutup atış sonrası boşluğu hızlıca al.",
+            });
+          }
+          if (alertList.length > 0) {
+            const alertPriority = { danger: 0, warn: 1, gold: 2, info: 3 };
+            alertList.sort((a, b) => (alertPriority[a.tone] ?? 4) - (alertPriority[b.tone] ?? 4));
+            alertList.slice(0, 3).forEach((item) => {
+              const box = document.createElement("div");
+              const toneCls = item.tone === "warn" ? "lrf-field-alert--warn" : item.tone === "danger" ? "lrf-field-alert--danger" : item.tone === "gold" ? "lrf-field-alert--gold" : "";
+              box.className = `lrf-field-alert ${toneCls}`.trim();
+              const t = document.createElement("strong");
+              t.className = "lrf-field-alert__title";
+              t.textContent = item.title;
+              const d = document.createElement("p");
+              d.className = "lrf-field-alert__desc";
+              d.textContent = item.desc;
+              if (item.linkHref && item.linkLabel) {
+                d.appendChild(document.createTextNode(" "));
+                const a = document.createElement("a");
+                a.href = item.linkHref;
+                a.textContent = item.linkLabel;
+                d.appendChild(a);
+              }
+              box.append(t, d);
+              alertsEl.appendChild(box);
+            });
+            alertsEl.hidden = false;
+          } else {
+            alertsEl.hidden = true;
+          }
+        }
+
+        if (!profile.hasGeoData && profile.hasRegionalOverride) {
+          setSyncStatus(`${label} için harita/eğim servisi şu an yoğun; bölgesel kıyı profili uygulandı. Birkaç saniye sonra tekrar deneyebilir veya alttan ince ayar yapabilirsin.`);
+        } else if (!profile.hasGeoData) {
+          setSyncStatus(`${label} için harita/eğim servisi şu an yoğun; canlı hava verisiyle varsayılan orta profil uygulandı. Birkaç saniye sonra tekrar deneyebilir veya alttan ince ayar yapabilirsin.`);
         } else {
-          alertsEl.hidden = true;
+          setSyncStatus(`${label} için hesaplayıcılar güncellendi — istersen alttaki kutucuklardan ince ayar yapabilirsin.`);
         }
-      }
-
-      if (!profile.hasGeoData && profile.hasRegionalOverride) {
-        setSyncStatus(`${label} için harita/eğim servisi şu an yoğun; bölgesel kıyı profili uygulandı. Birkaç saniye sonra tekrar deneyebilir veya alttan ince ayar yapabilirsin.`);
-      } else if (!profile.hasGeoData) {
-        setSyncStatus(`${label} için harita/eğim servisi şu an yoğun; canlı hava verisiyle varsayılan orta profil uygulandı. Birkaç saniye sonra tekrar deneyebilir veya alttan ince ayar yapabilirsin.`);
-      } else {
-        setSyncStatus(`${label} için hesaplayıcılar güncellendi — istersen alttaki kutucuklardan ince ayar yapabilirsin.`);
-      }
       } finally {
         endCalcBusy();
       }
@@ -4361,9 +4309,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const badge = pickerBackdrop ? pickerBackdrop.querySelector("#lrfPickerCoordBadge") : null;
       if (badge) {
-        badge.textContent = customName
-          ? `Seçili Mera: ${customName} (${la.toFixed(4)}, ${lo.toFixed(4)})`
-          : `Seçili Nokta: ${la.toFixed(5)}, ${lo.toFixed(5)}`;
+        badge.textContent = customName ? `Seçili Mera: ${customName} (${la.toFixed(4)}, ${lo.toFixed(4)})` : `Seçili Nokta: ${la.toFixed(5)}, ${lo.toFixed(5)}`;
       }
     };
 
@@ -4522,22 +4468,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         pickerBackdrop.querySelector("#lrfPickerApplyBtn").addEventListener("click", () => {
-          const targetLabel = pickerSelected.name
-            ? pickerSelected.name
-            : `Seçili Kıyı (${pickerSelected.lat.toFixed(4)}, ${pickerSelected.lon.toFixed(4)})`;
+          const targetLabel = pickerSelected.name ? pickerSelected.name : `Seçili Kıyı (${pickerSelected.lat.toFixed(4)}, ${pickerSelected.lon.toFixed(4)})`;
           const pickerCitySel = pickerBackdrop.querySelector("#lrfPickerCitySelect");
           const explicitVal = pickerSelected.name && pickerCitySel && pickerCitySel.value ? pickerCitySel.value : "";
           if (mainCitySelect) {
-            const nextMainVal = pickerSelected.name
-              ? explicitVal || findMatchingCoordOptionValue(mainCitySelect, pickerSelected.lat, pickerSelected.lon)
-              : "";
+            const nextMainVal = pickerSelected.name ? explicitVal || findMatchingCoordOptionValue(mainCitySelect, pickerSelected.lat, pickerSelected.lon) : "";
             mainCitySelect.value = nextMainVal;
             if (mainCitySelect.value !== nextMainVal) mainCitySelect.value = "";
           }
           if (quickSpotSelect) {
-            const nextQuickVal = pickerSelected.name
-              ? explicitVal || findMatchingCoordOptionValue(quickSpotSelect, pickerSelected.lat, pickerSelected.lon)
-              : "";
+            const nextQuickVal = pickerSelected.name ? explicitVal || findMatchingCoordOptionValue(quickSpotSelect, pickerSelected.lat, pickerSelected.lon) : "";
             quickSpotSelect.value = nextQuickVal;
             if (quickSpotSelect.value !== nextQuickVal) quickSpotSelect.value = "";
           }
@@ -4586,7 +4526,8 @@ document.addEventListener("DOMContentLoaded", () => {
             };
           }
 
-          pickerMap = L.map(mount, { center: [pickerSelected.lat, pickerSelected.lon], zoom: 14, worldCopyJump: true, keyboard: true });
+          pickerMap = L.map(mount, { center: [pickerSelected.lat, pickerSelected.lon], zoom: 14, worldCopyJump: true, keyboard: false });
+          if (mount) mount.setAttribute("tabindex", "-1");
           pickerSatLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, noWrap: true, attribution: "Uydu: Esri" }).addTo(pickerMap);
           pickerOsmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, noWrap: true, attribution: "&copy; OpenStreetMap" });
           pickerSavedLayer = L.layerGroup().addTo(pickerMap);
@@ -4690,5 +4631,4 @@ document.addEventListener("DOMContentLoaded", () => {
     window.lrfRefreshSavedSpotSelects = populateQuickSelects;
     populateQuickSelects();
   })();
-
 });
