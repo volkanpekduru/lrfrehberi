@@ -61,6 +61,7 @@
   --lrf-color-blue-hover: #005f87;
   --lrf-color-dark: #0f172a;
   --lrf-color-bg: #ffffff;
+  --lrf-color-surface: #f8fafc;
   --lrf-color-text: #1e293b;
   --lrf-color-muted: #64748b;
   --lrf-color-border: #e2e8f0;
@@ -193,6 +194,11 @@ li,
 span {
   overflow-wrap: break-word;
   word-wrap: break-word;
+}
+
+/* HTML hidden niteliğinin flex/grid/inline-flex sınıfları tarafından ezilmesini önler */
+[hidden] {
+  display: none !important;
 }
 
 /* Ekran okuyucu odaklı semantik gizli başlık yardımcı sınıfı */
@@ -456,103 +462,7 @@ svg,
 }
 
 /* 🛡️ NAVBAR RESPONSIVE MOBİL SİGORTASI */
-@media (max-width: 1024px) {
-  .lrf-header {
-    padding: 12px 0 0 0;
-  }
-  .lrf-navbar {
-    width: 92%;
-    padding: 0 20px;
-    height: 70px;
-  }
-  .lrf-navbar__logo-img {
-    width: 140px;
-    height: 35px;
-  }
-  .lrf-navbar__menu {
-    gap: 12px;
-  }
-  .lrf-navbar__item {
-    font-size: 13.5px;
-    padding: 6px 10px;
-  }
-  .lrf-navbar__btn {
-    padding: 8px 16px;
-    font-size: 13.5px;
-  }
-}
 
-@media (max-width: 768px) {
-  .lrf-navbar__btn {
-    display: inline-flex;
-  }
-
-  .lrf-navbar__toggle {
-    display: inline-flex;
-  }
-
-  .lrf-navbar__menu {
-    display: none;
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    width: 100%;
-    background-color: var(--lrf-color-bg);
-    border: 1px solid var(--lrf-opac-cyan-border);
-    border-radius: 16px;
-    padding: 16px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-    box-shadow:
-      0 20px 35px -10px rgba(15, 23, 42, 0.15),
-      0 8px 16px -6px rgba(0, 188, 212, 0.12);
-    z-index: 120;
-  }
-
-  .lrf-navbar__menu.is-open {
-    display: flex;
-    animation: lrfFadeSlide var(--lrf-transition-fast) ease-out;
-  }
-
-  .lrf-navbar__menu li {
-    width: 100%;
-  }
-
-  .lrf-navbar__item {
-    display: block;
-    width: 100%;
-    padding: 12px 16px;
-    font-size: 15px;
-    text-align: left;
-    border-radius: 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  .lrf-navbar {
-    width: 94%;
-    padding: 0 12px;
-    height: 64px;
-    gap: 8px;
-  }
-  .lrf-navbar__logo-img {
-    width: 120px;
-    height: 30px;
-  }
-  .lrf-navbar__actions {
-    gap: 8px;
-  }
-  .lrf-navbar__btn {
-    padding: 8px 12px;
-    font-size: 13px;
-    gap: 6px;
-  }
-  .lrf-navbar__toggle {
-    width: 38px;
-    height: 38px;
-  }
-}
 
 /* ==========================================================================
    🪐 PREMIUM TASARIM SİSTEMİ - PARÇA 2: BÜYÜK VİTRİN (HERO) SİSTEMİ (NİHAİ)
@@ -769,45 +679,6 @@ svg,
   letter-spacing: -0.8px;
 }
 
-@media (max-width: 768px) {
-  .lrf-hero {
-    padding-top: 96px;
-  }
-  .lrf-hero--subpage {
-    min-height: 360px;
-    padding-top: 96px;
-    padding-bottom: 28px;
-  }
-  .lrf-hero--subpage .lrf-hero__content--subpage {
-    padding-top: 16px;
-    padding-bottom: 16px;
-  }
-  .lrf-hero__badge,
-  .lrf-hero__btn-secondary {
-    backdrop-filter: none;
-    background-color: rgba(255, 255, 255, 0.22);
-  }
-  .lrf-hero__content {
-    padding: 20px 4%;
-  }
-  .lrf-hero__title {
-    letter-spacing: -0.5px;
-    margin-bottom: 14px;
-  }
-  .lrf-hero__desc {
-    margin-bottom: 28px;
-  }
-  .lrf-hero__actions {
-    width: 100%;
-    gap: 12px;
-  }
-  .lrf-hero__btn-primary,
-  .lrf-hero__btn-secondary {
-    width: 100%;
-    padding: 14px 24px;
-    font-size: 15px;
-  }
-}
 
 /* ==========================================================================
    🏆 LRF UNIFIED PREMIUM INFO-CARD ENGINE (DİNAMİK HOVER & NET RENK MOTORU)
@@ -1131,11 +1002,6 @@ svg,
   margin-top: 64px;
 }
 
-@media (max-width: 480px) {
-  .lrf-premium-info-card {
-    padding: 40px 20px 24px 20px;
-  }
-}
 
 /* ==========================================================================
    🏆 LRF UNIFIED FLUID PARALLAX BANNER (HİYERARŞİ VE MOBİL SİGORTALI SÜRÜM)
@@ -1196,17 +1062,6 @@ svg,
   margin: 0;
 }
 
-@media (max-width: 1024px) {
-  .lrf-fluid-banner {
-    background-attachment: scroll;
-  }
-}
-
-@media (max-width: 768px) {
-  .lrf-fluid-banner {
-    background-image: url("../images/fluid-banner-mobile.webp");
-  }
-}
 
 /* ==========================================================================
    🏆 LRF UNIFIED BADGE ENGINE (KÜRESEL ROZET VE VARYANT MOTORU - NİHAİ)
@@ -1746,7 +1601,6 @@ svg,
   background-color: var(--lrf-color-orange-dark);
 }
 
-
 /* 🚨 Kırmızı Tema Navigasyon Sekmesi (Zehirli Balıklar - nth-child çakışma korumalı) */
 .lrf-tab-system-container--line .lrf-tab-system-btn.lrf-tab-system-btn--line-red:hover,
 .lrf-tab-system-container--line .lrf-tab-system-btn.lrf-tab-system-btn--line-red.lrf-tab-system-btn--active {
@@ -1777,27 +1631,6 @@ svg,
   }
 }
 
-@media (max-width: 768px) {
-  .lrf-tab-system-wrapper--sticky {
-    padding: 12px 3% 0 3%;
-  }
-  .lrf-tab-system-container--line {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    gap: 20px;
-    padding-bottom: 10px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .lrf-tab-system-container--line::-webkit-scrollbar {
-    display: none;
-  }
-  .lrf-tab-system-container--line .lrf-tab-system-btn {
-    padding-bottom: 10px;
-    flex-shrink: 0;
-  }
-}
 
 /* ==========================================================================
    🚀 LRF UNIFIED TAB SYSTEM - V3 PREMIUM TASARIM SİSTEMİ (PARÇA 2/2 - NİHAİ)
@@ -2137,17 +1970,6 @@ svg,
   letter-spacing: -0.3px;
 }
 
-@media (max-width: 1024px) {
-  .lrf-zigzag__inner .lrf-zigzag__row,
-  .lrf-zigzag__inner .lrf-zigzag__row--reverse {
-    flex-direction: column;
-    gap: 32px;
-  }
-  .lrf-zigzag__media,
-  .lrf-zigzag__content {
-    max-width: 100%;
-  }
-}
 
 /* ── 3. RENK ENJEKSİYON VANALARI VE SENKRONİZE HOVER MOTORLARI (UNIFIED CYAN STANDARDI) ── */
 .lrf-zigzag__row .lrf-zigzag__icon-badge--baslangic,
@@ -2307,9 +2129,17 @@ svg,
   isolation: isolate;
 }
 
+.lrf-video-facade--loaded {
+  cursor: default;
+}
+
 .lrf-video-facade__bg,
 .lrf-zigzag__media .lrf-video-facade__bg {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -2333,6 +2163,10 @@ svg,
 .lrf-video-facade::before {
   content: "";
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   background-image: radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.14) 0%, transparent 45%), radial-gradient(circle at 14% 88%, rgba(0, 188, 212, 0.22) 0%, transparent 50%);
   z-index: 1;
@@ -2493,6 +2327,10 @@ svg,
 
 .lrf-video-facade__iframe {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -2502,20 +2340,6 @@ svg,
   background-color: #000000;
 }
 
-@media (max-width: 480px) {
-  .lrf-video-facade__play {
-    width: 58px;
-    height: 58px;
-  }
-  .lrf-video-facade__play svg,
-  .lrf-video-facade__play [data-lucide] {
-    width: 22px;
-    height: 22px;
-  }
-  .lrf-video-facade__caption {
-    padding: 10px 12px;
-  }
-}
 
 /* ==========================================================================
    💬 GISCUS TOPLULUK SORU-CEVAP KAPSAYICISI (AKADEMİ)
@@ -2531,6 +2355,11 @@ svg,
   padding-top: 20px;
   border-top: 1px solid var(--lrf-opac-cyan-border);
   text-align: left;
+  min-height: 180px;
+}
+
+.lrf-giscus-wrapper .giscus {
+  width: 100%;
   min-height: 180px;
 }
 
@@ -2598,11 +2427,6 @@ svg,
   align-items: stretch;
 }
 
-@media (max-width: 860px) {
-  .lrf-grid-matrix--2col {
-    grid-template-columns: 1fr;
-  }
-}
 
 /* 💎 MASTER LÜKS KART ŞASİSİ */
 .lrf-grid-card {
@@ -2702,6 +2526,11 @@ svg,
   width: 22px;
   height: 22px;
   stroke-width: 2.6;
+}
+
+.lrf-grid-card__badge-wrap--teal {
+  background-color: var(--lrf-opac-teal-soft);
+  color: var(--lrf-color-teal);
 }
 
 .lrf-grid-card__title,
@@ -3002,12 +2831,6 @@ svg,
   transition: transform var(--lrf-transition-fast);
 }
 
-@media (max-width: 480px) {
-  .lrf-spec-grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-}
 
 /* ==========================================================================
    🏆 PODYUM İKON KUTUSU ANA MOTORU (YAN YANA YATAY NİZAM)
@@ -3451,14 +3274,6 @@ svg,
   text-align: center;
 }
 
-@media (max-width: 640px) {
-  .lrf-layers-row {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 24px 20px;
-    gap: 16px;
-  }
-}
 
 /* ==========================================================================
    🏆 LRF UNIFIED STRATEGY TWIN-ROW MOTORU (ATMOSFERİK HOVER SÜRÜMÜ)
@@ -3770,10 +3585,10 @@ svg,
 
 .lrf-lightbox-close {
   position: absolute;
-  top: -16px;
-  right: -16px;
-  width: 40px;
-  height: 40px;
+  top: -12px;
+  right: -12px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background-color: var(--lrf-color-dark);
   color: var(--lrf-color-bg);
@@ -4083,28 +3898,6 @@ svg,
   left: -50px;
 }
 
-@media (max-width: 768px) {
-  .lrf-cta {
-    padding: 52px 5%;
-    text-align: center;
-  }
-  .lrf-cta__inner {
-    align-items: center;
-  }
-  .lrf-cta__desc {
-    font-size: 14.5px;
-  }
-  .lrf-cta__actions {
-    justify-content: center;
-    width: 100%;
-  }
-  .lrf-cta__btn-white,
-  .lrf-cta__btn-trans {
-    width: 100%;
-    padding: 14px 24px;
-    font-size: 15px;
-  }
-}
 
 /* ==========================================================================
    🏆 PREMIUM TASARIM SİSTEMİ - PARÇA 17: ORİJİNAL ASİL CAMGÖBEĞİ FOOTER MOTORU
@@ -4348,46 +4141,6 @@ svg,
   margin-top: 0;
 }
 
-@media (max-width: 768px) {
-  .lrf-footer__grid {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    gap: 32px;
-  }
-  .lrf-footer__col {
-    align-items: center;
-    text-align: center;
-    width: 100%;
-  }
-  .lrf-footer__menu {
-    align-items: center;
-  }
-  .lrf-footer__menu li {
-    display: flex;
-    justify-content: center;
-  }
-  .lrf-footer__link {
-    justify-content: center;
-  }
-  .lrf-footer__link:hover {
-    transform: none;
-  }
-  .lrf-footer__contact-note {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .lrf-footer__bottom {
-    flex-direction: column;
-    text-align: center;
-    gap: 16px;
-  }
-  .lrf-footer__legal-row {
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-}
 
 /* ==========================================================================
    🪐 GLOBAL GEÇİŞ ANIMASYON MOTORU
@@ -4407,8 +4160,13 @@ svg,
    ♿ GLOBAL ERİŞİLEBİLİRLİK (WCAG 2.2 AA YÜKSEK KONTRASTLI ODAK HALKASI MOTORU)
    ========================================================================== */
 
-/* 1. Açık Zeminler İçin Varsayılan Yüksek Kontrastlı Odak Halkası */
-:is(a, button, [tabindex]):focus-visible {
+/* 1. Açık Zeminler İçin Varsayılan Yüksek Kontrastlı Odak Halkası (Smart TV / Klavye Uyumlu) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
   outline: 3px solid var(--lrf-color-dark);
   outline-offset: 3px;
   box-shadow: 0 0 0 5px var(--lrf-color-cyan);
@@ -4416,7 +4174,10 @@ svg,
 }
 
 /* 2. Camgöbeği / Renkli Dolgulu Butonlar ve Kapsül Sekmeler İçin Kontrast Kalkanı */
-:is(.lrf-navbar__item--active, .lrf-navbar__btn, .lrf-tab-system-container--capsule .lrf-tab-system-btn, .lrf-tab-system-container--panel .lrf-tab-system-btn--active):focus-visible {
+.lrf-navbar__item--active:focus-visible,
+.lrf-navbar__btn:focus-visible,
+.lrf-tab-system-container--capsule .lrf-tab-system-btn:focus-visible,
+.lrf-tab-system-container--panel .lrf-tab-system-btn--active:focus-visible {
   outline: 3px solid var(--lrf-color-dark);
   outline-offset: 3px;
   box-shadow:
@@ -4431,7 +4192,9 @@ svg,
 }
 
 /* 3. Camgöbeği Footer (Cyan Zemin) Üzerindeki Linkler İçin Beyaz + Koyu Çift Halka */
-.lrf-footer :is(a, button, [tabindex]):focus-visible {
+.lrf-footer a:focus-visible,
+.lrf-footer button:focus-visible,
+.lrf-footer [tabindex]:focus-visible {
   outline: 3px solid var(--lrf-color-bg);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--lrf-color-dark);
@@ -4440,7 +4203,9 @@ svg,
 }
 
 /* 4. Turuncu CTA Alanı Üzerindeki Butonlar İçin Yüksek Kontrastlı Halka */
-.lrf-cta :is(a, button, [tabindex]):focus-visible {
+.lrf-cta a:focus-visible,
+.lrf-cta button:focus-visible,
+.lrf-cta [tabindex]:focus-visible {
   outline: 3px solid var(--lrf-color-bg);
   outline-offset: 4px;
   box-shadow: 0 0 0 7px var(--lrf-color-dark);
@@ -4448,7 +4213,12 @@ svg,
 }
 
 /* 5. Koyu Hero ve Lightbox Üzerindeki Öğeler İçin Parlak Odak */
-:is(.lrf-hero, .lrf-lightbox-overlay) :is(a, button, [tabindex]):focus-visible {
+.lrf-hero a:focus-visible,
+.lrf-hero button:focus-visible,
+.lrf-hero [tabindex]:focus-visible,
+.lrf-lightbox-overlay a:focus-visible,
+.lrf-lightbox-overlay button:focus-visible,
+.lrf-lightbox-overlay [tabindex]:focus-visible {
   outline: 3px solid var(--lrf-color-bg);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--lrf-color-cyan);
@@ -4494,19 +4264,6 @@ div[tabindex="-1"]:focus {
   box-shadow: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
 /* ==========================================================================
    🧭 PRATİK BİLGİLER: CANLI MERA, AY EVRESİ, ZEHİRLİ UYARI & ÇANTA LİSTESİ
    ========================================================================== */
@@ -4584,8 +4341,13 @@ div[tabindex="-1"]:focus {
     box-shadow var(--lrf-transition-fast);
 }
 
-.lrf-tool-select:hover {
+.lrf-tool-select:hover:not(:disabled) {
   border-color: var(--lrf-color-cyan);
+}
+
+.lrf-tool-select:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .lrf-tool-select:focus-visible {
@@ -4631,13 +4393,6 @@ div[tabindex="-1"]:focus {
   text-align: center;
 }
 
-.lrf-tool-advice--teal,
-.lrf-tool-advice--cyan,
-.lrf-tool-advice--orange,
-.lrf-tool-advice--red {
-  border-color: var(--lrf-opac-cyan-border);
-  background-color: var(--lrf-color-bg);
-}
 
 .lrf-tool-advice__title {
   font-size: 16px;
@@ -4782,13 +4537,18 @@ div[tabindex="-1"]:focus {
 }
 
 .lrf-checklist-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--lrf-color-teal);
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   border: 1px solid var(--lrf-opac-teal-border);
   background-color: var(--lrf-color-bg);
+  cursor: pointer;
   transition: background-color var(--lrf-transition-fast);
 }
 
@@ -4895,46 +4655,7 @@ div[tabindex="-1"]:focus {
   margin-top: 1px;
 }
 
-@media (max-width: 860px) {
-  .lrf-tool-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lrf-moon-dashboard {
-    grid-template-columns: 1fr;
-  }
-  .lrf-tool-advice--purple {
-    align-items: center;
-    text-align: center;
-  }
-  .lrf-moon-tags {
-    justify-content: center;
-  }
-  .lrf-care-list {
-    grid-template-columns: 1fr;
-  }
-}
 
-@media (max-width: 480px) {
-  .lrf-tool-metrics {
-    grid-template-columns: 1fr;
-  }
-  .lrf-tool-btn,
-  .lrf-tool-select-wrap,
-  .lrf-tool-select {
-    width: 100%;
-  }
-  .lrf-tool-select {
-    min-width: 0;
-  }
-  .lrf-tool-btn {
-    padding: 14px 18px;
-    font-size: 14px;
-  }
-  .lrf-puffer-alert__media {
-    border-radius: 16px;
-    margin-bottom: 40px;
-  }
-}
 /* ==========================================================================
    🎨 AKADEMİ ZIGZAG & VIDEO FACADE EK RENK VARYANTLARI (:ROOT İLE TAM SENKRON)
    ========================================================================== */
@@ -5386,7 +5107,7 @@ div[tabindex="-1"]:focus {
   transform: translateY(0);
 }
 
-/* ── 🎧 SAĞ ALT KÖŞE GLASSMORPHISM KONTROL BUTONLARI ── */
+/* ── 🎧 SOL ALT KÖŞE GLASSMORPHISM KONTROL BUTONLARI ── */
 .lrf-closing__controls {
   position: absolute;
   left: clamp(16px, 3vw, 32px);
@@ -5467,84 +5188,6 @@ div[tabindex="-1"]:focus {
   display: inline-flex;
 }
 
-@media (max-width: 640px) {
-  .lrf-cta--closing {
-    min-height: 410px;
-    padding: 64px 5% 100px 5%;
-  }
-  .lrf-closing__controls {
-    left: 16px;
-    right: auto;
-    transform: none;
-    bottom: 14px;
-    justify-content: flex-start;
-    width: max-content;
-    max-width: calc(100% - 88px);
-  }
-  .lrf-closing__ctrl-btn {
-    padding: 8px 14px;
-    font-size: 12.5px;
-  }
-  .lrf-closing__finale-title {
-    letter-spacing: 5px;
-    padding-left: 5px;
-  }
-}
-
-/* ♿ REDUCED MOTION: ANİMASYON BEKLEMEDEN DOĞRUDAN FİNAL + MANİFESTO ÖZETİ */
-@media (prefers-reduced-motion: reduce) {
-  .lrf-cta--closing::before,
-  .lrf-cta--closing::after {
-    transform: scaleY(1);
-  }
-  .lrf-closing__stage {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-  .lrf-closing__scene {
-    grid-area: auto;
-  }
-  .lrf-closing__scene--finale {
-    order: -1;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    transform: none !important;
-    filter: none !important;
-  }
-  .lrf-closing__signature,
-  .lrf-closing__scene--manifesto,
-  .lrf-closing__badge,
-  .lrf-closing__title,
-  .lrf-closing__desc {
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    transform: none !important;
-    filter: none !important;
-  }
-  .lrf-closing__title {
-    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
-    margin-bottom: 8px;
-  }
-  .lrf-closing__desc {
-    font-size: 0.95rem;
-  }
-  #lrfClosingReplay {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   🛡️ DAR MOBİL ROZET KIRILIMI
-   ========================================================================== */
-
-@media (max-width: 480px) {
-  .lrf-badge {
-    white-space: normal;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-}
 
 /* ==========================================================================
    ⬆️ YUKARI ÇIK (BACK-TO-TOP) BUTONU (MASAÜSTÜ & MOBİL)
@@ -5604,14 +5247,6 @@ div[tabindex="-1"]:focus {
   outline-offset: 3px;
 }
 
-@media (max-width: 768px) {
-  .lrf-back-to-top {
-    right: 16px;
-    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-    width: 42px;
-    height: 42px;
-  }
-}
 
 @media print {
   .lrf-back-to-top {
@@ -5712,10 +5347,29 @@ div[tabindex="-1"]:focus {
   box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.16);
 }
 
+.lrf-calc-field input:focus-visible,
+.lrf-calc-field select:focus-visible,
+.lrf-calc-field textarea:focus-visible {
+  outline: 3px solid var(--lrf-color-dark);
+  outline-offset: 2px;
+  border-color: var(--lrf-color-cyan);
+  box-shadow: 0 0 0 5px var(--lrf-color-cyan);
+}
+
 .lrf-import-label {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+}
+
+.lrf-import-label:focus-within {
+  outline: 3px solid var(--lrf-color-dark);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--lrf-color-cyan);
+}
+
+.lrf-checklist__item:focus-within {
+  border-color: var(--lrf-color-teal);
 }
 
 .lrf-saved-spots {
@@ -5773,9 +5427,13 @@ div[tabindex="-1"]:focus {
 }
 
 .lrf-saved-spot-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
   font-size: 12px;
   font-weight: 700;
-  padding: 5px 10px;
+  padding: 7px 12px;
   border-radius: 8px;
   border: 1px solid var(--lrf-color-border);
   background-color: var(--lrf-color-bg);
@@ -5852,19 +5510,6 @@ div[tabindex="-1"]:focus {
   text-align: right;
 }
 
-@media (max-width: 640px) {
-  .lrf-calc-grid {
-    grid-template-columns: 1fr;
-  }
-  .lrf-calc-result__row {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .lrf-calc-result__row strong {
-    text-align: left;
-  }
-}
-
 
 /* ==========================================================================
    🗺️ GERÇEK HARİTA (ON-DEMAND LEAFLET + UYDU/KIYI) STİLLERİ
@@ -5885,6 +5530,10 @@ div[tabindex="-1"]:focus {
 
 .lrf-map-facade {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 10;
   display: flex;
@@ -5952,12 +5601,6 @@ div[tabindex="-1"]:focus {
   line-height: 1.5;
 }
 
-@media (max-width: 640px) {
-  .lrf-spot-canvas--leaflet {
-    height: 340px;
-  }
-}
-
 
 /* ==========================================================================
    🛠️ LEAFLET HASSASİYET & KART HOVER ÇAKIŞMA DÜZELTMELERİ (V3)
@@ -5982,8 +5625,15 @@ div[tabindex="-1"]:focus {
   cursor: crosshair;
 }
 
+.lrf-picker-map-box.leaflet-container {
+  font-family: inherit;
+  cursor: crosshair;
+}
+
 .lrf-spot-canvas--leaflet .leaflet-container img,
-.lrf-spot-canvas--leaflet .leaflet-tile {
+.lrf-spot-canvas--leaflet .leaflet-tile,
+.lrf-picker-map-box.leaflet-container img,
+.lrf-picker-map-box .leaflet-tile {
   max-width: none !important;
   max-height: none !important;
   width: auto;
@@ -5992,7 +5642,8 @@ div[tabindex="-1"]:focus {
   padding: 0;
 }
 
-.lrf-spot-canvas--leaflet .leaflet-container svg {
+.lrf-spot-canvas--leaflet .leaflet-container svg,
+.lrf-picker-map-box.leaflet-container svg {
   width: auto;
   height: auto;
   max-width: none !important;
@@ -6028,6 +5679,10 @@ div[tabindex="-1"]:focus {
 
 .lrf-report-backdrop {
   position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   z-index: 9999;
   background-color: rgba(15, 23, 42, 0.58);
@@ -6036,7 +5691,6 @@ div[tabindex="-1"]:focus {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  overflow-y: auto;
   overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
@@ -6055,7 +5709,7 @@ div[tabindex="-1"]:focus {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin: auto;
+  touch-action: pan-y;
   background-color: var(--lrf-color-bg);
   border: 1px solid var(--lrf-color-border);
   border-radius: 18px;
@@ -6091,8 +5745,6 @@ div[tabindex="-1"]:focus {
 .lrf-report-modal__close {
   width: 44px;
   height: 44px;
-  min-width: 44px;
-  min-height: 44px;
   flex-shrink: 0;
   border-radius: 10px;
   border: 1px solid var(--lrf-color-border);
@@ -6129,6 +5781,10 @@ div[tabindex="-1"]:focus {
   border-radius: 8px;
   padding: 7px 10px;
   word-break: break-all;
+}
+
+.lrf-report-modal__form {
+  margin-top: 0;
 }
 
 .lrf-report-modal__actions {
@@ -6172,6 +5828,10 @@ div[tabindex="-1"]:focus {
   min-height: 18px;
 }
 
+.lrf-report-modal__status.lrf-tool-status--error {
+  color: var(--lrf-color-red);
+}
+
 
 /* ==========================================================================
    🧭 CANLI MERA: 6 SAATLİK ATMOSFER BASINÇ TRENDİ ŞERİDİ
@@ -6193,23 +5853,13 @@ div[tabindex="-1"]:focus {
   transition: border-color var(--lrf-transition-fast), background-color var(--lrf-transition-fast);
 }
 
-.lrf-score-strip--neutral {
-  border-color: var(--lrf-color-border);
-  background-color: var(--lrf-color-bg);
-}
 
 .lrf-score-strip--neutral .lrf-score-ring {
-  border-color: var(--lrf-color-border);
-  background-color: rgba(148, 163, 184, 0.12);
-  color: var(--lrf-color-slate-tok);
+  border-color: var(--lrf-opac-cyan-border);
+  background-color: var(--lrf-opac-cyan-soft);
+  color: var(--lrf-color-cyan-hover);
 }
 
-.lrf-score-strip--high,
-.lrf-score-strip--mid,
-.lrf-score-strip--low {
-  border-color: var(--lrf-opac-cyan-border);
-  background-color: var(--lrf-color-bg);
-}
 
 .lrf-score-ring {
   width: 74px;
@@ -6287,21 +5937,6 @@ div[tabindex="-1"]:focus {
   color: var(--lrf-color-slate-tok);
 }
 
-@media (max-width: 640px) {
-  .lrf-score-strip {
-    padding: 15px 16px;
-  }
-  .lrf-score-ring {
-    width: 68px;
-    height: 68px;
-  }
-  .lrf-score-ring__val {
-    font-size: 16px;
-  }
-  .lrf-score-ring__sub {
-    font-size: 8px;
-  }
-}
 
 .lrf-pressure-strip {
   width: 100%;
@@ -6319,23 +5954,12 @@ div[tabindex="-1"]:focus {
   transition: border-color var(--lrf-transition-fast), background-color var(--lrf-transition-fast);
 }
 
-.lrf-pressure-strip--neutral {
-  border-color: var(--lrf-color-border);
-  background-color: var(--lrf-color-bg);
-}
 
 .lrf-pressure-strip--neutral .lrf-pressure-strip__icon {
-  background-color: rgba(148, 163, 184, 0.14);
-  color: var(--lrf-color-slate-tok);
+  background-color: var(--lrf-opac-cyan-soft);
+  color: var(--lrf-color-cyan-hover);
 }
 
-.lrf-pressure-strip--falling,
-.lrf-pressure-strip--rising,
-.lrf-pressure-strip--storm,
-.lrf-pressure-strip--stable {
-  border-color: var(--lrf-opac-cyan-border);
-  background-color: var(--lrf-color-bg);
-}
 
 .lrf-pressure-strip__head {
   display: inline-flex;
@@ -6410,15 +6034,6 @@ div[tabindex="-1"]:focus {
   color: var(--lrf-color-slate-tok);
 }
 
-@media (max-width: 640px) {
-  .lrf-pressure-strip {
-    padding: 14px 16px;
-  }
-  .lrf-pressure-strip__icon {
-    width: 32px;
-    height: 32px;
-  }
-}
 
 .lrf-saved-spot-card__btn--danger[data-confirm="true"] {
   background-color: #dc2626;
@@ -6724,14 +6339,6 @@ div[tabindex="-1"]:focus {
   text-decoration: underline;
 }
 
-[hidden] {
-  display: none !important;
-}
-
-.lrf-sync-jump-link[hidden] {
-  display: none !important;
-}
-
 .lrf-sync-jump-link {
   display: inline-flex;
   align-items: center;
@@ -6774,27 +6381,19 @@ div[tabindex="-1"]:focus {
 .lrf-picker-map-box {
   width: 100%;
   height: 360px;
+  height: clamp(220px, 42vh, 360px);
+  flex-shrink: 0;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--lrf-color-border);
   background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e2e8f0 100%);
 }
 
-.lrf-picker-map-box .leaflet-container {
-  width: 100%;
-  height: 100%;
-  cursor: crosshair;
-  font-family: inherit;
-}
-
-.lrf-picker-map-box .leaflet-container img,
-.lrf-picker-map-box .leaflet-tile {
-  max-width: none !important;
-  max-height: none !important;
-  width: auto;
-  height: auto;
-  margin: 0;
-  padding: 0;
+.lrf-leaflet-mount:focus-visible,
+.lrf-picker-map-box:focus-visible {
+  outline: 3px solid var(--lrf-color-dark);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--lrf-color-cyan);
 }
 
 .lrf-picker-toolbar {
@@ -6818,13 +6417,351 @@ div[tabindex="-1"]:focus {
   min-width: 165px;
 }
 
+/* ==========================================================================
+
+   📱 BİRLEŞTİRİLMİŞ DUYARLI (RESPONSIVE) VE ERİŞİLEBİLİRLİK MEDYA SORGULARI
+
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .lrf-header {
+    padding: 12px 0 0 0;
+  }
+  .lrf-navbar {
+    width: 92%;
+    padding: 0 20px;
+    height: 70px;
+  }
+  .lrf-navbar__logo-img {
+    width: 140px;
+    height: 35px;
+  }
+  .lrf-navbar__menu {
+    gap: 12px;
+  }
+  .lrf-navbar__item {
+    font-size: 13.5px;
+    padding: 6px 10px;
+  }
+  .lrf-navbar__btn {
+    padding: 8px 16px;
+    font-size: 13.5px;
+  }
+
+  .lrf-fluid-banner {
+    background-attachment: scroll;
+  }
+
+  .lrf-zigzag__inner .lrf-zigzag__row,
+  .lrf-zigzag__inner .lrf-zigzag__row--reverse {
+    flex-direction: column;
+    gap: 32px;
+  }
+  .lrf-zigzag__media,
+  .lrf-zigzag__content {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 860px) {
+  .lrf-grid-matrix--2col {
+    grid-template-columns: 1fr;
+  }
+
+  .lrf-tool-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lrf-moon-dashboard {
+    grid-template-columns: 1fr;
+  }
+  .lrf-tool-advice--purple {
+    align-items: center;
+    text-align: center;
+  }
+  .lrf-moon-tags {
+    justify-content: center;
+  }
+  .lrf-care-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .lrf-navbar__btn {
+    display: inline-flex;
+  }
+
+  .lrf-navbar__toggle {
+    display: inline-flex;
+  }
+
+  .lrf-navbar__menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: 100%;
+    background-color: var(--lrf-color-bg);
+    border: 1px solid var(--lrf-opac-cyan-border);
+    border-radius: 16px;
+    padding: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    box-shadow:
+      0 20px 35px -10px rgba(15, 23, 42, 0.15),
+      0 8px 16px -6px rgba(0, 188, 212, 0.12);
+    z-index: 120;
+  }
+
+  .lrf-navbar__menu.is-open {
+    display: flex;
+    animation: lrfFadeSlide var(--lrf-transition-fast) ease-out;
+  }
+
+  .lrf-navbar__menu li {
+    width: 100%;
+  }
+
+  .lrf-navbar__item {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 15px;
+    text-align: left;
+    border-radius: 10px;
+  }
+
+  .lrf-hero {
+    padding-top: 96px;
+  }
+  .lrf-hero--subpage {
+    min-height: 360px;
+    padding-top: 96px;
+    padding-bottom: 28px;
+  }
+  .lrf-hero--subpage .lrf-hero__content--subpage {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .lrf-hero__badge {
+    backdrop-filter: none;
+    background-color: rgba(255, 255, 255, 0.22);
+  }
+  .lrf-hero__content {
+    padding: 20px 4%;
+  }
+  .lrf-hero__title {
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+  .lrf-hero__desc {
+    margin-bottom: 28px;
+  }
+  .lrf-hero__actions {
+    width: 100%;
+    gap: 12px;
+  }
+  .lrf-hero__btn-primary {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 15px;
+  }
+  .lrf-hero__btn-secondary {
+    backdrop-filter: none;
+    background-color: rgba(255, 255, 255, 0.22);
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 15px;
+  }
+
+  .lrf-fluid-banner {
+    background-image: url("../images/fluid-banner-mobile.webp");
+  }
+
+  .lrf-tab-system-wrapper--sticky {
+    padding: 12px 3% 0 3%;
+  }
+  .lrf-tab-system-container--line {
+    justify-content: flex-start;
+    gap: 20px;
+    padding-bottom: 10px;
+  }
+  .lrf-tab-system-container--line .lrf-tab-system-btn {
+    padding-bottom: 10px;
+    flex-shrink: 0;
+  }
+
+  .lrf-cta {
+    padding: 52px 5%;
+    text-align: center;
+  }
+  .lrf-cta__inner {
+    align-items: center;
+  }
+  .lrf-cta__desc {
+    font-size: 14.5px;
+  }
+  .lrf-cta__actions {
+    justify-content: center;
+    width: 100%;
+  }
+  .lrf-cta__btn-white,
+  .lrf-cta__btn-trans {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 15px;
+  }
+
+  .lrf-footer__grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 32px;
+  }
+  .lrf-footer__col {
+    align-items: center;
+    text-align: center;
+    width: 100%;
+  }
+  .lrf-footer__menu {
+    align-items: center;
+  }
+  .lrf-footer__menu li {
+    display: flex;
+    justify-content: center;
+  }
+  .lrf-footer__link {
+    justify-content: center;
+  }
+  .lrf-footer__link:hover {
+    transform: none;
+  }
+  .lrf-footer__contact-note {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .lrf-footer__bottom {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
+  .lrf-footer__legal-row {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .lrf-footer {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .lrf-closing__controls {
+    max-width: calc(100% - 88px);
+  }
+
+  .lrf-back-to-top {
+    right: 16px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+  }
+
+  .lrf-badge {
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .lrf-saved-spot-card__actions {
+    gap: 10px;
+  }
+  .lrf-saved-spot-card__btn,
+  .lrf-checklist-reset {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+  .lrf-sync-jump-link {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+}
+
 @media (max-width: 640px) {
+  .lrf-layers-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px 20px;
+    gap: 16px;
+  }
+
+  .lrf-cta--closing {
+    min-height: 410px;
+    padding: 64px 5% 128px 5%;
+  }
+  .lrf-closing__controls {
+    left: 16px;
+    right: auto;
+    transform: none;
+    bottom: 14px;
+    gap: 8px;
+    justify-content: flex-start;
+    width: max-content;
+  }
+  .lrf-closing__ctrl-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+  .lrf-closing__finale-title {
+    letter-spacing: 5px;
+    padding-left: 5px;
+  }
+
+  .lrf-calc-grid {
+    grid-template-columns: 1fr;
+  }
+  .lrf-calc-result__row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .lrf-calc-result__row strong {
+    text-align: left;
+  }
+
+  .lrf-spot-canvas--leaflet {
+    height: 340px;
+  }
+
+  .lrf-score-strip {
+    padding: 15px 16px;
+  }
+  .lrf-score-ring {
+    width: 68px;
+    height: 68px;
+  }
+  .lrf-score-ring__val {
+    font-size: 16px;
+  }
+  .lrf-score-ring__sub {
+    font-size: 8px;
+  }
+
+  .lrf-pressure-strip {
+    padding: 14px 16px;
+  }
+  .lrf-pressure-strip__icon {
+    width: 32px;
+    height: 32px;
+  }
+
   .lrf-calc-sync-bar {
     padding: 15px;
   }
   .lrf-calc-sync-bar__actions {
     width: 100%;
   }
+  .lrf-tool-btn,
   .lrf-calc-sync-btn,
   .lrf-calc-sync-btn--secondary,
   .lrf-calc-sync-select-wrap,
@@ -6832,15 +6769,169 @@ div[tabindex="-1"]:focus {
     width: 100%;
     min-width: 0;
   }
-  .lrf-picker-modal {
-    padding: 16px;
-  }
   .lrf-picker-map-box {
-    height: min(280px, 42vh);
-    min-height: 210px;
+    height: 300px;
+    height: clamp(200px, 40vh, 300px);
   }
   .lrf-picker-city-select {
     width: 100%;
     min-width: 0;
+  }
+  .lrf-tool-select-wrap {
+    width: 100%;
+  }
+  .lrf-tool-select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .lrf-navbar {
+    width: 94%;
+    padding: 0 12px;
+    height: 64px;
+    gap: 8px;
+  }
+  .lrf-navbar__logo-img {
+    width: 120px;
+    height: 30px;
+  }
+  .lrf-navbar__actions {
+    gap: 8px;
+  }
+  .lrf-navbar__btn {
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .lrf-navbar__toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lrf-premium-info-card {
+    padding: 40px 20px 24px 20px;
+  }
+
+  .lrf-video-facade__play {
+    width: 58px;
+    height: 58px;
+  }
+  .lrf-video-facade__play svg,
+  .lrf-video-facade__play [data-lucide] {
+    width: 22px;
+    height: 22px;
+  }
+  .lrf-video-facade__caption {
+    padding: 10px 12px;
+  }
+
+  .lrf-spec-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .lrf-tool-metrics {
+    grid-template-columns: 1fr;
+  }
+  .lrf-tool-btn {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 14px;
+  }
+  .lrf-puffer-alert__media {
+    border-radius: 16px;
+    margin-bottom: 40px;
+  }
+  .lrf-closing__finale-title {
+    font-size: clamp(1.85rem, 8.5vw, 2.6rem);
+    letter-spacing: 3px;
+    padding-left: 3px;
+  }
+}
+
+
+/* 📱 iOS Safari otomatik yakınlaştırma koruması (yalnızca mobil / dokunmatik cihazlarda) */
+@media (max-width: 768px), (pointer: coarse) {
+  .lrf-tool-select,
+  .lrf-calc-sync-select-wrap .lrf-tool-select,
+  .lrf-picker-city-select,
+  .lrf-calc-field input,
+  .lrf-calc-field select,
+  .lrf-calc-field textarea {
+    font-size: 16px;
+  }
+}
+
+/* 📱 Yatay (landscape) mobil ekranlarda Kıyı Seçici modal haritası taşma koruması */
+@media (max-height: 540px) {
+  .lrf-picker-map-box {
+    height: 200px;
+    height: clamp(160px, 38vh, 220px);
+  }
+}
+
+@media (max-width: 480px), (max-height: 500px) {
+  .lrf-lightbox-close {
+    top: 8px;
+    right: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .lrf-cta--closing::before,
+  .lrf-cta--closing::after {
+    transform: scaleY(1);
+  }
+  .lrf-closing__stage {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .lrf-closing__scene {
+    grid-area: auto;
+  }
+  .lrf-closing__signature,
+  .lrf-closing__scene--manifesto,
+  .lrf-closing__badge {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .lrf-closing__scene--finale {
+    order: -1;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .lrf-closing__title {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    filter: none !important;
+    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+    margin-bottom: 8px;
+  }
+  .lrf-closing__desc {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    filter: none !important;
+    font-size: 0.95rem;
+  }
+  #lrfClosingReplay {
+    display: none;
   }
 }
