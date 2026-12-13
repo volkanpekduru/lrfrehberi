@@ -4380,6 +4380,65 @@ div[tabindex="-1"]:focus {
   margin: 12px 0 8px 0;
 }
 
+.lrf-tool-metrics--6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lrf-spec-card__source {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lrf-color-muted);
+  line-height: 1.25;
+}
+
+.lrf-spec-card__source--live {
+  color: var(--lrf-color-teal);
+}
+
+.lrf-spec-card__source--estimated {
+  color: var(--lrf-color-blue);
+}
+
+.lrf-spot-depth-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.lrf-spot-depth-bar__label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-spot-depth-bar__select {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lrf-color-dark);
+  background-color: var(--lrf-color-surface);
+  border: 1px solid var(--lrf-opac-cyan-border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: border-color var(--lrf-transition-fast), box-shadow var(--lrf-transition-fast);
+}
+
+.lrf-spot-depth-bar__select:hover {
+  border-color: var(--lrf-color-cyan);
+}
+
+.lrf-spot-depth-bar__select:focus-visible {
+  outline: 3px solid var(--lrf-color-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--lrf-color-cyan);
+}
+
 .lrf-tool-advice {
   width: 100%;
   padding: 20px 24px;
@@ -4398,6 +4457,23 @@ div[tabindex="-1"]:focus {
   align-items: center;
   justify-content: center;
   text-align: center;
+}
+
+.lrf-tool-advice--orange {
+  border-color: var(--lrf-opac-orange-border);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.lrf-day-badge-wrap {
+  border-color: var(--lrf-opac-orange-border);
+}
+
+.lrf-inline-link {
+  color: var(--lrf-color-blue);
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 
@@ -6918,7 +6994,8 @@ div[tabindex="-1"]:focus {
   .lrf-picker-city-select,
   .lrf-calc-field input,
   .lrf-calc-field select,
-  .lrf-calc-field textarea {
+  .lrf-calc-field textarea,
+  .lrf-spot-depth-bar__select {
     font-size: 16px;
   }
 }

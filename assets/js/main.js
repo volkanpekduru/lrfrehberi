@@ -885,135 +885,189 @@ document.addEventListener("DOMContentLoaded", () => {
    🧭 PRATİK BİLGİLER: CANLI MERA ANALİZİ, AY EVRESİ VE ÇANTA LİSTESİ MOTORU
    ========================================================================== */
   (() => {
-    /* ── 1. AY EVRESİ & GECE RENGİ HESAPLAYICISI (SAF JS - SIFIR AĞ İSTEĞİ) ── */
-    const moonEmojiEl = document.getElementById("lrfMoonEmoji");
-    const moonDateEl = document.getElementById("lrfMoonDate");
-    const moonPhaseNameEl = document.getElementById("lrfMoonPhaseName");
-    const moonIllumEl = document.getElementById("lrfMoonIllum");
-    const moonStrategyBadgeEl = document.getElementById("lrfMoonStrategyBadge");
-    const moonColorTitleEl = document.getElementById("lrfMoonColorTitle");
-    const moonColorDescEl = document.getElementById("lrfMoonColorDesc");
-    const moonColorTagsEl = document.getElementById("lrfMoonColorTags");
+    /* ── 1. ASTRONOMİK AY EVRESİ & UFUK YÜKSEKLİĞİ MOTORU (SAF JS - CANLI MERA TETİKLİ) ── */
+    const computeLunarState = (lat, lon, dateObj = new Date()) => {
+      const SYNODIC_MONTH = 29.53058867;
+      const KNOWN_NEW_MOON = Date.UTC(2026, 10, 9, 7, 2, 0);
+      const diffDays = (dateObj.getTime() - KNOWN_NEW_MOON) / 86400000;
+      const cyclePos = ((diffDays % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
+      const phaseRatio = cyclePos / SYNODIC_MONTH;
+      const illumination = Math.round(((1 - Math.cos(2 * Math.PI * phaseRatio)) / 2) * 100);
 
-    if (moonPhaseNameEl && moonIllumEl) {
-      let lastMoonDayKey = "";
-      let moonMidnightTimer = null;
+      let phaseName = "Dolunay";
+      let phaseEmoji = "🌕";
+      if (phaseRatio < 0.03 || phaseRatio >= 0.97) {
+        phaseName = "Yeni Ay";
+        phaseEmoji = "🌑";
+      } else if (phaseRatio < 0.22) {
+        phaseName = "Hilal (Büyüyen)";
+        phaseEmoji = "🌒";
+      } else if (phaseRatio < 0.28) {
+        phaseName = "İlk Dördün";
+        phaseEmoji = "🌓";
+      } else if (phaseRatio < 0.465) {
+        phaseName = "Şişkin Ay (Büyüyen)";
+        phaseEmoji = "🌔";
+      } else if (phaseRatio <= 0.535) {
+        phaseName = "Dolunay";
+        phaseEmoji = "🌕";
+      } else if (phaseRatio < 0.72) {
+        phaseName = "Şişkin Ay (Küçülen)";
+        phaseEmoji = "🌖";
+      } else if (phaseRatio < 0.78) {
+        phaseName = "Son Dördün";
+        phaseEmoji = "🌗";
+      } else {
+        phaseName = "Hilal (Küçülen)";
+        phaseEmoji = "🌘";
+      }
 
-      const renderMoonPhase = () => {
-        const now = new Date();
-        const SYNODIC_MONTH = 29.53058867;
-        // Referans Yeni Ay: 9 Kasım 2026 07:02 UTC (Yüksek hassasiyetli güncel referans)
-        const KNOWN_NEW_MOON = Date.UTC(2026, 10, 9, 7, 2, 0);
-        const diffDays = (now.getTime() - KNOWN_NEW_MOON) / 86400000;
-        const cyclePos = ((diffDays % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
-        const phaseRatio = cyclePos / SYNODIC_MONTH;
-        const illumination = Math.round(((1 - Math.cos(2 * Math.PI * phaseRatio)) / 2) * 100);
+      // Ay'ın seçilen koordinattaki anlık ufuk yüksekliği (derece) — düşük hassasiyetli J2000 astronomi hesabı
+      const rad = Math.PI / 180;
+      const d = dateObj.getTime() / 86400000 - 10957.5; // J2000.0 gün farkı
+      const L = (218.316 + 13.176396 * d) * rad;
+      const M = (134.963 + 13.064993 * d) * rad;
+      const F = (93.272 + 13.22935 * d) * rad;
+      const lonEcl = L + 6.289 * rad * Math.sin(M);
+      const latEcl = 5.128 * rad * Math.sin(F);
+      const eps = 23.4397 * rad;
+      const ra = Math.atan2(Math.sin(lonEcl) * Math.cos(eps) - Math.tan(latEcl) * Math.sin(eps), Math.cos(lonEcl));
+      const dec = Math.asin(Math.sin(latEcl) * Math.cos(eps) + Math.cos(latEcl) * Math.sin(eps) * Math.sin(lonEcl));
+      const nLat = Number.isFinite(Number(lat)) ? Number(lat) : 41.0;
+      const nLon = Number.isFinite(Number(lon)) ? Number(lon) : 29.0;
+      const gmst = (280.16 + 360.9856235 * d) * rad;
+      const H = gmst + nLon * rad - ra;
+      const phi = nLat * rad;
+      const sinAlt = Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H);
+      const altitudeDeg = Math.round(Math.asin(Math.max(-1, Math.min(1, sinAlt))) / rad);
 
-        let phaseName = "Dolunay";
-        let phaseEmoji = "🌕";
+      return { phaseName, phaseEmoji, illumination, altitudeDeg, isAboveHorizon: altitudeDeg > 0 };
+    };
 
-        if (phaseRatio < 0.03 || phaseRatio >= 0.97) {
-          phaseName = "Yeni Ay";
-          phaseEmoji = "🌑";
-        } else if (phaseRatio < 0.22) {
-          phaseName = "Hilal (Büyüyen)";
-          phaseEmoji = "🌒";
-        } else if (phaseRatio < 0.28) {
-          phaseName = "İlk Dördün";
-          phaseEmoji = "🌓";
-        } else if (phaseRatio < 0.465) {
-          phaseName = "Şişkin Ay (Büyüyen)";
-          phaseEmoji = "🌔";
-        } else if (phaseRatio <= 0.535) {
-          phaseName = "Dolunay";
-          phaseEmoji = "🌕";
-        } else if (phaseRatio < 0.72) {
-          phaseName = "Şişkin Ay (Küçülen)";
-          phaseEmoji = "🌖";
-        } else if (phaseRatio < 0.78) {
-          phaseName = "Son Dördün";
-          phaseEmoji = "🌗";
-        } else {
-          phaseName = "Hilal (Küçülen)";
-          phaseEmoji = "🌘";
+    const resetMoonLureColorUI = () => {
+      const emojiEl = document.getElementById("lrfMoonEmoji");
+      const dateEl = document.getElementById("lrfMoonDate");
+      const phaseNameEl = document.getElementById("lrfMoonPhaseName");
+      const illumEl = document.getElementById("lrfMoonIllum");
+      const stratBadgeEl = document.getElementById("lrfMoonStrategyBadge");
+      const titleEl = document.getElementById("lrfMoonColorTitle");
+      const descEl = document.getElementById("lrfMoonColorDesc");
+      const tagsEl = document.getElementById("lrfMoonColorTags");
+      if (emojiEl) emojiEl.textContent = "🌙";
+      if (dateEl) dateEl.textContent = "Canlı Mera Bekleniyor";
+      if (phaseNameEl) phaseNameEl.textContent = "Mera Seçilmedi";
+      if (illumEl) illumEl.textContent = "Ay %-- • Efektif Işık %--";
+      if (stratBadgeEl) {
+        stratBadgeEl.className = "lrf-badge lrf-badge--purple lrf-badge--sm";
+        stratBadgeEl.textContent = "Canlı Veri Bekleniyor";
+      }
+      if (titleEl) titleEl.textContent = "Efektif Gece Işığı İçin Mera Seçin";
+      if (descEl) {
+        descEl.innerHTML = `Bu kart yalnızca takvim verisiyle tahmin yürütmez; yukarıdaki <a href="#canli-mera" class="lrf-inline-link">Canlı Mera Analizi</a> bölümünden konum veya kıyı şehri seçildiğinde Ay'ın ufuk açısı ve canlı bulutlulukla birleşerek açılır (gündüz saatlerinde üstteki gündüz kartına yönlendirir).`;
+      }
+      if (tagsEl) lrfClearNode(tagsEl);
+    };
+
+    const updateMoonLureColorUI = (lat, lon, label, cloudCover, isDay) => {
+      const emojiEl = document.getElementById("lrfMoonEmoji");
+      const dateEl = document.getElementById("lrfMoonDate");
+      const phaseNameEl = document.getElementById("lrfMoonPhaseName");
+      const illumEl = document.getElementById("lrfMoonIllum");
+      const stratBadgeEl = document.getElementById("lrfMoonStrategyBadge");
+      const titleEl = document.getElementById("lrfMoonColorTitle");
+      const descEl = document.getElementById("lrfMoonColorDesc");
+      const tagsEl = document.getElementById("lrfMoonColorTags");
+      if (!phaseNameEl || !illumEl) return;
+
+      const lunar = computeLunarState(lat, lon, new Date());
+      const hasCloud = typeof cloudCover === "number" && !Number.isNaN(cloudCover);
+      const cloud = hasCloud ? Math.max(0, Math.min(100, Math.round(cloudCover))) : 40;
+      const isDayNow = isDay === 1;
+
+      // Efektif Gece Işığı: Ay ufuk altındaysa %0; ufuk üstündeyse Doluluk × Bulut Geçirgenliği × Yükseklik Açısı
+      let effectiveLight = 0;
+      if (lunar.isAboveHorizon) {
+        const cloudTransmission = 1 - (cloud / 100) * 0.85;
+        const altFactor = Math.min(1, Math.max(0.28, lunar.altitudeDeg / 25));
+        effectiveLight = Math.max(0, Math.min(100, Math.round(lunar.illumination * cloudTransmission * altFactor)));
+      }
+
+      const horizonText = lunar.isAboveHorizon ? `Ufuk Üstü (${lunar.altitudeDeg}°)` : "Ufuk Altında";
+      if (emojiEl) emojiEl.textContent = lunar.phaseEmoji;
+      if (dateEl) dateEl.textContent = label || "Seçili Mera";
+      phaseNameEl.textContent = lunar.phaseName;
+      illumEl.textContent = lunar.isAboveHorizon
+        ? `Ay %${lunar.illumination} • ${horizonText} • Bulut %${cloud} → Efektif Işık %${effectiveLight}`
+        : `Ay %${lunar.illumination} • ${horizonText} → Efektif Işık %0`;
+
+      if (isDayNow) {
+        if (stratBadgeEl) {
+          stratBadgeEl.className = "lrf-badge lrf-badge--orange lrf-badge--sm";
+          stratBadgeEl.textContent = "Şu An Gündüz • Üstteki Gündüz Kartı Aktif";
         }
+        if (titleEl) titleEl.textContent = "Merada Şu An Gündüz — Gece Kartı Bekleme Modunda";
+        if (descEl) {
+          descEl.textContent = `Seçtiğiniz merada şu an gündüz koşulları hakim olduğu için anlık avda üstteki Canlı Gündüz Sahte & Renk kartını kullanın. Hava karardığında Ay evresi (${lunar.phaseName}, %${lunar.illumination}), ufuk açısı ve o anki bulutluluk birleşerek bu kart otomatik açılır.`;
+        }
+        if (tagsEl) {
+          lrfClearNode(tagsEl);
+          const span = document.createElement("span");
+          span.className = "lrf-badge lrf-badge--xs lrf-badge--orange";
+          span.textContent = "↑ Üstteki Gündüz Stratejisi Aktif";
+          tagsEl.appendChild(span);
+        }
+        return;
+      }
 
-        let strategyBadge = "Hibrit Gece Stratejisi";
-        let colorTitle = "Yüksek Kontrast: Glow Pembe + UV Beyaz";
-        let colorDesc = "Yarı aydınlık gecede balıklar hem hafif ışığa hem siluete tepki verir. UV fenerle kısa şarj edilmiş pembe/beyaz silikonlar ve liman gölgelerinde mor tonlar en yüksek verimi sunar.";
-        let tags = [
+      let strategyBadge = "Yarı Aydınlık Gece • Hibrit Strateji";
+      let colorTitle = "Yüksek Kontrast: Glow Pembe + UV Beyaz";
+      let colorDesc = `Meranızda anlık Efektif Gece Işığı %${effectiveLight} (${horizonText}, bulut %${cloud}). Balıklar hem hafif parlamaya hem siluete tepki verir; UV fenerle kısa şarj edilmiş pembe/beyaz silikonlar ve liman gölgelerinde mor tonlar en yüksek verimi sunar.`;
+      let tags = [
+        { label: "UV Pembe", cls: "lrf-badge--uv-pink" },
+        { label: "Glow Beyaz", cls: "lrf-badge--glow" },
+        { label: "UV Chartreuse", cls: "lrf-badge--uv-chartreuse" },
+      ];
+
+      if (!lunar.isAboveHorizon || effectiveLight <= 25) {
+        strategyBadge = !lunar.isAboveHorizon ? "Ay Ufuk Altında • Glow & UV Öncelikli" : "Düşük Efektif Işık • Glow & UV Öncelikli";
+        colorTitle = "Glow (Fosforlu) ve Parlak UV Renkler";
+        colorDesc = !lunar.isAboveHorizon
+          ? `Gökyüzünde Ay %${lunar.illumination} dolulukta görünse de şu an ufkun altında (batmış) olduğu için su yüzeyine düşen efektif ışık %0'dır. Zifiri karanlıkta balığın yemi fark etmesi için UV fenerle şarj edilmiş Glow (fosforlu) beyaz, pembe veya chartreuse kokulu silikonları kullanın.`
+          : `Ay %${lunar.illumination} dolulukta olsa da %${cloud} bulutluluk ışığı kestiği için Efektif Gece Işığı %${effectiveLight} seviyesinde. Su altı karanlık olduğundan Glow (fosforlu) beyaz, UV pembe ve chartreuse kokulu silikonlarla yavaş sunum yapın.`;
+        tags = [
+          { label: "Glow (Fosforlu)", cls: "lrf-badge--glow" },
+          { label: "UV Beyaz", cls: "lrf-badge--uv-white" },
           { label: "UV Pembe", cls: "lrf-badge--uv-pink" },
-          { label: "Glow Beyaz", cls: "lrf-badge--glow" },
-          { label: "UV Chartreuse", cls: "lrf-badge--uv-chartreuse" },
+          { label: "Chartreuse", cls: "lrf-badge--chartreuse" },
         ];
+      } else if (effectiveLight >= 60) {
+        strategyBadge = "Parlak Efektif Ay Işığı • Koyu Siluet Öncelikli";
+        colorTitle = "Koyu Siluet (Siyah / Mor) ve Şeffaf Simli";
+        colorDesc = `Ay ufuk üstünde (${lunar.altitudeDeg}°) ve bulutluluk düşük (%${cloud}) olduğu için Efektif Gece Işığı %${effectiveLight} ile çok yüksek. Aşırı parlak glow yemler balığı ürkütebilir; gökyüzüne karşı keskin siluet veren siyah, koyu mor veya doğal şeffaf gümüş simli silikonlara geçin.`;
+        tags = [
+          { label: "Siyah Siluet", cls: "lrf-badge--black" },
+          { label: "Koyu Mor", cls: "lrf-badge--purple" },
+          { label: "Siyah/Mavi", cls: "lrf-badge--black-blue" },
+          { label: "Şeffaf Simli", cls: "lrf-badge--transparent" },
+        ];
+      }
 
-        if (illumination <= 30) {
-          strategyBadge = "Karanlık Gece • Glow & UV Öncelikli";
-          colorTitle = "Glow (Fosforlu) ve Parlak UV Renkler";
-          colorDesc = "Ay ışığı çok düşük olduğu için su altı karanlıktır. Balığın yemi fark etmesi için UV fenerle şarj edilmiş Glow (fosforlu) beyaz, pembe veya chartreuse kokulu silikonları 1–2 gr jig head ile yavaşça sunun.";
-          tags = [
-            { label: "Glow (Fosforlu)", cls: "lrf-badge--glow" },
-            { label: "UV Beyaz", cls: "lrf-badge--uv-white" },
-            { label: "UV Pembe", cls: "lrf-badge--uv-pink" },
-            { label: "Chartreuse", cls: "lrf-badge--chartreuse" },
-          ];
-        } else if (illumination >= 70) {
-          strategyBadge = "Parlak Ay Işığı • Koyu Siluet Öncelikli";
-          colorTitle = "Koyu Siluet (Siyah / Mor) ve Şeffaf Simli";
-          colorDesc = "Güçlü ay ışığı su yüzeyini aydınlatır; aşırı parlak glow yemler balığı ürkütebilir. Gökyüzüne karşı keskin siluet veren siyah, koyu mor veya doğal şeffaf gümüş simli silikonlara geçin.";
-          tags = [
-            { label: "Siyah Siluet", cls: "lrf-badge--black" },
-            { label: "Koyu Mor", cls: "lrf-badge--purple" },
-            { label: "Siyah/Mavi", cls: "lrf-badge--black-blue" },
-            { label: "Şeffaf Simli", cls: "lrf-badge--transparent" },
-          ];
-        }
-
-        if (moonDateEl) {
-          moonDateEl.textContent = now.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
-        }
-        if (moonEmojiEl) moonEmojiEl.textContent = phaseEmoji;
-        moonPhaseNameEl.textContent = phaseName;
-        moonIllumEl.textContent = `Doluluk: %${illumination}`;
-        if (moonStrategyBadgeEl) moonStrategyBadgeEl.textContent = strategyBadge;
-        if (moonColorTitleEl) moonColorTitleEl.textContent = colorTitle;
-        if (moonColorDescEl) moonColorDescEl.textContent = colorDesc;
-
-        if (moonColorTagsEl) {
-          lrfClearNode(moonColorTagsEl);
-          tags.forEach((tag) => {
-            const span = document.createElement("span");
-            span.className = `lrf-badge lrf-badge--xs ${tag.cls}`;
-            span.textContent = tag.label;
-            moonColorTagsEl.appendChild(span);
-          });
-        }
-        lastMoonDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
-      };
-
-      const scheduleMoonMidnightRefresh = () => {
-        clearTimeout(moonMidnightTimer);
-        const now = new Date();
-        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
-        const msUntilMidnight = Math.max(5000, nextMidnight.getTime() - now.getTime());
-        moonMidnightTimer = setTimeout(() => {
-          renderMoonPhase();
-          scheduleMoonMidnightRefresh();
-        }, msUntilMidnight);
-      };
-
-      renderMoonPhase();
-      scheduleMoonMidnightRefresh();
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState !== "visible") return;
-        const now = new Date();
-        const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
-        if (dayKey !== lastMoonDayKey) {
-          renderMoonPhase();
-          scheduleMoonMidnightRefresh();
-        }
-      });
-    }
+      if (stratBadgeEl) {
+        stratBadgeEl.className = "lrf-badge lrf-badge--purple lrf-badge--sm";
+        stratBadgeEl.textContent = strategyBadge;
+      }
+      if (titleEl) titleEl.textContent = colorTitle;
+      if (descEl) descEl.textContent = colorDesc;
+      if (tagsEl) {
+        lrfClearNode(tagsEl);
+        tags.forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = `lrf-badge lrf-badge--xs ${tag.cls}`;
+          span.textContent = tag.label;
+          tagsEl.appendChild(span);
+        });
+      }
+    };
 
     /* ── 2. CANLI MERA HAVA & DENİZ ANALİZİ (OPEN-METEO - KONUM VEYA ŞEHİR) ── */
     const fetchSpotBtn = document.getElementById("lrfFetchSpotBtn");
@@ -1024,6 +1078,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const windDirEl = document.getElementById("lrfMetricWindDir");
     const tempEl = document.getElementById("lrfMetricTemp");
     const waveEl = document.getElementById("lrfMetricWave");
+    const currentEl = document.getElementById("lrfMetricCurrent");
+    const currentSourceEl = document.getElementById("lrfMetricCurrentSource");
+    const currentDirEl = document.getElementById("lrfMetricCurrentDir");
+    const spotDepthSelectEl = document.getElementById("lrfSpotDepthSelect");
     const adviceBadgeEl = document.getElementById("lrfAdviceBadge");
     const adviceTitleEl = document.getElementById("lrfAdviceTitle");
     const adviceTextEl = document.getElementById("lrfAdviceText");
@@ -1038,7 +1096,78 @@ document.addEventListener("DOMContentLoaded", () => {
       window.lrfLiveSpotConditions = { windSpeed: null, waveHeight: null, active: false };
     }
 
-    const computeLrfConditionScore = (windSpeed, waveHeight, pressureDiff, currentPressure, temp) => {
+    const resolveHybridMarineCurrent = (lat, lon, apiCurrentMs, apiCurrentDirDeg, windSpeed, windDir, waveHeight) => {
+      const nLat = Number(lat);
+      const nLon = Number(lon);
+      const isIstBogaz = Number.isFinite(nLat) && Number.isFinite(nLon) && nLat >= 41.005 && nLat <= 41.24 && nLon >= 28.975 && nLon <= 29.155;
+      const canBogazCenterLon = 26.2 + (nLat - 40.0) * 1.22;
+      const isCanBogaz = Number.isFinite(nLat) && Number.isFinite(nLon) && nLat >= 39.98 && nLat <= 40.45 && nLon >= 26.15 && nLon <= 26.76 && Math.abs(nLon - canBogazCenterLon) <= 0.085;
+      const isChannel = isIstBogaz || isCanBogaz;
+
+      const hasWind = typeof windSpeed === "number" && !Number.isNaN(windSpeed);
+      const hasWave = typeof waveHeight === "number" && !Number.isNaN(waveHeight);
+      const hasWindDir = typeof windDir === "number" && !Number.isNaN(windDir);
+      const w = hasWind ? windSpeed : 0;
+      const wv = hasWave ? waveHeight : 0;
+
+      // 1. Dar Kanallar (İstanbul & Çanakkale Boğazı): 8–9 km uydu çözünürlüğü kanal içi akıntıyı ölçemediği için Bölgesel Kanal Tahmin Motoru kullanılır
+      if (isChannel) {
+        let baseMs = isIstBogaz ? 0.68 : 0.56;
+        let windFactor = w * 0.013;
+        if (hasWindDir) {
+          const normDir = ((windDir % 360) + 360) % 360;
+          const isNortherly = normDir >= 300 || normDir <= 65;
+          const isSoutherly = normDir >= 145 && normDir <= 240;
+          if (isNortherly) windFactor *= 1.35; // Poyraz/Yıldız yüzey kanal akıntısını hızlandırır
+          else if (isSoutherly && w >= 18) windFactor = -Math.min(0.24, (w - 14) * 0.012); // Sert Lodos yüzey akışını frenler
+        }
+        const estMs = Math.max(0.35, Math.min(1.85, baseMs + windFactor + wv * 0.22));
+        const defaultDir = isIstBogaz ? 200 : 225;
+        const estDir = hasWindDir && ((windDir >= 155 && windDir <= 230) && w >= 28) ? 20 : defaultDir;
+        return {
+          velocityMs: Number(estMs.toFixed(2)),
+          velocityKmh: Number((estMs * 3.6).toFixed(1)),
+          velocityKnots: Number((estMs / 0.514444).toFixed(2)),
+          directionDeg: estDir,
+          source: "estimated",
+          sourceLabel: "Bölgesel Kanal Tahmini",
+          isChannel: true,
+        };
+      }
+
+      // 2. Açık Deniz Kıyıları: Open-Meteo canlı akıntı verisi varsa doğrudan kullan
+      if (typeof apiCurrentMs === "number" && Number.isFinite(apiCurrentMs) && !Number.isNaN(apiCurrentMs)) {
+        const clampedMs = Math.max(0, Math.min(3.0, apiCurrentMs));
+        return {
+          velocityMs: Number(clampedMs.toFixed(2)),
+          velocityKmh: Number((clampedMs * 3.6).toFixed(1)),
+          velocityKnots: Number((clampedMs / 0.514444).toFixed(2)),
+          directionDeg: typeof apiCurrentDirDeg === "number" && !Number.isNaN(apiCurrentDirDeg) ? apiCurrentDirDeg : null,
+          source: "live",
+          sourceLabel: "Canlı Model Verisi",
+          isChannel: false,
+        };
+      }
+
+      // 3. Kıyıya çok yakın veya grid dışı (null) noktalarda rüzgar + dalga tabanlı kıyı sürüklenme tahmini
+      if (hasWind || hasWave) {
+        const estMs = Math.max(0.06, Math.min(0.95, 0.08 + w * 0.0085 + wv * 0.2));
+        const estDir = hasWindDir ? (windDir + 180) % 360 : null;
+        return {
+          velocityMs: Number(estMs.toFixed(2)),
+          velocityKmh: Number((estMs * 3.6).toFixed(1)),
+          velocityKnots: Number((estMs / 0.514444).toFixed(2)),
+          directionDeg: estDir,
+          source: "estimated",
+          sourceLabel: "Kıyı Akıntı Tahmini",
+          isChannel: false,
+        };
+      }
+
+      return null;
+    };
+
+    const computeLrfConditionScore = (windSpeed, waveHeight, pressureDiff, currentPressure, temp, currentVelocity) => {
       const hasWind = typeof windSpeed === "number" && !Number.isNaN(windSpeed);
       const hasWave = typeof waveHeight === "number" && !Number.isNaN(waveHeight);
       if (!hasWind && !hasWave) return null;
@@ -1067,7 +1196,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // 3. 6 Saatlik Barometrik Basınç Trendi (Sürekli ve kesintisiz eğri)
+      // 3. Deniz Akıntısı Direnci (>0.65 m/s üstünde ultra hafif LRF hassasiyeti düşer)
+      if (typeof currentVelocity === "number" && !Number.isNaN(currentVelocity) && currentVelocity > 0.65) {
+        score -= Math.min(18, (currentVelocity - 0.65) * 18);
+      }
+
+      // 4. 6 Saatlik Barometrik Basınç Trendi (Sürekli ve kesintisiz eğri)
       if (typeof pressureDiff === "number" && !Number.isNaN(pressureDiff)) {
         if (pressureDiff < -0.5 && pressureDiff >= -2.0) {
           // Tatlı basınç düşüşü: balık beslenmesini tetikler (maks +3.0 puan)
@@ -1084,7 +1218,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // 4. Mutlak Basınç Dengesi (1010–1020 hPa ideal bant)
+      // 5. Mutlak Basınç Dengesi (1010–1020 hPa ideal bant)
       if (typeof currentPressure === "number" && !Number.isNaN(currentPressure)) {
         if (currentPressure < 1006) {
           score -= Math.min(8, (1006 - currentPressure) * 0.7);
@@ -1093,7 +1227,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-      // 5. Hava Sıcaklığı Konfor & Kıyı Aktivitesi Etkisi (14–26 °C ideal)
+      // 6. Hava Sıcaklığı Konfor & Kıyı Aktivitesi Etkisi (14–26 °C ideal)
       if (typeof temp === "number" && !Number.isNaN(temp)) {
         if (temp < 10) {
           score -= Math.min(7, (10 - temp) * 0.55);
@@ -1112,7 +1246,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return dirs[Math.round(normalizedDeg / 45) % 8];
     };
 
-    const buildLrfTackleAdvice = (windSpeed, waveHeight) => {
+    const buildLrfTackleAdvice = (windSpeed, waveHeight, opts = {}) => {
       const hasWindData = typeof windSpeed === "number" && !Number.isNaN(windSpeed);
       const hasWaveData = typeof waveHeight === "number" && !Number.isNaN(waveHeight);
 
@@ -1127,60 +1261,233 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const wind = hasWindData ? windSpeed : 0;
       const wave = hasWaveData ? waveHeight : 0;
-      const waveNote = hasWaveData ? "" : " (Not: Bu koordinatta açık deniz dalga verisi alınamadığı için tavsiye yalnızca rüzgar hızına göre hesaplanmıştır.)";
+      const curMs = typeof opts.currentVelocity === "number" && !Number.isNaN(opts.currentVelocity) ? opts.currentVelocity : 0;
+      const depthKey = opts.depth || "mid";
+      const pressureDiff = typeof opts.pressureDiff === "number" && !Number.isNaN(opts.pressureDiff) ? opts.pressureDiff : null;
+      const seaTemp = typeof opts.seaTemp === "number" && !Number.isNaN(opts.seaTemp) ? opts.seaTemp : null;
+
+      // 4 Boyutlu Fiziksel Direnç Gramajı: Rüzgar + Dalga + Akıntı + Mera Derinliği
+      const depthAdd = depthKey === "shallow" ? -0.45 : depthKey === "deep" ? 0.75 : depthKey === "xdeep" ? 1.55 : 0;
+      const depthText = depthKey === "shallow" ? "sığ (0–2 m)" : depthKey === "deep" ? "derin (5–10 m)" : depthKey === "xdeep" ? "çok derin (10 m+)" : "orta (2–5 m)";
+      const curAdd = curMs >= 1.1 ? 1.35 : curMs >= 0.7 ? 0.85 : curMs >= 0.4 ? 0.45 : curMs >= 0.2 ? 0.15 : 0;
+
+      // Biyolojik Katman (Basınç Trendi + Deniz Suyu Sıcaklığı -> Gramajı değil, aksiyonu ve su katmanını etkiler)
+      const bioParts = [];
+      if (pressureDiff !== null) {
+        if (pressureDiff < -3.5) {
+          bioParts.push("Basınç hızla düşüyor: hava bozulmadan korunaklı kıyıda seri orta su aksiyonu (Darting/Twitching) deneyin.");
+        } else if (pressureDiff <= -1.5) {
+          bioParts.push("Basınç düşüşü balığı hareketlendirir: orta su/yüzeye yakın canlı aksiyonlar (Darting, Twitching) verimlidir.");
+        } else if (pressureDiff >= 1.5) {
+          bioParts.push("Yükselen basınçta balık dibe basıp nazlanır: ince liderle ağır çekim dip sunumu (Deadstick / Slow Bottom Bouncing) uygulayın.");
+        }
+      }
+      if (seaTemp !== null) {
+        if (seaTemp < 13) {
+          bioParts.push(`Su soğuk (${seaTemp.toFixed(1)} °C): balık metabolizması yavaştır, çekiş hızını düşürüp uzun duraklatmalar verin.`);
+        } else if (seaTemp >= 22) {
+          bioParts.push(`Su ılık (${seaTemp.toFixed(1)} °C): balık aktiftir, daha tempolu sarım ve seri bilek vuruşları çalışır.`);
+        }
+      }
+      const bioNote = bioParts.length ? " " + bioParts.join(" ") : "";
+      const curNote = curMs >= 0.6 ? ` Akıntı (${(curMs * 3.6).toFixed(1)} km/s${opts.isChannel ? ", boğaz kanalı" : ""}) nedeniyle akıntıya 45° çapraz atış yapın.` : "";
+      const waveNote = hasWaveData ? "" : " (Not: Bu noktada açık deniz dalga verisi alınamadığı için hesaplama rüzgar, akıntı ve derinlik üzerinden yapıldı.)";
 
       if (wind >= 34 || wave >= 1.6) {
         return {
           badge: "Fırtına / Çok Sert Hava • Açık Kıyıda LRF Önerilmez",
           badgeClass: "lrf-badge lrf-badge--red lrf-badge--sm",
           title: "Açık Kayalıklardan Uzak Durun • Yalnızca Tam Korunaklı Liman İçi",
-          desc: "Bu rüzgar ve dalga şiddeti ultra hafif LRF disiplini ve kıyı güvenliği için risklidir. Açık kıyılarda avı erteleyin; yalnızca rüzgarı tamamen kesen sakin liman içlerinde 2–3 gr jig head veya 5–7 gr mikro jig ile kontrollü deneyin." + waveNote,
+          desc: "Bu rüzgar ve dalga şiddeti ultra hafif LRF disiplini ve kıyı güvenliği için risklidir. Açık kıyılarda avı erteleyin; yalnızca rüzgarı tamamen kesen sakin liman içlerinde 2.5–3.5 gr jig head veya 5–7 gr mikro jig ile kontrollü deneyin." + bioNote + waveNote,
         };
       }
 
-      if (wind >= 24 || wave >= 1.0) {
+      let baseJh = 0.85 + Math.min(2.6, wind * 0.085) + Math.min(1.6, wave * 1.15) + curAdd + depthAdd;
+      const jhMin = Math.max(0.6, Math.min(5.5, Number((baseJh - 0.35).toFixed(1))));
+      const jhMax = Math.max(Number((jhMin + 0.6).toFixed(1)), Math.min(7.0, Number((baseJh + 0.55).toFixed(1))));
+      const mjMin = Math.max(2.5, Math.min(7.0, Math.round((jhMin + 1.6) * 2) / 2));
+      const mjMax = Math.max(mjMin + 1.5, Math.min(10.0, Math.round((jhMax + 2.4) * 2) / 2));
+
+      if (wind >= 24 || wave >= 1.0 || curMs >= 1.25) {
         return {
-          badge: "Sert Rüzgar • Üst Sınır LRF / Korunaklı Mera",
+          badge: "Sert Koşul • Üst Sınır LRF / İnce İp Şart",
           badgeClass: "lrf-badge lrf-badge--red lrf-badge--sm",
-          title: "4–7 gr Mikro Metal Jig veya Korunaklı Koyda 2.5–3.5 gr Jig Head",
-          desc: "Klasik 1–2 gr silikon sunumu rüzgarda ip balonu yapar ve hissiyat kaybolur. Rüzgarı arkaya alan korunaklı kıyılarda 2.5–3.5 gr jig head, açıkta ise 4–7 gr mikro metal jig, 0.18 mm florokarbon lider ve suya paralel düşük atış tercih edin." + waveNote,
+          title: `${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr Mikro Metal Jig veya ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Kompakt Jig Head`,
+          desc: `Seçili ${depthText} merada sert direnç misina karnı (bowing) yaratır. İnce PE #0.2–#0.3 (0.06–0.08 mm) ip, kompakt Round/Dart head (${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr) veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr mikro metal jig ile suya paralel düşük atış yapın.${curNote}${bioNote}${waveNote}`,
         };
       }
 
-      if (wind >= 14 || wave >= 0.5) {
+      if (wind >= 14 || wave >= 0.5 || curMs >= 0.65) {
         return {
-          badge: "Orta Rüzgar & Çalkantı • Aktif LRF Koşulu",
+          badge: "Orta Rüzgar / Akıntı • Aktif LRF Koşulu",
           badgeClass: "lrf-badge lrf-badge--orange lrf-badge--sm",
-          title: "2.0–3.5 gr Jig Head (+ Silikon) veya 3–5 gr Mikro Jig",
-          desc: "Kıyıdaki çalkantı oksijeni artırarak levrek, mırmır ve istavriti kıyıya yaklaştırır. Rüzgarı yarmak için 2.0–3.5 gr jig head (silikon dahil ~2.5–4.0 gr) veya 3–5 gr mikro metal jig kullanın; kamış ucunu suya yakın tutarak atış sonrası boşluğu hızlı alın." + waveNote,
+          title: `${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Jig Head (+ Silikon) veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr Mikro Jig`,
+          desc: `Seçili ${depthText} merada dibi hissetmek ve misina karnını kesmek için ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Round/Dart jig head veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr mikro jig kullanın; kamış ucunu suya yakın tutarak boşluğu hızlı alın.${curNote}${bioNote}${waveNote}`,
         };
       }
 
-      if (wind >= 7 || wave >= 0.25) {
+      if (wind >= 7 || wave >= 0.25 || curMs >= 0.3) {
         return {
           badge: "İdeal LRF Koşulu • Altın Denge",
           badgeClass: "lrf-badge lrf-badge--teal lrf-badge--sm",
-          title: "1.2–2.2 gr Jig Head + 4–5 cm Kokulu Silikon",
-          desc: "Hafif meltem ve düşük dalga LRF için en verimli dengedir. PE #0.2–#0.4 ip, 0.14–0.16 mm florokarbon lider ve 1.2–2.2 gr Round veya Dart Head (silikon dahil ~1.6–2.6 gr) ile orta su ve dip taramasında yüksek hassasiyet elde edersiniz." + waveNote,
+          title: `${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Jig Head + 4–5 cm Kokulu Silikon`,
+          desc: `Hafif meltem ve dengeli akıntı ${depthText} mera için en verimli koşuldur. PE #0.2–#0.4 ip, 0.14–0.16 mm florokarbon lider ve ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Round veya Dart Head ile yüksek hissiyat yakalarsınız.${curNote}${bioNote}${waveNote}`,
         };
       }
 
       return {
         badge: "Sakin Deniz • Ultra Hafif Finesse",
         badgeClass: "lrf-badge lrf-badge--cyan lrf-badge--sm",
-        title: "0.6–1.3 gr Mikro Jig Head + İnce Silikon",
-        desc: "Deniz çarşaf gibi sakin. Balıklar sesi ve kalın takımı kolayca fark eder; 0.12–0.14 mm ince florokarbon lider, 0.6–1.3 gr ultra hafif jig head (silikon dahil ~1.0–1.7 gr) ve yumuşak atışla sessiz sunum yapın." + waveNote,
+        title: `${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Mikro Jig Head + İnce Silikon`,
+        desc: `Deniz çarşaf gibi sakin. Seçili ${depthText} merada 0.12–0.14 mm ince florokarbon lider, ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr ultra hafif jig head ve sessiz sunumla seçici balıkları kandırabilirsiniz.${bioNote}${waveNote}`,
       };
     };
 
     let activeSpotController = null;
     let spotRequestSeq = 0;
 
+    const resetDayLureColorUI = () => {
+      const emojiEl = document.getElementById("lrfDayEmoji");
+      const spotLabelEl = document.getElementById("lrfDaySpotLabel");
+      const skyNameEl = document.getElementById("lrfDaySkyName");
+      const cloudBadgeEl = document.getElementById("lrfDayCloudBadge");
+      const stratBadgeEl = document.getElementById("lrfDayStrategyBadge");
+      const titleEl = document.getElementById("lrfDayColorTitle");
+      const descEl = document.getElementById("lrfDayColorDesc");
+      const tagsEl = document.getElementById("lrfDayColorTags");
+      if (emojiEl) emojiEl.textContent = "☀️";
+      if (spotLabelEl) spotLabelEl.textContent = "Canlı Mera Bekleniyor";
+      if (skyNameEl) skyNameEl.textContent = "Mera Seçilmedi";
+      if (cloudBadgeEl) cloudBadgeEl.textContent = "UV -- • Bulut %--";
+      if (stratBadgeEl) {
+        stratBadgeEl.className = "lrf-badge lrf-badge--orange lrf-badge--sm";
+        stratBadgeEl.textContent = "Canlı Veri Bekleniyor";
+      }
+      if (titleEl) titleEl.textContent = "Anlık Gündüz Analizi İçin Mera Seçin";
+      if (descEl) {
+        descEl.innerHTML = 'Bu kart hazır/statik öneri basmaz; yalnızca yukarıdaki <a href="#canli-mera" class="lrf-inline-link">Canlı Mera Analizi</a> bölümünden konum veya kıyı şehri seçildiğinde o anın UV, bulutluluk ve dalga verisiyle açılır (gece saatlerinde otomatik uyku moduna geçer).';
+      }
+      if (tagsEl) lrfClearNode(tagsEl);
+    };
+
+    const updateDayLureColorUI = (label, cloudCover, weatherCode, isDay, waveHeight, uvIndex) => {
+      const emojiEl = document.getElementById("lrfDayEmoji");
+      const spotLabelEl = document.getElementById("lrfDaySpotLabel");
+      const skyNameEl = document.getElementById("lrfDaySkyName");
+      const cloudBadgeEl = document.getElementById("lrfDayCloudBadge");
+      const stratBadgeEl = document.getElementById("lrfDayStrategyBadge");
+      const titleEl = document.getElementById("lrfDayColorTitle");
+      const descEl = document.getElementById("lrfDayColorDesc");
+      const tagsEl = document.getElementById("lrfDayColorTags");
+      if (!skyNameEl || !titleEl) return;
+
+      const hasCloud = typeof cloudCover === "number" && !Number.isNaN(cloudCover);
+      const cloud = hasCloud ? Math.max(0, Math.min(100, Math.round(cloudCover))) : 50;
+      const wCode = typeof weatherCode === "number" && !Number.isNaN(weatherCode) ? weatherCode : 0;
+      const isRainOrStorm = wCode >= 51;
+      const isMurkyWave = typeof waveHeight === "number" && !Number.isNaN(waveHeight) && waveHeight >= 0.65;
+      const isNightNow = isDay === 0;
+
+      const hasUv = typeof uvIndex === "number" && !Number.isNaN(uvIndex);
+      const uvTxt = hasUv ? `UV ${uvIndex.toFixed(1)}` : "UV --";
+      const waveTxt = typeof waveHeight === "number" && !Number.isNaN(waveHeight) ? ` • Dalga ${waveHeight.toFixed(2)} m` : "";
+      if (spotLabelEl) spotLabelEl.textContent = label || "Seçili Mera";
+      if (cloudBadgeEl) cloudBadgeEl.textContent = `${uvTxt} • Bulut %${hasCloud ? cloud : "--"}${waveTxt}`;
+
+      if (isNightNow) {
+        if (emojiEl) emojiEl.textContent = "🌙";
+        skyNameEl.textContent = "Şu An Gece";
+        if (stratBadgeEl) {
+          stratBadgeEl.className = "lrf-badge lrf-badge--purple lrf-badge--sm";
+          stratBadgeEl.textContent = "Gece Koşulu Aktif • Alttaki Modülü Kullanın";
+        }
+        titleEl.textContent = "Merada Hava Kararmış — Gece Ay Evresi Stratejisi Geçerli";
+        if (descEl) {
+          descEl.textContent = "Seçtiğiniz merada şu an gece koşulları hakim olduğu için bu kart otomatik bekleme modundadır. Anlık gece avınız için hemen alttaki Canlı Ay Evresi & Efektif Gece Işığı kartını kullanın; gün doğduğunda burası canlı UV ve bulutluluk verisiyle otomatik açılır.";
+        }
+        if (tagsEl) {
+          lrfClearNode(tagsEl);
+          const span = document.createElement("span");
+          span.className = "lrf-badge lrf-badge--xs lrf-badge--purple";
+          span.textContent = "Alttaki Gece Stratejisi Aktif ↓";
+          tagsEl.appendChild(span);
+        }
+        return;
+      }
+
+      let emoji = "⛅";
+      let skyName = "Parçalı Bulutlu";
+      let stratBadge = "Geçiş Işığı • Dengeli Kontrast";
+      let badgeCls = "lrf-badge lrf-badge--orange lrf-badge--sm";
+      let colorTitle = "Pembe, İnci Beyazı ve UV Şeffaf Tonlar";
+      let colorDesc = "Parçalı bulutlu gökyüzünde su içi ışık dengelidir. Hem doğal hem hafif dikkat çekici pembe, inci beyazı, UV şeffaf silikonlar ve gümüş-pembe mikro jigler en yüksek vuruş oranını verir.";
+      let tags = [
+        { label: "Pembe", cls: "lrf-badge--pink" },
+        { label: "İnci Beyazı", cls: "lrf-badge--white" },
+        { label: "UV Şeffaf", cls: "lrf-badge--uv-white" },
+        { label: "Gümüş-Pembe Jig", cls: "lrf-badge--silver" },
+      ];
+
+      if (isRainOrStorm || cloud >= 75 || isMurkyWave) {
+        emoji = isRainOrStorm ? "🌧️" : "☁️";
+        skyName = isRainOrStorm ? "Yağışlı / Kapalı" : isMurkyWave ? "Bulanık / Dalgalı" : "Kapalı & Bulutlu";
+        stratBadge = "Düşük Görüş • Yüksek Kontrast & Fluo";
+        badgeCls = "lrf-badge lrf-badge--orange lrf-badge--sm";
+        colorTitle = "Fluo Chartreuse, Turuncu, Parlak Pembe ve Koyu Siluet";
+        colorDesc = "Kapalı hava veya dalga çalkantısı su altı görüşünü düşürür. Balığın yemi uzaktan fark etmesi için yüksek kontrastlı fluo chartreuse (limon), turuncu, kırmızı veya titreşimi güçlü Shad/Grub silikonlar kullanın.";
+        tags = [
+          { label: "Chartreuse (Limon)", cls: "lrf-badge--chartreuse" },
+          { label: "Fluo Turuncu", cls: "lrf-badge--orange" },
+          { label: "Parlak Pembe", cls: "lrf-badge--pink" },
+          { label: "Kırmızı / Koyu Siluet", cls: "lrf-badge--red" },
+        ];
+      } else if (cloud <= 30) {
+        emoji = "☀️";
+        skyName = "Güneşli & Açık";
+        stratBadge = "Berrak & Parlak Işık • Doğal Sunum";
+        badgeCls = "lrf-badge lrf-badge--teal lrf-badge--sm";
+        colorTitle = "Doğal, Şeffaf Simli ve Parlak Metalik Renkler";
+        colorDesc = "Güneşli ve berrak suda balıklar sahteyi yakından inceler; abartılı fluo renkler şüphe uyandırabilir. Şeffaf simli, doğal kum/kahve, watermelon silikonlar ile güneş ışığını kıran gümüş/holografik mikro jiglere yönelin.";
+        tags = [
+          { label: "Şeffaf Simli", cls: "lrf-badge--transparent" },
+          { label: "Doğal Kum / Kahve", cls: "lrf-badge--natural-brown" },
+          { label: "Watermelon", cls: "lrf-badge--watermelon" },
+          { label: "Gümüş / Holografik", cls: "lrf-badge--silver" },
+        ];
+      }
+
+      if (emojiEl) emojiEl.textContent = emoji;
+      skyNameEl.textContent = skyName;
+      if (stratBadgeEl) {
+        stratBadgeEl.className = badgeCls;
+        stratBadgeEl.textContent = stratBadge;
+      }
+      titleEl.textContent = colorTitle;
+      if (descEl) descEl.textContent = colorDesc;
+      if (tagsEl) {
+        lrfClearNode(tagsEl);
+        tags.forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = `lrf-badge lrf-badge--xs ${tag.cls}`;
+          span.textContent = tag.label;
+          tagsEl.appendChild(span);
+        });
+      }
+    };
+
     const resetSpotMetricsUI = () => {
       if (windSpeedEl) windSpeedEl.textContent = "-- km/s";
       if (windDirEl) windDirEl.textContent = "--";
       if (tempEl) tempEl.textContent = "-- °C";
       if (waveEl) waveEl.textContent = "-- m";
+      if (currentEl) currentEl.textContent = "-- km/s";
+      if (currentSourceEl) {
+        currentSourceEl.textContent = "Veri alınamadı";
+        currentSourceEl.className = "lrf-spec-card__source";
+      }
+      if (currentDirEl) currentDirEl.textContent = "--";
+      resetDayLureColorUI();
+      resetMoonLureColorUI();
 
       const pressureStripEl = document.getElementById("lrfPressureStrip");
       const pressureValEl = document.getElementById("lrfMetricPressure");
@@ -1257,8 +1564,8 @@ document.addEventListener("DOMContentLoaded", () => {
       spotStatusEl.classList.remove("lrf-tool-status--error");
       spotStatusEl.textContent = `${label} için Open-Meteo hava ve deniz verileri çekiliyor...`;
 
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,pressure_msl&hourly=pressure_msl&past_days=1&forecast_days=1&wind_speed_unit=kmh&timezone=auto`;
-      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,sea_surface_temperature,ocean_current_velocity&timezone=auto`;
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,pressure_msl,cloud_cover,weather_code,is_day,uv_index&hourly=pressure_msl&past_days=1&forecast_days=1&wind_speed_unit=kmh&timezone=auto`;
+      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,sea_surface_temperature,ocean_current_velocity,ocean_current_direction&timezone=auto`;
 
       const fetchController = typeof AbortController !== "undefined" ? new AbortController() : null;
       const marineController = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -1320,13 +1627,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const windSpeed = toFiniteNum(currentWeather.wind_speed_10m);
         const windDir = toFiniteNum(currentWeather.wind_direction_10m);
         const temp = toFiniteNum(currentWeather.temperature_2m);
+        const cloudCover = toFiniteNum(currentWeather.cloud_cover);
+        const weatherCode = toFiniteNum(currentWeather.weather_code);
+        const isDayFlag = toFiniteNum(currentWeather.is_day);
+        const uvIndex = toFiniteNum(currentWeather.uv_index);
         const parsedWave = toFiniteNum(marineData && marineData.current ? marineData.current.wave_height : null);
         const waveHeight = !Number.isNaN(parsedWave) ? parsedWave : null;
         const parsedSeaTemp = toFiniteNum(marineData && marineData.current ? marineData.current.sea_surface_temperature : null);
         const seaTemp = !Number.isNaN(parsedSeaTemp) ? parsedSeaTemp : null;
         const parsedCurrent = toFiniteNum(marineData && marineData.current ? marineData.current.ocean_current_velocity : null);
+        const parsedCurrentDir = toFiniteNum(marineData && marineData.current ? marineData.current.ocean_current_direction : null);
         const rawCurUnit = String((marineData && marineData.current_units && marineData.current_units.ocean_current_velocity) || "km/h").toLowerCase();
-        const currentVelocity = !Number.isNaN(parsedCurrent) ? (rawCurUnit.includes("m/s") ? parsedCurrent : rawCurUnit.includes("kn") ? parsedCurrent * 0.514444 : rawCurUnit.includes("mp") ? parsedCurrent * 0.44704 : parsedCurrent / 3.6) : null;
+        const apiCurrentMs = !Number.isNaN(parsedCurrent) ? (rawCurUnit.includes("m/s") ? parsedCurrent : rawCurUnit.includes("kn") ? parsedCurrent * 0.514444 : rawCurUnit.includes("mp") ? parsedCurrent * 0.44704 : parsedCurrent / 3.6) : null;
+        const hybridCurrent = resolveHybridMarineCurrent(lat, lon, apiCurrentMs, !Number.isNaN(parsedCurrentDir) ? parsedCurrentDir : null, windSpeed, windDir, waveHeight);
+        const currentVelocity = hybridCurrent ? hybridCurrent.velocityMs : null;
 
         if (windSpeedEl) windSpeedEl.textContent = !Number.isNaN(windSpeed) ? `${windSpeed.toFixed(1)} km/s` : "--";
         if (windDirEl) windDirEl.textContent = !Number.isNaN(windDir) ? `${getCompassDirection(windDir)} (${Math.round(windDir)}°)` : "--";
@@ -1336,6 +1650,18 @@ document.addEventListener("DOMContentLoaded", () => {
           tempEl.textContent = `${airTxt}${seaTxt}`;
         }
         if (waveEl) waveEl.textContent = waveHeight !== null && !Number.isNaN(waveHeight) ? `${waveHeight.toFixed(2)} m` : "Kıyı dışı / Veri yok";
+        if (currentEl) {
+          currentEl.textContent = hybridCurrent ? `${hybridCurrent.velocityKmh.toFixed(1)} km/s (${hybridCurrent.velocityKnots.toFixed(1)} kt)` : "Veri yok";
+        }
+        if (currentSourceEl) {
+          currentSourceEl.textContent = hybridCurrent ? hybridCurrent.sourceLabel : "Veri alınamadı";
+          currentSourceEl.className = `lrf-spec-card__source ${hybridCurrent ? (hybridCurrent.source === "live" ? "lrf-spec-card__source--live" : "lrf-spec-card__source--estimated") : ""}`.trim();
+        }
+        if (currentDirEl) {
+          currentDirEl.textContent = hybridCurrent && hybridCurrent.directionDeg !== null ? `${getCompassDirection(hybridCurrent.directionDeg)} (${Math.round(hybridCurrent.directionDeg)}°)` : "--";
+        }
+        updateDayLureColorUI(label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(weatherCode) ? weatherCode : null, !Number.isNaN(isDayFlag) ? isDayFlag : 1, waveHeight, !Number.isNaN(uvIndex) ? uvIndex : null);
+        updateMoonLureColorUI(lat, lon, label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(isDayFlag) ? isDayFlag : 0);
 
         const pressureStripEl = document.getElementById("lrfPressureStrip");
         const pressureValEl = document.getElementById("lrfMetricPressure");
@@ -1443,10 +1769,18 @@ document.addEventListener("DOMContentLoaded", () => {
           waveHeight: hasWave ? waveHeight : null,
           seaTemp: seaTemp !== null && !Number.isNaN(seaTemp) ? seaTemp : null,
           currentVelocity: currentVelocity !== null && !Number.isNaN(currentVelocity) ? currentVelocity : null,
+          currentKmh: hybridCurrent ? hybridCurrent.velocityKmh : null,
+          currentKnots: hybridCurrent ? hybridCurrent.velocityKnots : null,
+          currentDir: hybridCurrent ? hybridCurrent.directionDeg : null,
+          currentSource: hybridCurrent ? hybridCurrent.source : null,
+          currentSourceLabel: hybridCurrent ? hybridCurrent.sourceLabel : null,
+          isChannel: hybridCurrent ? hybridCurrent.isChannel : false,
+          pressureDiff: pressureDiff !== null && !Number.isNaN(pressureDiff) ? pressureDiff : null,
+          currentPressure: !Number.isNaN(currentPressure) ? currentPressure : null,
           active: true,
         };
 
-        const condScore = computeLrfConditionScore(windSpeed, hasWave ? waveHeight : null, pressureDiff, currentPressure, temp);
+        const condScore = computeLrfConditionScore(windSpeed, hasWave ? waveHeight : null, pressureDiff, currentPressure, temp, currentVelocity);
         if (scoreStripEl && scoreValueEl && condScore === null) {
           scoreStripEl.classList.remove("lrf-score-strip--high", "lrf-score-strip--mid", "lrf-score-strip--low");
           scoreStripEl.classList.add("lrf-score-strip--neutral");
@@ -1473,6 +1807,9 @@ document.addEventListener("DOMContentLoaded", () => {
           if (hasWave) {
             if (waveHeight >= 0.9) issues.push(`yüksek dalga (${waveHeight.toFixed(2)} m)`);
             else if (waveHeight >= 0.45) issues.push(`dalgalı deniz (${waveHeight.toFixed(2)} m)`);
+          }
+          if (currentVelocity !== null && currentVelocity >= 0.7) {
+            issues.push(`güçlü akıntı (${(currentVelocity * 3.6).toFixed(1)} km/s)`);
           }
           if (typeof pressureDiff === "number" && !Number.isNaN(pressureDiff)) {
             if (pressureDiff < -3.5) issues.push(`sert basınç düşüşü (${pressureDiff.toFixed(1)} hPa)`);
@@ -1556,13 +1893,28 @@ document.addEventListener("DOMContentLoaded", () => {
           } catch {}
         }
 
-        const advice = buildLrfTackleAdvice(windSpeed, hasWave ? waveHeight : null);
-        if (adviceBadgeEl) {
-          adviceBadgeEl.className = advice.badgeClass;
-          adviceBadgeEl.textContent = advice.badge;
-        }
-        if (adviceTitleEl) adviceTitleEl.textContent = advice.title;
-        if (adviceTextEl) adviceTextEl.textContent = advice.desc;
+        const refreshSpotAdvice = () => {
+          const lc = window.lrfLiveSpotConditions;
+          if (!lc || !lc.active) return;
+          const activeDepth = spotDepthSelectEl ? spotDepthSelectEl.value : "mid";
+          const advice = buildLrfTackleAdvice(lc.windSpeed, lc.waveHeight, {
+            currentVelocity: lc.currentVelocity,
+            currentSourceLabel: lc.currentSourceLabel,
+            isChannel: lc.isChannel,
+            depth: activeDepth,
+            pressureDiff: lc.pressureDiff,
+            seaTemp: lc.seaTemp,
+            windDir: lc.windDir,
+          });
+          if (adviceBadgeEl) {
+            adviceBadgeEl.className = advice.badgeClass;
+            adviceBadgeEl.textContent = advice.badge;
+          }
+          if (adviceTitleEl) adviceTitleEl.textContent = advice.title;
+          if (adviceTextEl) adviceTextEl.textContent = advice.desc;
+        };
+        window.lrfRefreshSpotAdvice = refreshSpotAdvice;
+        refreshSpotAdvice();
 
         const updatedTime = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
         spotStatusEl.textContent = `${label} analizi güncellendi (${updatedTime})`;
@@ -1605,6 +1957,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (hasLiveSpotTool) {
       window.lrfFetchSpotAnalysis = fetchSpotAnalysis;
+    }
+
+    if (spotDepthSelectEl) {
+      spotDepthSelectEl.addEventListener("change", () => {
+        const calcDepthEl = document.getElementById("lrfLureDepth");
+        if (calcDepthEl && calcDepthEl.value !== spotDepthSelectEl.value) {
+          calcDepthEl.value = spotDepthSelectEl.value;
+          calcDepthEl.dispatchEvent(new Event("change"));
+        }
+        if (typeof window.lrfRefreshSpotAdvice === "function") {
+          window.lrfRefreshSpotAdvice();
+        }
+      });
     }
 
     if (fetchSpotBtn && spotStatusEl) {
@@ -3229,7 +3594,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const resWeight = document.getElementById("lrfResWeight");
     const resLureType = document.getElementById("lrfResLureType");
     const resAction = document.getElementById("lrfResAction");
-    const resColor = document.getElementById("lrfResColor");
+    const resZone = document.getElementById("lrfResZone");
 
     const ROD_RANGES = {
       5: { min: 0.5, max: 5 },
@@ -3245,7 +3610,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maxTotal: 3.8,
         lure: "Round / Dart Jig Head + 4–5 cm Kokulu Silikon",
         action: "Düz Sarım + Kısa Duraklatma (Stop & Go)",
-        color: "Pembe, Beyaz-Simli, UV Şeffaf",
+        zone: "Orta Su – Yüzey Altı (2–5 sn sayarak tara)",
       },
       iskorpit: {
         siliconeWeight: 0.7,
@@ -3253,7 +3618,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maxTotal: 5.0,
         lure: "Stand-up / Round Jig Head + 5–7 cm Kerevit/Kurt",
         action: "Dip Zıplatma (Bottom Bouncing) & Bekleme",
-        color: "Turuncu, Kırmızı, Glow Yeşil",
+        zone: "Tam Dip (Kaya araları & zemin teması şart)",
       },
       eskina: {
         siliconeWeight: 0.6,
@@ -3261,7 +3626,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maxTotal: 4.6,
         lure: "Round / Cheburashka + 5–6 cm Kokulu Kurt/Karides",
         action: "Çok Yavaş Dip Sürtme & Deadstick",
-        color: "Koyu Mor, Kahverengi, Glow Pembe",
+        zone: "Dip – Kaya Önü (Zeminin 10–30 cm üstü)",
       },
       mirmir: {
         siliconeWeight: 0.4,
@@ -3269,7 +3634,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maxTotal: 4.0,
         lure: "Round / Carolina Rig + 4–5 cm İnce Kurt Silikon",
         action: "Kum Zeminde Yavaş Sürtme & Kısa Titretme",
-        color: "Doğal Kum, Kırmızı, Pembe",
+        zone: "Tam Dip (Kum zemin üstü kesintisiz temas)",
       },
       levrek: {
         siliconeWeight: 0,
@@ -3278,7 +3643,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maxTotal: 8.0,
         lure: "Sinking Minnow (5–7 cm) veya Dart Jig Head + Shad",
         action: "Twitching / Darting veya Su Üstü WTD",
-        color: "Doğal Sardalya, İnci Beyazı, Limon",
+        zone: "Yüzey Altı – Orta Su (0.5–2 m kıyı bandı)",
       },
       lufer: {
         siliconeWeight: 0,
@@ -3287,7 +3652,7 @@ document.addEventListener("DOMContentLoaded", () => {
         maxTotal: 9.0,
         lure: "Mikro Metal Jig veya Hızlı Batan Minnow",
         action: "Hızlı Sarım + Sert Jerking (Micro Jigging)",
-        color: "Zebra Glow, Gümüş-Mavi, Pembe-Gümüş",
+        zone: "Orta Su – Üst Katman (hızlı geçiş bandı)",
       },
     };
 
@@ -3295,10 +3660,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!rodSelect || !fishSelect || !depthSelect || !windSelect) return;
       const rodRange = ROD_RANGES[rodSelect.value] || { min: 0.6, max: Number(rodSelect.value) || 8 };
       const profile = FISH_PROFILES[fishSelect.value] || FISH_PROFILES.istavrit;
+      const liveCond = window.lrfLiveSpotConditions;
+      const hasLiveEnv = Boolean(window.lrfUseLiveWindForSink && liveCond && liveCond.active);
 
-      let baseW = depthSelect.value === "shallow" ? 1.3 : depthSelect.value === "mid" ? 2.1 : 3.2;
+      // 4 Boyutlu Fiziksel Gramaj: Derinlik + Rüzgar + Canlı/Hibrit Akıntı + Hedef Balık
+      let baseW = depthSelect.value === "shallow" ? 1.3 : depthSelect.value === "mid" ? 2.1 : depthSelect.value === "deep" ? 3.2 : 4.3;
       if (windSelect.value === "light") baseW += 0.5;
       if (windSelect.value === "strong") baseW += 1.3;
+      if (hasLiveEnv && typeof liveCond.currentVelocity === "number" && !Number.isNaN(liveCond.currentVelocity)) {
+        if (liveCond.currentVelocity >= 1.0) baseW += 0.85;
+        else if (liveCond.currentVelocity >= 0.6) baseW += 0.5;
+        else if (liveCond.currentVelocity >= 0.35) baseW += 0.25;
+      }
       if (fishSelect.value === "levrek") baseW += 1.2;
       if (fishSelect.value === "lufer") baseW += 2.4;
 
@@ -3330,13 +3703,60 @@ document.addEventListener("DOMContentLoaded", () => {
         lureText = "Hafif Dart Jig Head + Shad veya 3–5 gr Mikro Minnow";
       }
       if (resLureType) resLureType.textContent = lureText;
-      if (resAction) resAction.textContent = profile.action;
-      if (resColor) resColor.textContent = profile.color;
+
+      // Biyolojik Aksiyon Katmanı: Basınç trendi & deniz suyu sıcaklığı aksiyon temposunu günceller
+      let actionText = profile.action;
+      if (liveCond && liveCond.active) {
+        const bioTags = [];
+        if (typeof liveCond.pressureDiff === "number" && !Number.isNaN(liveCond.pressureDiff)) {
+          if (liveCond.pressureDiff <= -1.5) bioTags.push("Basınç düşüyor: aktif/agresif tempo");
+          else if (liveCond.pressureDiff >= 1.5) bioTags.push("Basınç yükseliyor: yavaş dip & Deadstick");
+        }
+        if (typeof liveCond.seaTemp === "number" && !Number.isNaN(liveCond.seaTemp)) {
+          if (liveCond.seaTemp < 13) bioTags.push("Soğuk su: ağır çekim");
+          else if (liveCond.seaTemp >= 22) bioTags.push("Ilık su: canlı aksiyon");
+        }
+        if (bioTags.length > 0) {
+          actionText = `${profile.action} • ${bioTags.join(" / ")}`;
+        }
+      }
+      if (resAction) resAction.textContent = actionText;
+      let zoneText = profile.zone;
+      const pDiff = liveCond && liveCond.active && typeof liveCond.pressureDiff === "number" && !Number.isNaN(liveCond.pressureDiff) ? liveCond.pressureDiff : null;
+      const sTemp = liveCond && liveCond.active && typeof liveCond.seaTemp === "number" && !Number.isNaN(liveCond.seaTemp) ? liveCond.seaTemp : null;
+      const fishKey = fishSelect.value;
+
+      if (fishKey === "istavrit") {
+        if ((pDiff !== null && pDiff >= 1.5) || (sTemp !== null && sTemp < 13)) {
+          zoneText = "Alt Orta Su – Dibe Yakın (baskı/soğuk su: sürü dibe çöker)";
+        } else if (pDiff !== null && pDiff <= -1.5) {
+          zoneText = "Üst Orta Su – Yüzey Altı (aktif beslenme, 1–3 sn say)";
+        }
+      } else if (fishKey === "eskina") {
+        if (pDiff !== null && pDiff >= 1.5) {
+          zoneText = "Tam Dip & Kovuk Önü (basınç yüksek: yemi zeminde beklet)";
+        }
+      } else if (fishKey === "levrek") {
+        if ((pDiff !== null && pDiff >= 1.5) || (sTemp !== null && sTemp < 13)) {
+          zoneText = "Orta Alt Su – Kıyı Çukurları (yavaş dip tarama)";
+        } else if (pDiff !== null && pDiff <= -1.5) {
+          zoneText = "Su Üstü & Yüzey Altı (aktif avlanma, WTD / sığ dalar)";
+        } else if (depthSelect.value === "shallow") {
+          zoneText = "Su Üstü & Sığ Kıyı Bandı (0.3–1 m)";
+        }
+      } else if (fishKey === "lufer") {
+        if (pDiff !== null && pDiff >= 1.5) {
+          zoneText = "Orta – Alt Su (dibe yakın hızlı çıkış)";
+        } else if (pDiff !== null && pDiff <= -1.5) {
+          zoneText = "Üst Orta Su – Yüzey Altı (agresif sürü takibi)";
+        }
+      }
+      if (resZone) resZone.textContent = zoneText;
 
       const resSinkTime = document.getElementById("lrfResSinkTime");
       if (resSinkTime) {
         const avgWeight = (totalMin + totalMax) / 2;
-        const depthMeters = depthSelect.value === "shallow" ? 1.8 : depthSelect.value === "mid" ? 3.8 : 6.5;
+        const depthMeters = depthSelect.value === "shallow" ? 1.8 : depthSelect.value === "mid" ? 3.8 : depthSelect.value === "deep" ? 7.0 : 11.5;
 
         // Taban batış hızı (m/sn): metal jig, plastik maket (sinking minnow) ve silikon + jig head ayrı modellenir
         const sinkType = profile.sinkType || "soft";
@@ -3346,18 +3766,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const peVal = peSelect ? Number(peSelect.value) : 0.3;
         const peDragFactor = peVal >= 0.8 ? 1.18 : peVal >= 0.6 ? 1.12 : peVal >= 0.4 ? 1.06 : peVal === 0.2 ? 0.96 : 1.0;
 
-        const depthTag = depthSelect.value === "shallow" ? "~1.8m sığ" : depthSelect.value === "mid" ? "~3.8m orta" : "~6.5m derin";
+        const depthTag = depthSelect.value === "shallow" ? "~1.8m sığ" : depthSelect.value === "mid" ? "~3.8m orta" : depthSelect.value === "deep" ? "~7m derin" : "~11.5m çok derin";
 
-        // Canlı hava paneli aktifse ve kullanıcı rüzgarı manuel değiştirmediyse canlı rüzgar/dalga verisini kullan
+        // Canlı/hibrit rüzgar, dalga ve akıntı direnci + sürüklenme mesafesi
         let envDragFactor = 1.0;
+        let effectiveCurrentMs = windSelect.value === "calm" ? 0.12 : windSelect.value === "strong" ? 0.65 : 0.3;
         let sourceTag = depthTag;
-        const liveCond = window.lrfLiveSpotConditions;
-        if (window.lrfUseLiveWindForSink && liveCond && liveCond.active && liveCond.windSpeed !== null) {
+        if (hasLiveEnv && liveCond.windSpeed !== null) {
           const wSpd = liveCond.windSpeed;
           const hasLiveWave = liveCond.waveHeight !== null && !Number.isNaN(liveCond.waveHeight);
           const wHgt = hasLiveWave ? liveCond.waveHeight : 0;
-          envDragFactor = 1 + Math.min(0.38, wSpd * 0.008 + wHgt * 0.14);
-          sourceTag = `${depthTag} • ${hasLiveWave ? "canlı rüzgar/dalga" : "canlı rüzgar"}`;
+          const hasLiveCur = liveCond.currentVelocity !== null && !Number.isNaN(liveCond.currentVelocity);
+          if (hasLiveCur) effectiveCurrentMs = liveCond.currentVelocity;
+          envDragFactor = 1 + Math.min(0.48, wSpd * 0.008 + wHgt * 0.14 + (hasLiveCur ? effectiveCurrentMs * 0.16 : 0));
+          sourceTag = `${depthTag} • ${hasLiveCur ? (liveCond.isChannel ? "kanal akıntısı" : "canlı akıntı") : hasLiveWave ? "canlı rüzgar/dalga" : "canlı rüzgar"}`;
         } else {
           envDragFactor = windSelect.value === "calm" ? 0.96 : windSelect.value === "strong" ? 1.24 : 1.08;
         }
@@ -3365,13 +3787,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const rawSec = (depthMeters / baseSpeed) * peDragFactor * envDragFactor;
         const minSec = Math.max(2, Math.round(rawSec * 0.88));
         const maxSec = Math.max(minSec + 1, Math.round(rawSec * 1.14));
-        resSinkTime.textContent = `~${minSec} – ${maxSec} sn (${sourceTag})`;
+        const driftMeters = Math.max(0.4, effectiveCurrentMs * rawSec * 0.72);
+        resSinkTime.textContent = `~${minSec} – ${maxSec} sn • ~${driftMeters.toFixed(1)} m sürüklenme (${sourceTag})`;
       }
     };
 
     if (rodSelect && fishSelect && depthSelect && windSelect) {
       window.lrfRefreshSinkTime = updateLureCalc;
-      [rodSelect, fishSelect, depthSelect].forEach((el) => el.addEventListener("change", updateLureCalc));
+      [rodSelect, fishSelect].forEach((el) => el.addEventListener("change", updateLureCalc));
+      depthSelect.addEventListener("change", () => {
+        const spotDepthEl = document.getElementById("lrfSpotDepthSelect");
+        if (spotDepthEl && spotDepthEl.value !== depthSelect.value) {
+          spotDepthEl.value = depthSelect.value;
+          if (typeof window.lrfRefreshSpotAdvice === "function") {
+            window.lrfRefreshSpotAdvice();
+          }
+        }
+        updateLureCalc();
+      });
       windSelect.addEventListener("change", (ev) => {
         if (ev && ev.isTrusted) {
           window.lrfUseLiveWindForSink = false;
@@ -3766,9 +4199,9 @@ document.addEventListener("DOMContentLoaded", () => {
           lureTipEl.innerHTML = "<strong>Takılma Uyarısı:</strong> Sığ suda rüzgar yüzünden gramajı artırmak sahteyi dibe erken oturtur; Dart jig head ile hızlı topla veya yüzen (floating) maket/su üstü dene.";
         } else if (depth === "shallow" && fish === "mirmir") {
           lureTipEl.innerHTML = '<strong>Zemin Güvenliği:</strong> Sığ kumlukta dip tararken trakonya/varsam ihtimaline karşı balığı asla çıplak elle tutma (<a href="#zehirli-baliklar">İlk Yardım</a>).';
-        } else if (rod === 5 && wind === "strong" && depth === "deep") {
+        } else if (rod === 5 && wind === "strong" && (depth === "deep" || depth === "xdeep")) {
           lureTipEl.innerHTML = "<strong>Kamış Limiti:</strong> 0.5–5 gr XUL kamış sert rüzgarlı derin merada üst sınırına yaklaşır; 3–4 gr mikro metal jig ile daha temiz erim alırsın.";
-        } else if (depth === "deep" && (fish === "istavrit" || fish === "levrek")) {
+        } else if ((depth === "deep" || depth === "xdeep") && (fish === "istavrit" || fish === "levrek")) {
           lureTipEl.innerHTML = "<strong>Derinlik İpucu:</strong> Derin kıyılarda balık her zaman dipte olmaz; önce 3–5 saniye sayarak orta suyu (pelajik) tara, vuruş yoksa kademeli dibe in.";
         } else if (fish === "iskorpit" || fish === "eskina") {
           lureTipEl.innerHTML = '<strong>Dip Stratejisi:</strong> Taş arası vuruşlarda tasmayı geciktirme; iskorpit dikenlerine karşı maşa kullan (<a href="#zehirli-baliklar">Zehirli Balıklar</a>).';
@@ -4062,6 +4495,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!profile.isInland) {
           if (terrainSelect) terrainSelect.value = profile.terrain;
           if (depthSelect) depthSelect.value = profile.depth;
+          const spotDepthEl = document.getElementById("lrfSpotDepthSelect");
+          if (spotDepthEl && spotDepthEl.value !== profile.depth) {
+            spotDepthEl.value = profile.depth;
+            if (typeof window.lrfRefreshSpotAdvice === "function") {
+              window.lrfRefreshSpotAdvice();
+            }
+          }
         }
         if (windSelect && windLevel) {
           windSelect.value = windLevel;
@@ -4089,6 +4529,10 @@ document.addEventListener("DOMContentLoaded", () => {
           ];
           if (cond && cond.active && cond.windSpeed !== null) {
             pills.push({ txt: `Rüzgar: ${cond.windSpeed.toFixed(1)} km/s`, cls: "" });
+          }
+          if (cond && cond.active && cond.currentKmh !== null && cond.currentKmh !== undefined) {
+            const curTag = cond.currentSource === "live" ? "Canlı" : cond.isChannel ? "Kanal Tahmini" : "Tahmini";
+            pills.push({ txt: `Akıntı: ${cond.currentKmh.toFixed(1)} km/s (${curTag})`, cls: "lrf-calc-terrain-pill--teal" });
           }
           if (cond && cond.active && cond.seaTemp !== null) {
             pills.push({ txt: `Su: ${cond.seaTemp.toFixed(1)} °C`, cls: "lrf-calc-terrain-pill--cyan" });

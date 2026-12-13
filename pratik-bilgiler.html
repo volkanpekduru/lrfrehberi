@@ -15,7 +15,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=15" media="all" />
+    <link rel="stylesheet" href="assets/css/style.css?v=21" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/pratik-bilgiler.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -98,7 +98,7 @@
               "@id": "https://www.lrfrehberi.com/pratik-bilgiler.html"
             },
             "datePublished": "2026-11-25",
-            "dateModified": "2026-12-12"
+            "dateModified": "2026-12-14"
           },
           {
             "@type": "FAQPage",
@@ -256,7 +256,7 @@
 
           <div class="lrf-premium-info-card__content">
             <h3 class="lrf-premium-info-card__title">Anlık Hava &amp; Deniz Paneli + LRF Takım Tavsiyesi</h3>
-            <p class="lrf-premium-info-card__desc">Bulunduğun kıyının veya seçtiğin şehrin anlık rüzgar hızı, yönü, hava sıcaklığı ve dalga yüksekliği Open-Meteo üzerinden çekilir; takım gramajı ve atış tavsiyesi otomatik hesaplanır.</p>
+            <p class="lrf-premium-info-card__desc">Bulunduğun kıyının veya seçtiğin şehrin anlık rüzgar, dalga, deniz suyu sıcaklığı, 6 saatlik basınç trendi ve hibrit deniz akıntısı verileri Open-Meteo üzerinden işlenir; mera derinliğine göre ideal jig head gramajı ve aksiyon tavsiyesi otomatik hesaplanır.</p>
 
             <div class="lrf-tool-actions">
               <div class="lrf-tool-controls">
@@ -316,7 +316,7 @@
               <p id="lrfSpotStatus" class="lrf-tool-status" role="status" aria-live="polite">Analiz için konumunu çek, haritadan kıyı noktası seç veya listeden bir kıyı şehri belirle. Sayfa açılışında konum izni istenmez.</p>
             </div>
 
-            <div id="lrfSpotMetrics" class="lrf-spec-grid lrf-tool-metrics" aria-live="polite">
+            <div id="lrfSpotMetrics" class="lrf-spec-grid lrf-tool-metrics lrf-tool-metrics--6" aria-live="polite">
               <div class="lrf-spec-card">
                 <span class="lrf-spec-card__label">Rüzgar Hızı</span>
                 <span class="lrf-spec-card__value" id="lrfMetricWindSpeed">-- km/s</span>
@@ -326,12 +326,21 @@
                 <span class="lrf-spec-card__value" id="lrfMetricWindDir">--</span>
               </div>
               <div class="lrf-spec-card">
-                <span class="lrf-spec-card__label">Hava Sıcaklığı</span>
+                <span class="lrf-spec-card__label">Hava &amp; Su Sıcaklığı</span>
                 <span class="lrf-spec-card__value" id="lrfMetricTemp">-- °C</span>
               </div>
               <div class="lrf-spec-card">
                 <span class="lrf-spec-card__label">Dalga Yüksekliği</span>
                 <span class="lrf-spec-card__value" id="lrfMetricWave">-- m</span>
+              </div>
+              <div class="lrf-spec-card">
+                <span class="lrf-spec-card__label">Deniz Akıntısı</span>
+                <span class="lrf-spec-card__value" id="lrfMetricCurrent">-- km/s</span>
+                <span class="lrf-spec-card__source" id="lrfMetricCurrentSource">Veri bekleniyor</span>
+              </div>
+              <div class="lrf-spec-card">
+                <span class="lrf-spec-card__label">Akıntı Yönü</span>
+                <span class="lrf-spec-card__value" id="lrfMetricCurrentDir">--</span>
               </div>
             </div>
 
@@ -360,9 +369,18 @@
             </div>
 
             <div id="lrfSpotAdvice" class="lrf-tool-advice" aria-live="polite">
+              <div class="lrf-spot-depth-bar">
+                <label for="lrfSpotDepthSelect" class="lrf-spot-depth-bar__label">Mera Derinliği:</label>
+                <select id="lrfSpotDepthSelect" class="lrf-spot-depth-bar__select" aria-label="Mera derinliği çarpanı seç">
+                  <option value="shallow">Sığ Kıyı (0–2 m)</option>
+                  <option value="mid" selected>Orta Derinlik (2–5 m)</option>
+                  <option value="deep">Derin İskele / Kanal (5–10 m)</option>
+                  <option value="xdeep">Derin Su (10 m+)</option>
+                </select>
+              </div>
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm" id="lrfAdviceBadge">Takım Sihirbazı Hazır</span>
               <p id="lrfAdviceTitle" class="lrf-tool-advice__title">Mera verisi bekleniyor</p>
-              <p id="lrfAdviceText" class="lrf-tool-advice__desc">Konum veya şehir analizi tamamlandığında rüzgar ve dalga şiddetine göre ideal jig head gramajı, mikro metal jig aralığı ve atış açısı tavsiyesi burada görünecektir.</p>
+              <p id="lrfAdviceText" class="lrf-tool-advice__desc">Konum veya şehir analizi tamamlandığında rüzgar, dalga, akıntı ve mera derinliğine göre ideal jig head gramajı, mikro metal jig aralığı ve basınç/su sıcaklığına uygun aksiyon tavsiyesi burada görünecektir.</p>
               <a href="#hizli-hesaplayicilar" id="lrfSyncJumpLink" class="lrf-sync-jump-link" hidden>Takım &amp; Sahte Hesaplayıcıları bu meraya göre güncellendi — İncele &darr;</a>
             </div>
           </div>
@@ -370,44 +388,74 @@
       </section>
 
       <!-- ==========================================================================
-           🏆 BÖLÜM 2: CANLI AY EVRESİ & GECE SAHTE RENGİ REHBERİ (#ay-evresi)
+           🏆 BÖLÜM 2: CANLI GÜNDÜZ & GECE SAHTE RENGİ REHBERİ (#ay-evresi)
            ========================================================================== -->
       <section class="lrf-premium-section" id="ay-evresi" tabindex="-1" aria-labelledby="ay-evresi-title">
         <div class="lrf-section-podyum-header">
           <div class="lrf-section-podyum-header__badge-row">
             <div class="lrf-section-podyum-header__icon-box lrf-section-podyum-header__icon-box--purple">
-              <i data-lucide="moon" aria-hidden="true"></i>
+              <i data-lucide="sun" aria-hidden="true"></i>
             </div>
-            <span class="lrf-badge lrf-badge--purple">Araç 2 • Ay Evresi</span>
+            <span class="lrf-badge lrf-badge--purple">Araç 2 • Gündüz &amp; Gece Rengi</span>
           </div>
-          <h2 id="ay-evresi-title" class="lrf-podyum-title">Canlı Ay Evresi &amp; Gece Sahte Rengi Rehberi</h2>
-          <p class="lrf-podyum-desc">Saf astronomik sinodik döngü formülüyle cihazında anlık olarak hesaplanır; gece avında su altı ışık seviyesine göre Glow/UV veya Koyu Siluet stratejisini belirler.</p>
+          <h2 id="ay-evresi-title" class="lrf-podyum-title">Canlı Gündüz &amp; Gece Sahte Rengi Rehberi</h2>
+          <p class="lrf-podyum-desc">Gündüz avında seçtiğin meranın anlık bulutluluk ve dalga verisine göre, gece avında ise astronomik ay evresi doluluğuna göre en yüksek kontrastı veren silikon ve maket renklerini otomatik belirler.</p>
         </div>
 
-        <!-- PANEL 1B: AY EVRESİ & GECE RENGİ HESAPLAYICISI -->
+        <!-- PANEL 1A-2: CANLI GÜNDÜZ SAHTE & RENK STRATEJİSİ (SADECE CANLI VERİYLE DOLAR) -->
+        <div class="lrf-premium-info-card lrf-premium-info-card--orange lrf-tool-card">
+          <div class="lrf-premium-info-card__icon-wrap">
+            <i data-lucide="sun" aria-hidden="true"></i>
+          </div>
+
+          <div class="lrf-premium-info-card__content">
+            <h3 class="lrf-premium-info-card__title">Canlı Gündüz Sahte &amp; Renk Stratejisi</h3>
+            <p class="lrf-premium-info-card__desc">Sabit metin yerine seçtiğin meranın o dakikadaki UV indeksi, bulutluluk yüzdesi ve dalga bulanıklığı canlı çekilir; gündüz saatlerinde anlık su içi ışığa göre en verimli sahte renkleri hesaplanır.</p>
+
+            <div class="lrf-moon-dashboard" aria-live="polite">
+              <div class="lrf-moon-badge-wrap lrf-day-badge-wrap">
+                <span id="lrfDayEmoji" class="lrf-moon-emoji" aria-hidden="true">☀️</span>
+                <div class="lrf-moon-meta">
+                  <span id="lrfDaySpotLabel" class="lrf-spec-card__label">Canlı Mera Bekleniyor</span>
+                  <strong id="lrfDaySkyName" class="lrf-moon-name">Mera Seçilmedi</strong>
+                  <span id="lrfDayCloudBadge" class="lrf-badge lrf-badge--orange lrf-badge--sm">UV -- • Bulut %--</span>
+                </div>
+              </div>
+
+              <div class="lrf-tool-advice lrf-tool-advice--orange">
+                <span id="lrfDayStrategyBadge" class="lrf-badge lrf-badge--orange lrf-badge--sm">Canlı Veri Bekleniyor</span>
+                <p id="lrfDayColorTitle" class="lrf-tool-advice__title">Anlık Gündüz Analizi İçin Mera Seçin</p>
+                <p id="lrfDayColorDesc" class="lrf-tool-advice__desc">Bu kart hazır/statik öneri basmaz; yalnızca yukarıdaki <a href="#canli-mera" class="lrf-inline-link">Canlı Mera Analizi</a> bölümünden konum veya kıyı şehri seçildiğinde o anın UV, bulutluluk ve dalga verisiyle açılır (gece saatlerinde otomatik uyku moduna geçer).</p>
+                <div id="lrfDayColorTags" class="lrf-moon-tags"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 1B: CANLI AY EVRESİ, UFUK AÇISI & GECE RENGİ HESAPLAYICISI -->
         <div class="lrf-premium-info-card lrf-premium-info-card--purple lrf-tool-card">
           <div class="lrf-premium-info-card__icon-wrap">
             <i data-lucide="moon" aria-hidden="true"></i>
           </div>
 
           <div class="lrf-premium-info-card__content">
-            <h3 class="lrf-premium-info-card__title">Bugünkü Ay Evresi &amp; Gece Silikon Rengi Hesaplayıcısı</h3>
-            <p class="lrf-premium-info-card__desc">Ay ışığının su yüzeyindeki yansımasına göre bu gece en yüksek kontrastı ve vuruş oranını sağlayacak silikon renklerini anında görün.</p>
+            <h3 class="lrf-premium-info-card__title">Canlı Ay Evresi &amp; Efektif Gece Işığı Stratejisi</h3>
+            <p class="lrf-premium-info-card__desc">Sadece takvime bakmaz: seçtiğin koordinatta Ay'ın o an ufuk üstünde mi altında mı olduğunu, doluluk oranını ve canlı bulutluluğu çarparak su yüzeyine düşen gerçek <strong>Efektif Gece Işığı</strong> değerini hesaplar.</p>
 
             <div class="lrf-moon-dashboard" aria-live="polite">
               <div class="lrf-moon-badge-wrap">
-                <span id="lrfMoonEmoji" class="lrf-moon-emoji" aria-hidden="true">🌓</span>
+                <span id="lrfMoonEmoji" class="lrf-moon-emoji" aria-hidden="true">🌙</span>
                 <div class="lrf-moon-meta">
-                  <span id="lrfMoonDate" class="lrf-spec-card__label">Bugün</span>
-                  <strong id="lrfMoonPhaseName" class="lrf-moon-name">Hesaplanıyor...</strong>
-                  <span id="lrfMoonIllum" class="lrf-badge lrf-badge--purple lrf-badge--sm">Doluluk: %--</span>
+                  <span id="lrfMoonDate" class="lrf-spec-card__label">Canlı Mera Bekleniyor</span>
+                  <strong id="lrfMoonPhaseName" class="lrf-moon-name">Mera Seçilmedi</strong>
+                  <span id="lrfMoonIllum" class="lrf-badge lrf-badge--purple lrf-badge--sm">Ay %-- • Efektif Işık %--</span>
                 </div>
               </div>
 
               <div class="lrf-tool-advice lrf-tool-advice--purple">
-                <span id="lrfMoonStrategyBadge" class="lrf-badge lrf-badge--purple lrf-badge--sm">Gece Renk Stratejisi</span>
-                <p id="lrfMoonColorTitle" class="lrf-tool-advice__title">Önerilen Gece Renkleri</p>
-                <p id="lrfMoonColorDesc" class="lrf-tool-advice__desc">Ay evresi verisi yüklendiğinde bu gece için en yüksek kontrastı veren silikon ve jig head renk önerisi otomatik oluşturulur.</p>
+                <span id="lrfMoonStrategyBadge" class="lrf-badge lrf-badge--purple lrf-badge--sm">Canlı Veri Bekleniyor</span>
+                <p id="lrfMoonColorTitle" class="lrf-tool-advice__title">Efektif Gece Işığı İçin Mera Seçin</p>
+                <p id="lrfMoonColorDesc" class="lrf-tool-advice__desc">Bu kart yalnızca takvim verisiyle tahmin yürütmez; yukarıdaki <a href="#canli-mera" class="lrf-inline-link">Canlı Mera Analizi</a> bölümünden konum veya kıyı şehri seçildiğinde Ay'ın ufuk açısı ve canlı bulutlulukla birleşerek açılır (gündüz saatlerinde üstteki gündüz kartına yönlendirir).</p>
                 <div id="lrfMoonColorTags" class="lrf-moon-tags"></div>
               </div>
             </div>
@@ -676,9 +724,10 @@
                 <div class="lrf-calc-field">
                   <label for="lrfLureDepth">Mera Derinliği</label>
                   <select id="lrfLureDepth">
-                    <option value="shallow">Sığ (0 – 2 m)</option>
-                    <option value="mid" selected>Orta (2 – 5 m)</option>
-                    <option value="deep">Derin (5 m+)</option>
+                    <option value="shallow">Sığ Kıyı (0 – 2 m)</option>
+                    <option value="mid" selected>Orta Derinlik (2 – 5 m)</option>
+                    <option value="deep">Derin İskele / Kanal (5 – 10 m)</option>
+                    <option value="xdeep">Derin Su (10 m+)</option>
                   </select>
                 </div>
                 <div class="lrf-calc-field">
@@ -696,7 +745,7 @@
               <div class="lrf-calc-result__row"><span>Toplam Atış Ağırlığı:</span><strong id="lrfResWeight">1.8 – 2.5 gr</strong></div>
               <div class="lrf-calc-result__row"><span>Önerilen Sahte:</span><strong id="lrfResLureType">Round / Dart Jig Head + 4–5 cm Kokulu Silikon</strong></div>
               <div class="lrf-calc-result__row"><span>Aksiyon Stili:</span><strong id="lrfResAction">Düz Sarım + Kısa Duraklatma (Stop &amp; Go)</strong></div>
-              <div class="lrf-calc-result__row"><span>Renk Önerisi:</span><strong id="lrfResColor">Pembe, Beyaz-Simli, UV Şeffaf</strong></div>
+              <div class="lrf-calc-result__row"><span>Hedef Su Katmanı:</span><strong id="lrfResZone">Orta Su – Yüzey Altı (2–5 sn sayarak tara)</strong></div>
               <div class="lrf-calc-result__row"><span>Tahmini Dibe İniş:</span><strong id="lrfResSinkTime">~8 – 11 sn (Orta mera)</strong></div>
             </div>
             <p id="lrfLureFieldTip" class="lrf-calc-inline-tip lrf-calc-inline-tip--teal" aria-live="polite"></p>
@@ -1605,6 +1654,6 @@
     </footer>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.js?v=15" defer></script>
+    <script src="assets/js/main.js?v=21" defer></script>
   </body>
 </html>
