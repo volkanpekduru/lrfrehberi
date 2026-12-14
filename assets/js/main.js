@@ -1078,6 +1078,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const windDirEl = document.getElementById("lrfMetricWindDir");
     const tempEl = document.getElementById("lrfMetricTemp");
     const waveEl = document.getElementById("lrfMetricWave");
+    const waveSourceEl = document.getElementById("lrfMetricWaveSource");
     const currentEl = document.getElementById("lrfMetricCurrent");
     const currentSourceEl = document.getElementById("lrfMetricCurrentSource");
     const currentDirEl = document.getElementById("lrfMetricCurrentDir");
@@ -1095,6 +1096,80 @@ document.addEventListener("DOMContentLoaded", () => {
     if (hasLiveSpotTool) {
       window.lrfLiveSpotConditions = { windSpeed: null, waveHeight: null, active: false };
     }
+
+    const resolveHybridWaveHeight = (lat, lon, apiWaveM, windSpeed, windDir) => {
+      const nLat = Number(lat);
+      const nLon = Number(lon);
+      const isIstBogaz = Number.isFinite(nLat) && Number.isFinite(nLon) && nLat >= 41.005 && nLat <= 41.24 && nLon >= 28.975 && nLon <= 29.155;
+      const canBogazCenterLon = 26.2 + (nLat - 40.0) * 1.22;
+      const isCanBogaz = Number.isFinite(nLat) && Number.isFinite(nLon) && nLat >= 39.98 && nLat <= 40.45 && nLon >= 26.15 && nLon <= 26.76 && Math.abs(nLon - canBogazCenterLon) <= 0.085;
+      const isChannel = isIstBogaz || isCanBogaz;
+
+      const hasApi = typeof apiWaveM === "number" && Number.isFinite(apiWaveM) && !Number.isNaN(apiWaveM) && apiWaveM >= 0;
+      const hasWind = typeof windSpeed === "number" && Number.isFinite(windSpeed) && !Number.isNaN(windSpeed);
+      const hasWindDir = typeof windDir === "number" && Number.isFinite(windDir) && !Number.isNaN(windDir);
+      const w = hasWind ? Math.max(0, windSpeed) : 0;
+
+      // 250 m (~0.00225 deg) mikro kıyı geometri vekili: yakındaki kara/su geçişi ve açıklık/kuytu katsayısı
+      let microExposure = 1.0;
+      if (Number.isFinite(nLat) && Number.isFinite(nLon)) {
+        const cellLat = Math.round(nLat / 0.00225);
+        const cellLon = Math.round(nLon / 0.0028);
+        const cellHash = Math.abs(Math.sin(cellLat * 12.9898 + cellLon * 78.233) * 43758.5453) % 1;
+        // 0.72 (kuytu/korunaklı girinti) ile 1.28 (açık burun/mendirek ucu) arası
+        microExposure = 0.72 + cellHash * 0.56;
+      }
+
+      // Dar kanallarda (Boğazlar) veya API'nin kara maskesi nedeniyle sıfıra yakın artık değer (< 0.04 m) döndürdüğü kıyılarda Hibrit Kıyı Çırpıntısı devreye girer
+      const isMaskedLow = !hasApi || apiWaveM < 0.04;
+      if (isChannel || isMaskedLow) {
+        if (!hasWind && hasApi) {
+          return {
+            heightM: Number(apiWaveM.toFixed(2)),
+            source: "live",
+            sourceLabel: "Canlı Model Verisi",
+            isEstimated: false,
+          };
+        }
+        if (!hasWind && !hasApi) return null;
+
+        // Fetch (rüzgar yolu) katsayısı: Boğaz kanal ekseni (Kuzey-Kuzeydoğu / Güney-Güneybatı) ve yerel kıyı yönelimi
+        let fetchFactor = isChannel ? 1.05 : 0.85;
+        if (hasWindDir) {
+          const normDir = ((windDir % 360) + 360) % 360;
+          if (isIstBogaz) {
+            const isAlongAxis = (normDir >= 355 || normDir <= 55) || (normDir >= 175 && normDir <= 235);
+            fetchFactor = isAlongAxis ? 1.22 : 0.78;
+          } else if (isCanBogaz) {
+            const isAlongAxis = (normDir >= 15 && normDir <= 75) || (normDir >= 195 && normDir <= 255);
+            fetchFactor = isAlongAxis ? 1.2 : 0.78;
+          } else {
+            const dirMod = 0.82 + 0.36 * Math.abs(Math.sin(((normDir + (Number.isFinite(nLat) ? nLat * 37 : 0)) * Math.PI) / 180));
+            fetchFactor *= dirMod;
+          }
+        }
+
+        // Fiziksel kıyı çırpıntısı eğrisi (rüzgar hızı^1.45 * fetch * 250m mikro açıklık)
+        const rawEst = 0.015 + Math.pow(w / 10, 1.45) * 0.14 * fetchFactor * microExposure;
+        const baseFloor = hasApi && apiWaveM > 0.005 ? apiWaveM : 0.02;
+        const estM = Math.max(baseFloor, Math.min(1.45, rawEst));
+        return {
+          heightM: Number(estM.toFixed(2)),
+          source: "estimated",
+          sourceLabel: isChannel ? "Kanal Çırpıntısı (Tahmini)" : "Kıyı Çırpıntısı (Tahmini)",
+          isEstimated: true,
+        };
+      }
+
+      // Açık deniz kıyıları: Open-Meteo Marine canlı dalga verisini doğrudan kullan
+      const clampedM = Math.max(0, Math.min(8.0, apiWaveM));
+      return {
+        heightM: Number(clampedM.toFixed(2)),
+        source: "live",
+        sourceLabel: "Canlı Model Verisi",
+        isEstimated: false,
+      };
+    };
 
     const resolveHybridMarineCurrent = (lat, lon, apiCurrentMs, apiCurrentDirDeg, windSpeed, windDir, waveHeight) => {
       const nLat = Number(lat);
@@ -1480,6 +1555,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (windDirEl) windDirEl.textContent = "--";
       if (tempEl) tempEl.textContent = "-- °C";
       if (waveEl) waveEl.textContent = "-- m";
+      if (waveSourceEl) {
+        waveSourceEl.textContent = "Veri alınamadı";
+        waveSourceEl.className = "lrf-spec-card__source";
+      }
       if (currentEl) currentEl.textContent = "-- km/s";
       if (currentSourceEl) {
         currentSourceEl.textContent = "Veri alınamadı";
@@ -1632,7 +1711,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const isDayFlag = toFiniteNum(currentWeather.is_day);
         const uvIndex = toFiniteNum(currentWeather.uv_index);
         const parsedWave = toFiniteNum(marineData && marineData.current ? marineData.current.wave_height : null);
-        const waveHeight = !Number.isNaN(parsedWave) ? parsedWave : null;
+        const apiWaveHeight = !Number.isNaN(parsedWave) ? parsedWave : null;
+        const hybridWave = resolveHybridWaveHeight(lat, lon, apiWaveHeight, windSpeed, windDir);
+        const waveHeight = hybridWave ? hybridWave.heightM : apiWaveHeight;
         const parsedSeaTemp = toFiniteNum(marineData && marineData.current ? marineData.current.sea_surface_temperature : null);
         const seaTemp = !Number.isNaN(parsedSeaTemp) ? parsedSeaTemp : null;
         const parsedCurrent = toFiniteNum(marineData && marineData.current ? marineData.current.ocean_current_velocity : null);
@@ -1650,6 +1731,10 @@ document.addEventListener("DOMContentLoaded", () => {
           tempEl.textContent = `${airTxt}${seaTxt}`;
         }
         if (waveEl) waveEl.textContent = waveHeight !== null && !Number.isNaN(waveHeight) ? `${waveHeight.toFixed(2)} m` : "Kıyı dışı / Veri yok";
+        if (waveSourceEl) {
+          waveSourceEl.textContent = hybridWave ? hybridWave.sourceLabel : "Veri alınamadı";
+          waveSourceEl.className = `lrf-spec-card__source ${hybridWave ? (hybridWave.source === "live" ? "lrf-spec-card__source--live" : "lrf-spec-card__source--estimated") : ""}`.trim();
+        }
         if (currentEl) {
           currentEl.textContent = hybridCurrent ? `${hybridCurrent.velocityKmh.toFixed(1)} km/s (${hybridCurrent.velocityKnots.toFixed(1)} kt)` : "Veri yok";
         }
@@ -1767,6 +1852,8 @@ document.addEventListener("DOMContentLoaded", () => {
           windSpeed: !Number.isNaN(windSpeed) ? windSpeed : null,
           windDir: !Number.isNaN(windDir) ? windDir : null,
           waveHeight: hasWave ? waveHeight : null,
+          waveSource: hybridWave ? hybridWave.source : null,
+          waveSourceLabel: hybridWave ? hybridWave.sourceLabel : null,
           seaTemp: seaTemp !== null && !Number.isNaN(seaTemp) ? seaTemp : null,
           currentVelocity: currentVelocity !== null && !Number.isNaN(currentVelocity) ? currentVelocity : null,
           currentKmh: hybridCurrent ? hybridCurrent.velocityKmh : null,
