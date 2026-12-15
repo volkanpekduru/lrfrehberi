@@ -2,20 +2,27 @@
 
 > Türkiye kıyılarında Light Rock Fishing (LRF) disiplinini sıfırdan öğrenmek ve ustalaşmak isteyen avcılar için hazırlanmış kapsamlı, ücretsiz ve reklamsız teknik rehber ve saha araçları platformu.
 
-LRF Rehberi; 0.5–10 gr atar aralığındaki ultra hafif ekipmanların kurulumundan kritik düğüm tekniklerine, su katmanlarına göre sahte yem ve renk seçiminden Türkiye'deki hedef balık türlerine, yasal av limitlerinden zehirli balık ilk yardım kurallarına kadar sahada doğrudan uygulanabilir bilgiler sunar.
+LRF Rehberi; 0.5–10 gr atar aralığındaki ultra hafif ekipmanların kurulumundan kritik düğüm tekniklerine, su katmanlarına göre sahte yem ve renk seçiminden Türkiye'deki hedef balık türlerine, 6/2 Numaralı Tebliğ yasal av limitlerinden zehirli deniz balıkları acil ilk yardım kurallarına kadar sahada doğrudan uygulanabilir bilgiler sunar.
 
 ## Ana Rehber Sayfaları
 
 - [Ana Sayfa](https://www.lrfrehberi.com/): LRF nedir, temel disiplin prensipleri, hızlı başlangıç özeti ve rehber haritası.
-- [Başlangıç Rehberi](https://www.lrfrehberi.com/baslangic.html): LRF'ye ilk adım atanlar için takım kurulumu, temel düğümler, ilk atış rehberi ve sık sorulan sorular.
-- [Ekipman ve Malzemeler](https://www.lrfrehberi.com/malzemeler.html): LRF kamışları (solid/tubular uç), sığ kafalı hafif makineler, PE örgü ip misinalar, florokarbon lider seçimi, sahteler, yardımcı ekipmanlar ve set denge kuralları.
+- [Başlangıç Rehberi](https://www.lrfrehberi.com/baslangic.html): LRF'ye ilk adım atanlar için takım kurulumu, temel düğümler, ilk atış rehberi, mera/gece avı güvenliği kuralları ve sık sorulan sorular.
+- [Ekipman ve Malzemeler](https://www.lrfrehberi.com/malzemeler.html): LRF kamışları (solid/tubular uç), sığ kafalı hafif makineler, PE örgü ip misinalar, florokarbon lider seçimi, sahteler, yardımcı ekipmanlar, set denge kuralları ve av sonrası 2 dakikalık tuzlu su bakım rutini.
+- [LRF Kamış Seçimi ve Kamış Bulucu](https://www.lrfrehberi.com/kamis-secimi.html): İnteraktif LRF kamış bulucu aracı, Solid vs Tubular uç karşılaştırması, 0.5–10 gr atar sınıfları, boy ve aksiyon seçimi, karbon tonajı, Fuji K-Series halka kriterleri ve topluluk soru-cevap alanı.
+- [LRF Makine Seçimi ve Makine Bulucu](https://www.lrfrehberi.com/makine-secimi.html): 500–2500 boy seçimi, Sığ Kafa (Shallow Spool) farkı, PG/HG/XG devir oranları, pürüzsüz kalama ayarı, interaktif kamış–makine denge bulucu ve topluluk soru-cevap alanı.
+- [LRF Misina & Lider Seçimi ve İp Bulucu](https://www.lrfrehberi.com/misina-ve-lider.html): PE örgü, monofilament ve ester karşılaştırması, PE 0.2–0.6 kalınlık sınıfları, 4x vs 8x örgü farkı, florokarbon lider hesabı, düğüm uyumu ve interaktif PE & Lider Bulucu.
+- [LRF Sahte Seçimi ve Sahte Bulucu](https://www.lrfrehberi.com/sahte-secimi.html): Silikon yem, micro metal jig, mikro maket balık ve su üstü (WTD) sahte seçimi, jig head gramaj-iğne dengesi, gündüz/gece UV-Glow renk stratejisi ve interaktif Sahte & Gramaj Bulucu.
+- [LRF Aksesuarları ve Ekipman Bulucu](https://www.lrfrehberi.com/aksesuarlar.html): #000–#0 mikro klips seçimi, tırtıklı PE makası, balıkçı maşası, silikon fileli kepçe, kırmızı LED kafa lambası, UV fener, bel çantası düzeni ve interaktif Aksesuar Bulucu.
 - [Atış ve Çekiş Teknikleri](https://www.lrfrehberi.com/teknikler.html): Temel atış teknikleri (Overhead, Sidearm), çekiş (retrieve) teknikleri, doğru nokta seçimi, balık davranışları ve Türkiye kıyılarında LRF ile avlanan türler.
 - [Uzmanlık Rehberi](https://www.lrfrehberi.com/uzmanlik.html): Jig head kafa tipleri (Round, Dart, Stand-Up, Football, Shaky, Swimbait, Cheburashka, Texas Rig), sahte kategorileri, su katmanları, ışık ve su berraklığına göre renk rehberi, gündüz/gece stratejileri ve hedef balık kombinasyonları.
 - [LRF Akademi](https://www.lrfrehberi.com/akademi.html): Video destekli 5 kritik LRF düğümü (FG Knot, Albright, Mahin, Improved Clinch, Rapala), 4 kıyı atış tekniği, 12 bağımsız çekiş ve aksiyon dersi, 4 gerçek mera senaryosu ve topluluk soru-cevap alanı.
 
-## İnteraktif Saha Araçları ve Güvenlik
+## İnteraktif Saha Araçları, Mevzuat ve Güvenlik
 
-- [Pratik Bilgiler ve Saha Araçları](https://www.lrfrehberi.com/pratik-bilgiler.html): Open-Meteo tabanlı canlı mera rüzgar/dalga/basınç/su sıcaklığı ve hibrit deniz akıntısı analizi (açık deniz canlı veri + boğaz/dar kanal tahmini), derinlik çarpanlı gramaj ve batış/sürüklenme simülasyonu, canlı UV/bulutluluk/dalga tabanlı gündüz sahte rengi stratejisi ile Ay'ın ufuk açısı ve canlı bulutlulukla hesaplanan Efektif Gece Işığı renk stratejisi, cihaz içi (localStorage) JSON yedeklemeli kişisel mera haritası ve av notları, haritadan kıyı seçici destekli misina-lider-klips ve sahte ağırlık/aksiyon hesaplayıcıları, meraya çıkmadan önce çanta kontrol listesi, amatör balıkçılık yasal boy/adet limitleri, tuzlu su bakım rutini ve zehirli balıklar (Trakonya, Varsam, İskorpit, Vatoz, Sokar, Aslan Balığı, Kurbağa Balığı, Çizgili Kedi Balığı, Balon Balığı) acil ilk yardım rehberi.
+- [LRF Saha Araçları](https://www.lrfrehberi.com/saha-araclari.html): Open-Meteo tabanlı canlı mera rüzgar/dalga/basınç/su sıcaklığı ve hibrit deniz akıntısı analizi, derinlik çarpanlı gramaj ve batış/sürüklenme simülasyonu, canlı UV/bulutluluk/dalga tabanlı gündüz sahte rengi stratejisi, Ay'ın ufuk açısıyla hesaplanan Efektif Gece Işığı stratejisi, cihaz içi (localStorage) JSON yedeklemeli kişisel mera haritası ve av notları, misina-lider-klips ve sahte ağırlık/aksiyon hesaplayıcıları, ve interaktif çanta kontrol listesi.
+- [Zehirli Deniz Balıkları ve İlk Yardım](https://www.lrfrehberi.com/zehirli-baliklar.html): Türkiye denizlerinde karşılaşılan Trakonya, Varsam, İskorpit, Vatoz, Sokar, Aslan Balığı, Kurbağa Balığı, Çizgili Kedi Balığı ve Balon Balığı görsel tanıma rehberi, 40–45 °C sıcak su ilk yardım protokolü ve 112 / 114 UZEM acil yönlendirmeleri.
+- [Yasal Balık Boy Limitleri (6/2 Tebliğ)](https://www.lrfrehberi.com/yasal-boy-limitleri.html): 6/2 Numaralı Amatör Amaçlı Su Ürünleri Avcılığı Tebliği'ne göre anlık aranabilir deniz balıkları asgari boy limitleri, tür bazlı av yasağı takvimi, 5 kg ve adet kotası kuralları, koruma altındaki türler (Orfoz) ve limit altı suya iade (Catch & Release) ilkeleri.
 
 ## Kurumsal ve Yasal Bilgiler
 

@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LRF Makine Seçimi: Boy, Devir, Kafa ve Kalama | LRF Rehberi</title>
+    <meta name="description" content="LRF makinesi nasıl seçilir? 500–2500 boy seçimi, sığ kafa (Shallow Spool) farkı, PG/HG/XG devir oranları, kalama ayarı, interaktif makine bulucu ve SSS." />
+    <link rel="canonical" href="https://www.lrfrehberi.com/makine-secimi.html" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- 🚀 PERFORMANS: Ana font preload -->
+    <link rel="preload" href="assets/fonts/inter-v20-latin_latin-ext-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/inter-v20-latin_latin-ext-700.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- ⚡ HERO GÖRSELİNİ CİHAZA ÖZEL PRELOAD ET -->
+    <link rel="preload" as="image" href="assets/images/hero-desktop.webp" media="(min-width: 769px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="assets/images/hero-mobile.webp" media="(max-width: 768px)" fetchpriority="high" />
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="LRF Rehberi" />
+    <meta property="og:title" content="LRF Makine Seçimi: Boy, Devir, Kafa ve Kalama | LRF Rehberi" />
+    <meta property="og:description" content="500–2500 boy, Sığ Kafa (Shallow Spool), PG/HG/XG devir oranları, pürüzsüz kalama ayarı ve kamışına göre ideal dengeyi hesaplayan interaktif LRF Makine Bulucu." />
+    <meta property="og:url" content="https://www.lrfrehberi.com/makine-secimi.html" />
+    <meta property="og:image" content="https://www.lrfrehberi.com/assets/images/malzemeler/lrf-makinesi.webp" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="800" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LRF Makine Seçimi: Boy, Devir, Kafa ve Kalama | LRF Rehberi" />
+    <meta name="twitter:description" content="Sığ kafa farkı, PG/HG/XG devir oranları, kalama ayarı ve interaktif LRF makine bulucu." />
+    <meta name="twitter:image" content="https://www.lrfrehberi.com/assets/images/malzemeler/lrf-makinesi.webp" />
+
+    <link rel="stylesheet" href="assets/css/style.css?v=4.0" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.lrfrehberi.com/#organization",
+            "name": "LRF Rehberi",
+            "url": "https://www.lrfrehberi.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://www.lrfrehberi.com/assets/images/lrf-rehberi-logo.webp",
+              "width": 672,
+              "height": 168
+            },
+            "founder": {
+              "@type": "Person",
+              "@id": "https://www.lrfrehberi.com/hakkimizda.html#volkan-pekduru",
+              "name": "Volkan Pekduru",
+              "jobTitle": "Marka Kimliği, Web Tasarım, Sosyal Medya ve SEO",
+              "url": "https://www.lrfrehberi.com/hakkimizda.html",
+              "sameAs": ["https://github.com/volkanpekduru"]
+            },
+            "sameAs": ["https://www.youtube.com/@lrf.rehberi", "https://www.instagram.com/lrfrehberi/", "https://www.facebook.com/lrfrehberi/"],
+            "email": "info@lrfrehberi.com"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Ana Sayfa",
+                "item": "https://www.lrfrehberi.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Malzemeler",
+                "item": "https://www.lrfrehberi.com/malzemeler.html"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": "LRF Makine Seçimi",
+                "item": "https://www.lrfrehberi.com/makine-secimi.html"
+              }
+            ]
+          },
+          {
+            "@type": "Article",
+            "headline": "LRF Makine Seçimi Rehberi: Boy, Sığ Kafa, Devir Oranı ve Kalama",
+            "description": "LRF olta balıkçılığında doğru makine seçimi: 500–2500 boy sınıfları, Sığ Kafa (Shallow Spool) avantajı, PG/HG/XG devir oranları, kalama ayarı ve interaktif makine-denge bulucu.",
+            "inLanguage": "tr-TR",
+            "url": "https://www.lrfrehberi.com/makine-secimi.html",
+            "datePublished": "2026-12-15",
+            "dateModified": "2026-12-15",
+            "author": { "@id": "https://www.lrfrehberi.com/hakkimizda.html#volkan-pekduru" },
+            "publisher": { "@id": "https://www.lrfrehberi.com/#organization" },
+            "image": "https://www.lrfrehberi.com/assets/images/malzemeler/lrf-makinesi.webp"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "LRF için 1000'lik mi 2000'lik makine mi daha iyidir?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "2.10–2.30 m arası çoğu all-round LRF kamışında C2000S (kompakt 1000 gövdeli, 2000 sığ kafalı) modeller en ideal dengeyi ve daha geniş kafa çapı sayesinde daha uzak erimi sunar. 1000'lik makineler ise özellikle 1.80–2.05 m ultra hafif (0.5–5 gr) ajing kamışlarında en yüksek çevikliği verir."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Sığ kafa (Shallow Spool) şart mı, derin kafaya ince PE ip sarılır mı?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Şart değildir ancak büyük konfor sağlar. Sığ kafa, 100–150 m PE 0.2–0.4 ipi dolgu yapmadan tam dudak hizasında doldurur. Derin kafa kullanıyorsan ince PE ipin altına mutlaka 0.16–0.20 mm monofilament misina ile dolgu (backing) yapmalı ve kafa dudağına 1–2 mm kala bitirmelisin."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "LRF'de düşük devir (PG) mi yüksek devir (HG/XG) mi tercih edilmeli?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Mikro silikonla yavaş dip taraması ve gece istavrit-eşkina avı yapıyorsan 4.8:1–5.2:1 (PG / düşük devir) yemi su altında daha uzun tutar. Karma avlar için 5.3:1–5.8:1 en dengeli aralıktır; su üstü (WTD), maket balık ve akıntılı boğaz avlarında 6.0:1–6.2:1 (HG/XG) ip boşluğunu hızla toplar."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "LRF makinesinde kalama ayarı nasıl yapılmalı?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Genel kural, kalamayı kullandığın PE ipin (veya daha inceyse liderin) kopma çekerinin yaklaşık %25–%30'una ayarlamaktır. Örneğin 3 kg çekerli PE 0.3 ipte ~0.7–0.9 kg dirençte takılmadan akacak şekilde ayarlanan kalama, ani eşkina veya levrek kafa darbelerinde ipin kopmasını engeller."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Makine üzerindeki C2000S, SS, LT ve XH kodları ne anlama gelir?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "C (Compact) bir alt boy gövdeye bir üst boy kafa takıldığını, S (Shallow) sığ kafayı, SS (Super Shallow) çok sığ kafayı, LT (Light & Tough) Daiwa'nın hafif-dayanıklı gövde mimarisini, PG düşük devri, HG yüksek devri ve XG/XH ekstra yüksek devri ifade eder."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+
+  <body>
+    <a href="#ana-icerik" class="lrf-skip-link">Ana içeriğe atla</a>
+
+    <!-- 🚀 SEMANTİK HEADER -->
+    <header class="lrf-header">
+      <nav class="lrf-navbar" aria-label="Ana Navigasyon">
+        <a href="index.html" class="lrf-navbar__logo-link" aria-label="Ana Sayfaya Git">
+          <img src="assets/images/lrf-rehberi-logo.webp" width="672" height="168" alt="LRF Rehberi Logo" class="lrf-navbar__logo-img" decoding="async" />
+        </a>
+
+        <ul class="lrf-navbar__menu" id="lrfNavbarMenu">
+          <li><a href="index.html" class="lrf-navbar__item">Ana Sayfa</a></li>
+          <li><a href="baslangic.html" class="lrf-navbar__item">Başlangıç</a></li>
+          <li><a href="malzemeler.html" class="lrf-navbar__item">Malzemeler</a></li>
+          <li><a href="teknikler.html" class="lrf-navbar__item">Teknikler</a></li>
+          <li><a href="uzmanlik.html" class="lrf-navbar__item">Uzmanlık</a></li>
+          <li><a href="akademi.html" class="lrf-navbar__item">LRF Akademi</a></li>
+          <li><a href="saha-araclari.html" class="lrf-navbar__item">Saha Araçları</a></li>
+        </ul>
+
+        <div class="lrf-navbar__actions">
+          <a href="baslangic.html" class="lrf-navbar__btn" aria-label="Balıkçılığa Başla">
+            <i data-lucide="waves" aria-hidden="true"></i>
+            <span>Başla</span>
+          </a>
+
+          <button type="button" class="lrf-navbar__toggle" id="lrfMobileToggle" aria-label="Menüyü Aç" aria-expanded="false" aria-controls="lrfNavbarMenu">
+            <span class="lrf-navbar__toggle-line"></span>
+            <span class="lrf-navbar__toggle-line"></span>
+            <span class="lrf-navbar__toggle-line"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- 🏆 EVRENSEL MAIN ŞEMSİYESİ -->
+    <main id="ana-icerik" tabindex="-1">
+      <!-- 🌊 BÖLÜM 0: ALT SAYFA HERO VİTRİNİ -->
+      <section class="lrf-hero lrf-hero--subpage" aria-labelledby="makine-hero-title">
+        <picture class="lrf-hero__bg-picture">
+          <source srcset="assets/images/hero-mobile.webp" media="(max-width: 768px)" />
+          <img src="assets/images/hero-desktop.webp" alt="LRF makine seçimi, sığ kafa, devir oranı ve kalama rehberi" class="lrf-hero__bg-img" fetchpriority="high" loading="eager" width="1920" height="1080" decoding="async" />
+        </picture>
+
+        <div class="lrf-hero__content lrf-hero__content--subpage">
+          <div class="lrf-hero__badge">
+            <i data-lucide="cog" aria-hidden="true"></i>
+            <span>Ana Sayfa &gt; Malzemeler &gt; Makine Seçimi</span>
+          </div>
+          <h1 id="makine-hero-title" class="lrf-hero__title lrf-hero__title--subpage">LRF Makine Seçimi Rehberi</h1>
+          <p class="lrf-hero__desc">Hafif takımının kalbini doğru seç: 500–2500 boy dengesi, Sığ Kafa (Shallow Spool) farkı, PG/HG/XG devir oranları, pürüzsüz kalama ayarı ve kamışına özel interaktif makine bulucu.</p>
+        </div>
+      </section>
+
+      <!-- 🎣 ÜST STICKY ÇİZGİ SEKME MENÜSÜ -->
+      <nav class="lrf-tab-system-wrapper lrf-tab-system-wrapper--sticky" aria-label="LRF Makine Seçimi Bölüm Sekmeleri">
+        <div class="lrf-tab-system-container lrf-tab-system-container--line">
+          <a href="#kafa-boyu" class="lrf-tab-system-btn lrf-tab-system-btn--line-cyan lrf-tab-system-btn--active" data-tab-type="line" data-tab-target="kafa-boyu">
+            <i data-lucide="disc" aria-hidden="true"></i>
+            <span>Boy &amp; Sığ Kafa</span>
+          </a>
+          <a href="#devir-orani" class="lrf-tab-system-btn lrf-tab-system-btn--line-black-blue" data-tab-type="line" data-tab-target="devir-orani">
+            <i data-lucide="gauge" aria-hidden="true"></i>
+            <span>Devir &amp; Sarım</span>
+          </a>
+          <a href="#kalama-govde" class="lrf-tab-system-btn lrf-tab-system-btn--line-teal" data-tab-type="line" data-tab-target="kalama-govde">
+            <i data-lucide="shield-check" aria-hidden="true"></i>
+            <span>Kalama &amp; Gövde</span>
+          </a>
+          <a href="#makine-bulucu" class="lrf-tab-system-btn lrf-tab-system-btn--line-blue" data-tab-type="line" data-tab-target="makine-bulucu">
+            <i data-lucide="sliders" aria-hidden="true"></i>
+            <span>Makine Bulucu</span>
+          </a>
+          <a href="#makine-sss" class="lrf-tab-system-btn lrf-tab-system-btn--line-purple" data-tab-type="line" data-tab-target="makine-sss">
+            <i data-lucide="help-circle" aria-hidden="true"></i>
+            <span>SSS</span>
+          </a>
+          <a href="#yorumlar" class="lrf-tab-system-btn lrf-tab-system-btn--line-orange" data-tab-type="line" data-tab-target="yorumlar">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+            <span>Soru-Cevap</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- ==========================================================================
+           ⚙️ BÖLÜM 1: KAFA BOYU & SIĞ KAFA (SHALLOW SPOOL) (#kafa-boyu)
+           ========================================================================== -->
+      <section class="lrf-grid-section" id="kafa-boyu" tabindex="-1" aria-labelledby="kafa-boyu-title">
+        <div class="lrf-section-podyum-header">
+          <div class="lrf-section-podyum-header__badge-row">
+            <div class="lrf-section-podyum-header__icon-box lrf-section-podyum-header__icon-box--cyan">
+              <i data-lucide="disc" aria-hidden="true"></i>
+            </div>
+            <span class="lrf-badge lrf-badge--cyan">En Kritik Karar</span>
+          </div>
+          <h2 id="kafa-boyu-title" class="lrf-podyum-title">Sığ Kafa (Shallow Spool) ve Makine Boyu Seçimi</h2>
+          <p class="lrf-podyum-desc">LRF'de 0.04–0.08 mm inceliğinde örgü ipler kullanılır. Yanlış kafa derinliği veya kamışa ağır gelen bir makine, hem erim mesafeni düşürür hem de bileğini ilk saatte yorar.</p>
+        </div>
+
+        <ul class="lrf-grid-matrix lrf-grid-matrix--2col">
+          <li class="lrf-grid-card lrf-grid-card--center-intro">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">S / SS Kafa</span>
+              <span class="lrf-badge lrf-badge--teal lrf-badge--sm">Dolgusuz &amp; Uzak Erim</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Sığ Kafa (Shallow Spool)</h3>
+            <p class="lrf-grid-card__desc">Kafa haznesi bilerek sığ üretilmiştir; 100–150 metre PE 0.2–0.4 örgü ipi altına dolgu (backing) yapmadan tam dudak hizasında sarar. Daha az ip taşıdığı için hafiftir ve atışta sürtünmeyi azaltarak erimi %10–15 artırır.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>Kod Örnekleri:</strong> Shimano C2000S / C2000SS, Daiwa LT 2000S.</div>
+            <div class="lrf-tab-system-card__tech-line"><strong>Kime Uygun:</strong> Düzenli LRF yapan ve ince PE 0.2–0.4 ip kullanan herkes için en temiz seçim.</div>
+          </li>
+
+          <li class="lrf-grid-card lrf-grid-card--center-intro">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--blue lrf-badge--sm">Standart Kafa</span>
+              <span class="lrf-badge lrf-badge--orange lrf-badge--sm">Dolgu (Backing) Gerekir</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Standart / Derin Kafa (Normal Spool)</h3>
+            <p class="lrf-grid-card__desc">Kalın misinalar için derin haznelidir. İnce PE ipi doğrudan sararsan kafa çukur kalır; ip atışta kafa dudağına sürterek erimi öldürür ve kuşgözü (düğüm) riskini artırır.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>Doğru Kullanım:</strong> Altına 0.16–0.20 mm mono dolgu (backing) sarılıp kafa dudağına 1–2 mm kala bitirilmelidir.</div>
+            <div class="lrf-tab-system-card__tech-line"><strong>Kime Uygun:</strong> Giriş bütçeli makineler veya ara sıra spin/LRF ortak kullanım.</div>
+          </li>
+        </ul>
+
+        <ul class="lrf-grid-matrix" style="margin-top: 24px;">
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">500 – 1000 Boy</span>
+              <span class="lrf-badge lrf-badge--teal lrf-badge--sm">135 – 170 gr</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Ultra Light &amp; Ajing Sınıfı</h3>
+            <p class="lrf-grid-card__desc">1.80–2.05 m, 0.5–5 gr solid uçlu kamışlarla tüy gibi dengelenir. İskele içi ve sakin liman avlarında en yüksek hassasiyeti sunar.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>İdeal İp &amp; Not:</strong> PE 0.15 – 0.3 • Küçük kafa çapı uzun erimde 2000'liğe göre biraz geride kalır.</div>
+          </li>
+
+          <li class="lrf-grid-card lrf-grid-card--highlight-cyan">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">C2000S / 2000S</span>
+              <span class="lrf-badge lrf-badge--orange lrf-badge--sm">Altın Standart</span>
+            </div>
+            <h3 class="lrf-grid-card__title">All-Round LRF Makinesi (155–190 gr)</h3>
+            <p class="lrf-grid-card__desc">1000'lik kompakt gövdenin hafifliğini 2000'lik geniş kafanın atış erimiyle birleştirir. 2.10–2.30 m tüm all-round LRF kamışlarında kusursuz denge kurar.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>İdeal İp &amp; Öneri:</strong> PE 0.25 – 0.4 • Tek makine alacaksan hiç düşünmeden C2000S / LT 2000S seç.</div>
+          </li>
+
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--blue lrf-badge--sm">2500S Boy</span>
+              <span class="lrf-badge lrf-badge--purple lrf-badge--sm">180 – 210 gr</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Power LRF &amp; Light Game Sınıfı</h3>
+            <p class="lrf-grid-card__desc">2.25–2.45 m, 1–12 gr veya 2–15 gr kamışlarda burun ağırlığını dengeler. Geniş kafa çapıyla 5–12 gr micro jig ve su üstü sahtelerde rüzgara karşı maksimum erim verir.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>İdeal İp &amp; Hedef:</strong> PE 0.4 – 0.6 • Kıyı levreği, lüfer/çinekop, palamut, iri melanur.</div>
+          </li>
+
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--teal lrf-badge--sm">Model Kodları</span>
+              <span class="lrf-badge lrf-badge--black-blue lrf-badge--sm">Shimano &amp; Daiwa</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Kafa &amp; Gövde Kodlarını Okuma</h3>
+            <p class="lrf-grid-card__desc">Kutu üzerindeki harfler makinenin gövdesini, kafa derinliğini ve hızını tek bakışta özetler; yanlış derin kafa sipariş etmeni engeller.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>Sözlük:</strong> <strong>C</strong> (Kompakt gövde) • <strong>S / SS</strong> (Sığ / Çok sığ kafa) • <strong>LT</strong> (Light &amp; Tough) • <strong>PG / HG / XG</strong> (Devir).</div>
+          </li>
+        </ul>
+
+        <!-- TAM GENİŞLİK: KAMIŞ-MAKİNE DENGE TESTİ (CYAN) -->
+        <div class="lrf-grid-card lrf-grid-card--highlight-cyan lrf-catch-release-banner lrf-catch-release-banner--cyan">
+          <div class="lrf-jig-card__header">
+            <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Denge Testi</span>
+            <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">3 Altın Kural</span>
+          </div>
+          <h3 class="lrf-grid-card__title">Kamış–Makine Denge Kuralı Nasıl Test Edilir?</h3>
+          <ul class="lrf-grid-card__list">
+            <li>
+              <span class="lrf-catch-release-banner__icon" aria-hidden="true"><i data-lucide="scale"></i></span><span><strong>Parmak Denge Noktası:</strong> Makineyi kamışa taktığında işaret parmağını makine yatağının 2–5 cm önüne koy; kamış ne öne düşmeli ne arkaya yatmalı.</span>
+            </li>
+            <li>
+              <span class="lrf-catch-release-banner__icon" aria-hidden="true"><i data-lucide="feather"></i></span><span><strong>Ağırlık Tuzağına Düşme:</strong> 2.30 m uzun bir kamışa 135 gr aşırı hafif makine takmak kamışın ucunu ağır hissettirir; her zaman en hafif değil, <em>en dengeli</em> makine en az yorar.</span>
+            </li>
+            <li>
+              <span class="lrf-catch-release-banner__icon" aria-hidden="true"><i data-lucide="disc"></i></span><span><strong>Kafa Doluluk Sınırı:</strong> İp kafa dudağından 1–2 mm içeride kalmalı; taşarsa ilk atışta kuşgözü yapar, çok çukur kalırsa erim %20'ye kadar düşer.</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           ⚡ BÖLÜM 2: DEVİR ORANI (PG / NORMAL / HG / XG) (#devir-orani)
+           ========================================================================== -->
+      <section class="lrf-grid-section" id="devir-orani" tabindex="-1" aria-labelledby="devir-orani-title">
+        <div class="lrf-section-podyum-header">
+          <div class="lrf-section-podyum-header__badge-row">
+            <div class="lrf-section-podyum-header__icon-box lrf-section-podyum-header__icon-box--black-blue">
+              <i data-lucide="gauge" aria-hidden="true"></i>
+            </div>
+            <span class="lrf-badge lrf-badge--black-blue">Hız &amp; Aksiyon Kontrolü</span>
+          </div>
+          <h2 id="devir-orani-title" class="lrf-podyum-title">Devir Oranı (PG / HG / XG) ve Tur Başına Sarım</h2>
+          <p class="lrf-podyum-desc">Devir oranı, kolu 1 tam tur çevirdiğinde rotorun kaç kez döndüğünü gösterir. Asıl kritik veri ise <strong>tur başına topladığı ip uzunluğudur (cm/tur)</strong> — çünkü yemin su altındaki hızını doğrudan bu belirler.</p>
+        </div>
+
+        <ul class="lrf-grid-matrix">
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--black-blue lrf-badge--sm">4.8:1 – 5.2:1 (PG)</span>
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">58 – 66 cm / tur</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Düşük Devir (Power Gear)</h3>
+            <p class="lrf-grid-card__desc">Mikro silikon ve gece yavaş dip sürütme avlarının kralıdır. Kolu normal hızda çevirsen bile yem su altında ağır çekimde süzülür, yüksek tork sayesinde kol direnci neredeyse hissedilmez.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>En İyi Kullanım:</strong> 0.5–3 gr silikon, gece istavrit, mırmır, eşkina.</div>
+            <div class="lrf-tab-system-card__tech-line"><strong>Sınırı:</strong> Sert akıntıda ve hızlı WTD su üstü avlarında yavaş kalabilir.</div>
+          </li>
+
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--blue lrf-badge--sm">5.3:1 – 5.8:1</span>
+              <span class="lrf-badge lrf-badge--teal lrf-badge--sm">68 – 76 cm / tur</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Orta / Normal Devir (All-Round)</h3>
+            <p class="lrf-grid-card__desc">Tek makineyle her disiplini yapmak isteyenler için en risksiz altın ortadır. Hem yavaş silikon sarımında kontrolü kaybetmez hem de 4–7 gr micro jiglerde boşluğu rahatça toplar.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>En İyi Kullanım:</strong> Karma LRF (silikon + micro jig + küçük maket).</div>
+            <div class="lrf-tab-system-card__tech-line"><strong>Öneri:</strong> Başlangıç ve çok yönlü setlerin bir numaralı tercihi.</div>
+          </li>
+
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--orange lrf-badge--sm">6.0:1 – 6.2:1 (HG/XG)</span>
+              <span class="lrf-badge lrf-badge--purple lrf-badge--sm">78 – 86 cm / tur</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Yüksek Devir (High / Extra High)</h3>
+            <p class="lrf-grid-card__desc">Bilek vuruşlarından (twitch/jerk) hemen sonra oluşan ip boşluğunu saniyesinde toplar. Akıntılı boğaz, su üstü (WTD) ve hızlı kaçış aksiyonu seven avcı balıklarda büyük üstünlük sağlar.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>En İyi Kullanım:</strong> WTD su üstü, maket balık, hızlı micro jig, levrek &amp; çinekop.</div>
+            <div class="lrf-tab-system-card__tech-line"><strong>Dikkat:</strong> Gece yavaş silikon sararken kolu bilinçli yavaşlatmak gerekir.</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ==========================================================================
+           🛡️ BÖLÜM 3: KALAMA (DRAG), RULMAN & TUZLU SU KORUMASI (#kalama-govde)
+           ========================================================================== -->
+      <section class="lrf-grid-section" id="kalama-govde" tabindex="-1" aria-labelledby="kalama-govde-title">
+        <div class="lrf-section-podyum-header">
+          <div class="lrf-section-podyum-header__badge-row">
+            <div class="lrf-section-podyum-header__icon-box lrf-section-podyum-header__icon-box--teal">
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+            </div>
+            <span class="lrf-badge lrf-badge--teal">Teknik Anatomi</span>
+          </div>
+          <h2 id="kalama-govde-title" class="lrf-podyum-title">Pürüzsüz Kalama, Rulman Kalitesi ve Tuzlu Su Dayanımı</h2>
+          <p class="lrf-podyum-desc">Kağıt üzerinde yazan "10 kg drag" veya "12 bilyalı" etiketleri LRF'de aldatıcıdır. İnce PE 0.3 iple iri bir eşkina ya da levreği kıyıya almanı sağlayan gerçek mühendislik detayları bunlardır.</p>
+        </div>
+
+        <ul class="lrf-grid-matrix">
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--teal lrf-badge--sm">Mikro Kalama</span>
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">%25–30 Kuralı</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Sıfır Başlangıç Takılması</h3>
+            <p class="lrf-grid-card__desc">LRF'de 2–5 kg maksimum kalama fazlasıyla yeterlidir; önemli olan 300–900 gr gibi düşük ayarlarda ipin <strong>takılmadan, ipek gibi</strong> boşalmasıdır. İdeal ayar: PE ip çekerinin %25–30'u.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>Pratik Örnek:</strong> 3 kg çekerli PE 0.3 ipte ~0.7–0.9 kg dirençte elinle çektiğinde pürüzsüz akmalı.</div>
+          </li>
+
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--blue lrf-badge--sm">Gövde &amp; Rulman</span>
+              <span class="lrf-badge lrf-badge--teal lrf-badge--sm">Line Roller Kritik</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Karbon Kompozit &amp; İp Kılavuz Bilyası</h3>
+            <p class="lrf-grid-card__desc">CI4+, Zaion V gibi karbon kompozit gövdeler hem hafiflik hem paslanmazlık sağlar. Rulman sayısından çok, <strong>ip kılavuz bilyasının (line roller)</strong> tuzlu suya dayanıklı ve rahat dönüyor olması kritiktir.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>Kritik Uyarı:</strong> En az 5+1 korumalı rulman (S A-RB / CRBB) seç; line roller sıkışırsa ince PE ip 1 avda tiftiklenir.</div>
+          </li>
+
+          <li class="lrf-grid-card">
+            <div class="lrf-jig-card__header">
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Sızdırmazlık</span>
+              <span class="lrf-badge lrf-badge--orange lrf-badge--sm">2 Dakika Bakım</span>
+            </div>
+            <h3 class="lrf-grid-card__title">Tuzlu Su Koruması &amp; Ömür Uzatma</h3>
+            <p class="lrf-grid-card__desc">Magsealed, X-Protect veya contalı kalama kapağı tuzlu su sıçramasını dışarıda tutar. Av sonrası kalamayı tam sıkıp ılık, tazyiksiz tatlı suyla durulayıp gölgede kurutmak altın standarttır.</p>
+            <div class="lrf-tab-system-card__tech-line"><strong>Altın Hatırlatma:</strong> Makineyi asla kovaya daldırma; av bitince kalama pulları ezilmesin diye kalamayı gevşet.</div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ==========================================================================
+           🎛️ BÖLÜM 4: İNTERAKTİF LRF MAKİNE & DENGE BULUCU (#makine-bulucu)
+           ========================================================================== -->
+      <section class="lrf-premium-section" id="makine-bulucu" tabindex="-1" aria-labelledby="makine-bulucu-title">
+        <div class="lrf-section-podyum-header">
+          <div class="lrf-section-podyum-header__badge-row">
+            <div class="lrf-section-podyum-header__icon-box lrf-section-podyum-header__icon-box--blue">
+              <i data-lucide="sliders" aria-hidden="true"></i>
+            </div>
+            <span class="lrf-badge lrf-badge--blue">İnteraktif Araç • Makine Bulucu</span>
+          </div>
+          <h2 id="makine-bulucu-title" class="lrf-podyum-title">Kamışına En Dengeli LRF Makinesini Hesapla</h2>
+          <p class="lrf-podyum-desc">Elindeki (veya alacağın) kamış sınıfını, av stilini, PE ip kalınlığını ve kafa tercihini seç; ideal makine boyunu, ağırlık bandını, devir oranını ve kalama/dolgu ayarını anında çıkaralım.</p>
+        </div>
+
+        <div class="lrf-finder-card lrf-finder-card--blue">
+          <div class="lrf-finder-grid">
+            <div class="lrf-finder-field">
+              <label for="reelRod" class="lrf-finder-label">1. Kamış Boyu &amp; Atar Sınıfı</label>
+              <select id="reelRod" class="lrf-finder-select">
+                <option value="ul">1.80 – 2.05 m • Ultra Light (0.5 – 5 gr)</option>
+                <option value="allround" selected>2.10 – 2.28 m • All-Round (0.8 – 8 gr / 1 – 10 gr)</option>
+                <option value="light">2.28 – 2.45 m • Power LRF / Light Game (1 – 12 gr+)</option>
+              </select>
+            </div>
+
+            <div class="lrf-finder-field">
+              <label for="reelStyle" class="lrf-finder-label">2. Ağırlıklı Av Stili</label>
+              <select id="reelStyle" class="lrf-finder-select">
+                <option value="silikon">Mikro Silikon &amp; Yavaş Dip (İstavrit, Mırmır, Eşkina)</option>
+                <option value="karma" selected>Karma Kullanım (Silikon + Micro Jig + Küçük Maket)</option>
+                <option value="sert">Su Üstü (WTD), Maket Balık &amp; Akıntılı Mera (Levrek, Lüfer)</option>
+              </select>
+            </div>
+
+            <div class="lrf-finder-field">
+              <label for="reelPe" class="lrf-finder-label">3. Kullanacağın PE İp Kalınlığı</label>
+              <select id="reelPe" class="lrf-finder-select">
+                <option value="pe02">PE 0.2 – 0.3 (İnce • ~2.5 – 3.5 kg çeker)</option>
+                <option value="pe04" selected>PE 0.4 (All-Round • ~4 – 4.5 kg çeker)</option>
+                <option value="pe06">PE 0.5 – 0.6 (Güçlü • ~5 – 6 kg çeker)</option>
+              </select>
+            </div>
+
+            <div class="lrf-finder-field">
+              <label for="reelSpool" class="lrf-finder-label">4. Kafa Tipi Tercihin</label>
+              <select id="reelSpool" class="lrf-finder-select">
+                <option value="sig" selected>Sığ Kafa (Shallow Spool — Dolgusuz)</option>
+                <option value="derin">Standart / Derin Kafa (Mono Dolgu ile)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lrf-finder-result lrf-finder-result--centered" id="reelFinderResult" aria-live="polite">
+            <div class="lrf-finder-result__head">
+              <h3 class="lrf-finder-result__title" id="reelResTitle">All-Round C2000S Dengeli LRF Makinesi</h3>
+            </div>
+
+            <div class="lrf-finder-specs">
+              <div class="lrf-finder-spec">
+                <span class="lrf-finder-spec__label">Önerilen Boy &amp; Kafa</span>
+                <span class="lrf-finder-spec__val" id="reelResSize">C2000S / LT 2000S</span>
+              </div>
+              <div class="lrf-finder-spec">
+                <span class="lrf-finder-spec__label">İdeal Ağırlık</span>
+                <span class="lrf-finder-spec__val" id="reelResWeight">160 – 190 gr</span>
+              </div>
+              <div class="lrf-finder-spec">
+                <span class="lrf-finder-spec__label">Devir &amp; Sarım</span>
+                <span class="lrf-finder-spec__val" id="reelResGear">5.3:1 – 5.8:1 (68–76 cm)</span>
+              </div>
+              <div class="lrf-finder-spec">
+                <span class="lrf-finder-spec__label">Kalama &amp; Dolgu</span>
+                <span class="lrf-finder-spec__val" id="reelResDrag">1.0 – 1.3 kg • Dolgusuz</span>
+              </div>
+            </div>
+
+            <p class="lrf-finder-note" id="reelResNote">
+              2.10–2.28 m karma LRF kamışlarında ağırlık merkezini makine yatağının hemen önüne oturtur. Sığ kafa sayesinde 150 m PE 0.4 ipi dolgu gerekmeden tam hizada sarabilirsin.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           ❓ BÖLÜM 5: LRF MAKİNE SEÇİMİ SSS (#makine-sss)
+           ========================================================================== -->
+      <section class="lrf-faq-section" id="makine-sss" tabindex="-1" aria-labelledby="makine-sss-title">
+        <span class="lrf-badge lrf-badge--purple">Merak Edilenler</span>
+        <h2 id="makine-sss-title" class="lrf-podyum-title">LRF Makine Seçimi SSS</h2>
+        <p class="lrf-podyum-desc">Makine boyu, sığ kafa, devir seçimi ve kalama ayarı hakkında LRF topluluğunda en sık sorulan 5 soru.</p>
+
+        <dl class="lrf-faq__box-holder">
+          <div class="lrf-faq__item">
+            <dt class="lrf-faq__heading-wrap">
+              <button type="button" id="mfaq-btn-1" class="lrf-faq__trigger" aria-expanded="false" aria-controls="mfaq-1">
+                <span class="lrf-faq__question">LRF için 1000'lik mi 2000'lik makine mi daha iyidir?</span>
+                <span class="lrf-faq__icon-box"><i data-lucide="chevron-down" aria-hidden="true"></i></span>
+              </button>
+            </dt>
+            <dd id="mfaq-1" class="lrf-faq__content" role="region" aria-labelledby="mfaq-btn-1">
+              <p class="lrf-faq__answer">2.10–2.30 m arası çoğu all-round kamışta <strong>C2000S / LT 2000S</strong> (1000'lik gövde + 2000'lik sığ kafa) en iyi dengeyi ve daha uzak atış mesafesini verir. 1000'lik makineler ise özellikle 1.80–2.05 m ultra hafif (0.5–5 gr) kamışlarda en yüksek çevikliği sunar.</p>
+            </dd>
+          </div>
+
+          <div class="lrf-faq__item">
+            <dt class="lrf-faq__heading-wrap">
+              <button type="button" id="mfaq-btn-2" class="lrf-faq__trigger" aria-expanded="false" aria-controls="mfaq-2">
+                <span class="lrf-faq__question">Sığ kafa (Shallow Spool) şart mı, derin kafaya ince PE ip sarılır mı?</span>
+                <span class="lrf-faq__icon-box"><i data-lucide="chevron-down" aria-hidden="true"></i></span>
+              </button>
+            </dt>
+            <dd id="mfaq-2" class="lrf-faq__content" role="region" aria-labelledby="mfaq-btn-2">
+              <p class="lrf-faq__answer">Şart değildir ama ciddi konfor sağlar. Derin kafaya 100–150 m PE 0.3 ip saracaksan altına mutlaka 0.16–0.20 mm monofilament dolgu (backing) yapmalı ve ipin kafa dudağına 1–2 mm kala bitmesini sağlamalısın.</p>
+            </dd>
+          </div>
+
+          <div class="lrf-faq__item">
+            <dt class="lrf-faq__heading-wrap">
+              <button type="button" id="mfaq-btn-3" class="lrf-faq__trigger" aria-expanded="false" aria-controls="mfaq-3">
+                <span class="lrf-faq__question">LRF'de düşük devir (PG) mi yüksek devir (HG/XG) mi tercih edilmeli?</span>
+                <span class="lrf-faq__icon-box"><i data-lucide="chevron-down" aria-hidden="true"></i></span>
+              </button>
+            </dt>
+            <dd id="mfaq-3" class="lrf-faq__content" role="region" aria-labelledby="mfaq-btn-3">
+              <p class="lrf-faq__answer">Ağırlıklı olarak mikro silikonla yavaş dip avı yapıyorsan 4.8:1–5.2:1 (PG), hem silikon hem micro jig kullanacaksan 5.3:1–5.8:1 (Normal), su üstü (WTD), maket balık ve akıntılı boğaz avları içinse 6.0:1–6.2:1 (HG/XG) en verimli seçimdir.</p>
+            </dd>
+          </div>
+
+          <div class="lrf-faq__item">
+            <dt class="lrf-faq__heading-wrap">
+              <button type="button" id="mfaq-btn-4" class="lrf-faq__trigger" aria-expanded="false" aria-controls="mfaq-4">
+                <span class="lrf-faq__question">LRF makinesinde kalama ayarı nasıl yapılmalı?</span>
+                <span class="lrf-faq__icon-box"><i data-lucide="chevron-down" aria-hidden="true"></i></span>
+              </button>
+            </dt>
+            <dd id="mfaq-4" class="lrf-faq__content" role="region" aria-labelledby="mfaq-btn-4">
+              <p class="lrf-faq__answer">Kalamayı kullandığın PE ipin (veya daha inceyse florokarbon liderin) çeker değerinin yaklaşık %25–%30'una ayarla. Örneğin 3 kg çekerli PE 0.3 ipte ~0.7–0.9 kg dirençte pürüzsüz akan kalama, iri balıkların ani kafa darbelerinde düğüm ve ip kopmasını önler.</p>
+            </dd>
+          </div>
+
+          <div class="lrf-faq__item">
+            <dt class="lrf-faq__heading-wrap">
+              <button type="button" id="mfaq-btn-5" class="lrf-faq__trigger" aria-expanded="false" aria-controls="mfaq-5">
+                <span class="lrf-faq__question">Makine üzerindeki C2000S, SS, LT ve XH kodları ne anlama gelir?</span>
+                <span class="lrf-faq__icon-box"><i data-lucide="chevron-down" aria-hidden="true"></i></span>
+              </button>
+            </dt>
+            <dd id="mfaq-5" class="lrf-faq__content" role="region" aria-labelledby="mfaq-btn-5">
+              <p class="lrf-faq__answer"><strong>C</strong> kompakt gövdeyi (bir alt boy gövde + bir üst boy kafa), <strong>S</strong> sığ kafayı, <strong>SS</strong> çok sığ kafayı, <strong>LT</strong> Daiwa'nın hafif-dayanıklı gövde mimarisini, <strong>PG</strong> düşük devri, <strong>HG</strong> yüksek devri, <strong>XG/XH</strong> ise ekstra yüksek devri gösterir.</p>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- ==========================================================================
+           💬 BÖLÜM 6: MAKİNE SEÇİMİ TOPLULUK ALANI (#yorumlar)
+           ========================================================================== -->
+      <section class="lrf-premium-section" id="yorumlar" tabindex="-1" aria-labelledby="yorumlar-title">
+        <div class="lrf-section-podyum-header">
+          <div class="lrf-section-podyum-header__badge-row">
+            <div class="lrf-section-podyum-header__icon-box lrf-section-podyum-header__icon-box--orange">
+              <i data-lucide="message-square" aria-hidden="true"></i>
+            </div>
+            <span class="lrf-badge lrf-badge--orange">Topluluk &amp; Tavsiye</span>
+          </div>
+          <h2 id="yorumlar-title" class="lrf-podyum-title">LRF Makine Seçimi Soru-Cevap Alanı</h2>
+          <p class="lrf-podyum-desc">Kamışına hangi makinenin daha iyi dengeleneceğinden emin değil misin? Kamış modelini, bütçeni ve av stilini aşağıda yaz; toplulukla birlikte değerlendirelim.</p>
+        </div>
+
+        <div class="lrf-premium-info-card lrf-premium-info-card--cyan lrf-giscus-card">
+          <div class="lrf-premium-info-card__icon-wrap">
+            <i data-lucide="message-square" aria-hidden="true"></i>
+          </div>
+
+          <div class="lrf-premium-info-card__content">
+            <h3 class="lrf-premium-info-card__title">Makine Sorunu Sor veya Kullandığın Modeli Değerlendir</h3>
+            <p class="lrf-premium-info-card__desc">GitHub hesabınla güvenli şekilde giriş yaparak bu sayfaya özel tartışma alanına soru sorabilir veya kullandığın makinenin uzun dönem tuzlu su performansını paylaşabilirsin.</p>
+
+            <!-- 💬 GISCUS TOPLULUK YORUM MOTORU (100 PAGESPEED LAZY LOAD) -->
+            <div class="lrf-giscus-wrapper">
+              <div class="giscus"></div>
+              <noscript>
+                <p class="lrf-giscus-noscript">Topluluk soru-cevap alanını görüntüleyebilmek için tarayıcınızda JavaScript'in etkin olması gerekir.</p>
+              </noscript>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 🎯 ALT SAYFA CTA -->
+      <section class="lrf-cta" aria-labelledby="cta-makine-title">
+        <div class="lrf-cta__shape lrf-cta__shape--one"></div>
+        <div class="lrf-cta__shape lrf-cta__shape--two"></div>
+
+        <div class="lrf-cta__inner">
+          <h2 id="cta-makine-title" class="lrf-cta__title">Kamış ve Makine Dengesi Tamam!</h2>
+          <p class="lrf-cta__desc">Henüz kamışını seçmediysen Kamış Bulucu'ya göz at ya da Malzeme Rehberi üzerinden misina, lider ve sahte seçimiyle devam et.</p>
+
+          <div class="lrf-cta__actions">
+            <a href="misina-ve-lider.html" class="lrf-cta__btn-white" aria-label="LRF Misina ve Lider Seçimi Rehberi sayfasına git">
+              <i data-lucide="git-branch" aria-hidden="true"></i>
+              <span>Sıradaki: Misina &amp; Lider Seçimi</span>
+              <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
+            <a href="malzemeler.html" class="lrf-cta__btn-trans" aria-label="LRF Malzeme Rehberine dön">
+              <span>Malzeme Rehberine Dön</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 🌊 SAYFA ALTI GEÇİŞ VE DALGA EFEKTİ MOTORU -->
+    <div class="lrf-footer-wave-wrap" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false">
+        <path d="M0,0C120,96,360,160,720,160C1080,160,1320,96,1440,0L1440,320L0,320Z"></path>
+      </svg>
+    </div>
+
+    <!-- 📋 SEMANTİK FOOTER KALKANI -->
+    <footer class="lrf-footer">
+      <div class="lrf-footer__grid">
+        <div class="lrf-footer__col">
+          <div class="lrf-footer__logo-wrap">
+            <img src="assets/images/lrf-rehberi-logo.webp" width="672" height="168" loading="lazy" alt="LRF Rehberi Alt Logo" class="lrf-footer__logo-img" decoding="async" />
+          </div>
+          <p class="lrf-footer__brand-desc">LRF olta balıkçılığını öğrenmek için Türkiye'nin en kapsamlı rehberi. Her seviyeden balıkçıya adım adım rehberlik.</p>
+          <div class="lrf-footer__social" aria-label="Sosyal Medya Hesapları">
+            <a href="https://www.instagram.com/lrfrehberi/" class="lrf-footer__social-link" target="_blank" rel="noopener noreferrer" aria-label="LRF Rehberi Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </a>
+            <a href="https://www.facebook.com/lrfrehberi" class="lrf-footer__social-link" target="_blank" rel="noopener noreferrer" aria-label="LRF Rehberi Facebook">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+            </a>
+            <a href="https://www.youtube.com/@lrf.rehberi" class="lrf-footer__social-link" target="_blank" rel="noopener noreferrer" aria-label="LRF Rehberi YouTube">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path>
+                <polygon points="10 15 15 12 10 9 10 15"></polygon>
+              </svg>
+            </a>
+            <a href="https://github.com/volkanpekduru" class="lrf-footer__social-link" target="_blank" rel="noopener noreferrer" aria-label="LRF Rehberi GitHub">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                <path d="M9 18c-4.51 2-5-2-7-2"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="lrf-footer__col">
+          <h3 id="footer-rehber-heading" class="lrf-footer__heading">Rehberler</h3>
+          <ul class="lrf-footer__menu" aria-labelledby="footer-rehber-heading">
+            <li>
+              <a href="kamis-secimi.html" class="lrf-footer__link"><i data-lucide="fishing-rod" aria-hidden="true"></i><span>Kamış Seçimi</span></a>
+            </li>
+            <li>
+              <a href="makine-secimi.html" class="lrf-footer__link"><i data-lucide="cog" aria-hidden="true"></i><span>Makine Seçimi</span></a>
+            </li>
+            <li>
+              <a href="misina-ve-lider.html" class="lrf-footer__link"><i data-lucide="git-branch" aria-hidden="true"></i><span>Misina Seçimi</span></a>
+            </li>
+            <li>
+              <a href="sahte-secimi.html" class="lrf-footer__link"><i data-lucide="fish" aria-hidden="true"></i><span>Sahte Seçimi</span></a>
+            </li>
+            <li>
+              <a href="aksesuarlar.html" class="lrf-footer__link"><i data-lucide="briefcase" aria-hidden="true"></i><span>Aksesuar Seçimi</span></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lrf-footer__col">
+          <h3 id="footer-kesfet-heading" class="lrf-footer__heading">Keşfet</h3>
+          <ul class="lrf-footer__menu" aria-labelledby="footer-kesfet-heading">
+            <li>
+              <a href="uzmanlik.html#jig-head-tipleri" class="lrf-footer__link"><i data-lucide="anchor" aria-hidden="true"></i><span>Jig Head Tipleri</span></a>
+            </li>
+            <li>
+              <a href="uzmanlik.html#sahte-kategorileri" class="lrf-footer__link"><i data-lucide="layers" aria-hidden="true"></i><span>Sahte Kategorileri</span></a>
+            </li>
+            <li>
+              <a href="uzmanlik.html#hedef-baliklar" class="lrf-footer__link"><i data-lucide="fish" aria-hidden="true"></i><span>Hedef Balıklar</span></a>
+            </li>
+            <li>
+              <a href="zehirli-baliklar.html" class="lrf-footer__link"><i data-lucide="alert-triangle" aria-hidden="true"></i><span>Zehirli Balıklar</span></a>
+            </li>
+            <li>
+              <a href="yasal-boy-limitleri.html" class="lrf-footer__link"><i data-lucide="ruler" aria-hidden="true"></i><span>Yasal Boy Limitleri</span></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lrf-footer__col">
+          <h3 id="footer-iletisim-heading" class="lrf-footer__heading">İletişim</h3>
+          <ul class="lrf-footer__menu" aria-labelledby="footer-iletisim-heading">
+            <li>
+              <a href="hakkimizda.html" class="lrf-footer__link"><i data-lucide="user" aria-hidden="true"></i><span>Hakkımızda</span></a>
+            </li>
+            <li>
+              <a href="mailto:info@lrfrehberi.com" class="lrf-footer__link"><i data-lucide="mail" aria-hidden="true"></i><span>Bize Ulaşın</span></a>
+            </li>
+            <li>
+              <button type="button" class="lrf-footer__link lrf-report-trigger" data-action="report-error"><i data-lucide="flag" aria-hidden="true"></i><span>Hata Bildir</span></button>
+            </li>
+          </ul>
+          <p class="lrf-footer__contact-note">Sorularınız için her zaman buradayız.</p>
+        </div>
+      </div>
+
+      <div class="lrf-footer__bottom">
+        <p>© 2026 LRF Rehberi. Tüm hakları saklıdır.</p>
+        <div class="lrf-footer__legal-row">
+          <a href="gizlilik-politikasi.html" class="lrf-footer__legal-link">Gizlilik Politikası</a>
+          <a href="kullanim-kosullari.html" class="lrf-footer__legal-link">Kullanım Koşulları</a>
+        </div>
+      </div>
+    </footer>
+    <!-- ⚡ SCRIPTLER -->
+    <script src="assets/js/lucide.min.js?v=1" defer></script>
+    <script src="assets/js/main.js?v=4.0" defer></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var rodEl = document.getElementById("reelRod");
+        var styleEl = document.getElementById("reelStyle");
+        var peEl = document.getElementById("reelPe");
+        var spoolEl = document.getElementById("reelSpool");
+
+        var titleEl = document.getElementById("reelResTitle");
+        var sizeEl = document.getElementById("reelResSize");
+        var weightEl = document.getElementById("reelResWeight");
+        var gearEl = document.getElementById("reelResGear");
+        var dragEl = document.getElementById("reelResDrag");
+        var noteEl = document.getElementById("reelResNote");
+
+        function computeReel() {
+          var rod = rodEl.value;
+          var style = styleEl.value;
+          var pe = peEl.value;
+          var spool = spoolEl.value;
+
+          var title = "All-Round C2000S Dengeli LRF Makinesi";
+          var size = (spool === "sig") ? "C2000S / LT 2000S" : "2000 Standart Kafa";
+          var weight = "160 – 190 gr";
+          var gear = "5.3:1 – 5.8:1 (68–76 cm)";
+          var dragBase = "1.0 – 1.3 kg";
+          var backing = (spool === "sig") ? "Dolgusuz" : "~70–90 m 0.16 mm Mono";
+          var balanceNote = "";
+
+          if (rod === "ul") {
+            title = "Ultra Hafif Ajing & İskele Makinesi";
+            size = (spool === "sig") ? "1000S / C2000SS" : "1000 Standart Kafa";
+            weight = "140 – 170 gr";
+            balanceNote = "1.80–2.05 m ultra hafif kamışlarda 175 gr üzeri makineler bileği geriye çeker; 140–170 gr bandı en doğal dengeyi verir.";
+          } else if (rod === "light") {
+            title = "Power LRF / Light Game Makinesi";
+            size = (spool === "sig") ? "2500S / C2500S" : "2500 Standart Kafa";
+            weight = "180 – 210 gr";
+            balanceNote = "2.28–2.45 m uzun kamışlarda 180–210 gr gövde, kamışın burun ağırlığını dengeleyerek uzun atışlarda bilek yorgunluğunu önler.";
+          } else {
+            title = "All-Round C2000S Dengeli LRF Makinesi";
+            size = (spool === "sig") ? "C2000S / LT 2000S" : "2000 Standart Kafa";
+            weight = "160 – 190 gr";
+            balanceNote = "2.10–2.28 m karma LRF kamışlarında ağırlık merkezini makine yatağının 2–5 cm önüne kusursuz şekilde oturtur.";
+          }
+
+          var styleNote = "";
+          if (style === "silikon") {
+            gear = "4.8:1 – 5.2:1 • PG (58–66 cm)";
+            styleNote = " Düşük devir (PG), mikro silikonu su altında daha uzun süre tutarak gece istavrit, mırmır ve eşkina verimini belirgin artırır.";
+          } else if (style === "sert") {
+            gear = "6.0:1 – 6.2:1 • HG/XG (78–86 cm)";
+            styleNote = " Yüksek devir (HG/XG), WTD su üstü ve twitch aksiyonlarından sonra ip boşluğunu anında toplayarak levrek ve çinekopta tasma hızını yükseltir.";
+          } else {
+            gear = "5.3:1 – 5.8:1 • Normal (68–76 cm)";
+            styleNote = " Orta devir, hem yavaş silikon sarımında hem 4–7 gr micro jig ve küçük maketlerde tek makineyle en dengeli kontrolü sunar.";
+          }
+
+          if (pe === "pe02") {
+            dragBase = "0.6 – 0.9 kg";
+            backing = (spool === "sig") ? "Dolgusuz (150 m)" : "~100 m 0.16 mm Mono";
+          } else if (pe === "pe06") {
+            dragBase = "1.3 – 1.7 kg";
+            backing = (spool === "sig") ? "Dolgusuz (150 m)" : "~50–70 m 0.18 mm Mono";
+          } else {
+            dragBase = "1.0 – 1.3 kg";
+            backing = (spool === "sig") ? "Dolgusuz (150 m)" : "~70–90 m 0.16 mm Mono";
+          }
+
+          var spoolNote = (spool === "sig")
+            ? " Sığ kafa sayesinde 150 m PE ipi dolgu yapmadan tam dudak hizasında sarabilirsin."
+            : " Derin kafada ince PE ipin altına mutlaka belirtilen miktarda monofilament dolgu (backing) yapıp kafa dudağına 1–2 mm kala bitir.";
+
+          titleEl.textContent = title;
+          sizeEl.textContent = size;
+          weightEl.textContent = weight;
+          gearEl.textContent = gear;
+          dragEl.textContent = dragBase + " • " + backing;
+          noteEl.textContent = balanceNote + styleNote + spoolNote;
+        }
+
+        [rodEl, styleEl, peEl, spoolEl].forEach(function (el) {
+          if (el) el.addEventListener("change", computeReel);
+        });
+        computeReel();
+      });
+    </script>
+  </body>
+</html>

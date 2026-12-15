@@ -882,7 +882,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ==========================================================================
-   🧭 PRATİK BİLGİLER: CANLI MERA ANALİZİ, AY EVRESİ VE ÇANTA LİSTESİ MOTORU
+   🧭 SAHA ARAÇLARI: CANLI MERA ANALİZİ, AY EVRESİ VE ÇANTA LİSTESİ MOTORU
    ========================================================================== */
   (() => {
     /* ── 1. ASTRONOMİK AY EVRESİ & UFUK YÜKSEKLİĞİ MOTORU (SAF JS - CANLI MERA TETİKLİ) ── */
@@ -2266,7 +2266,7 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   /* ==========================================================================
-   🎬 PRATİK BİLGİLER: 3 AŞAMALI SİNEMATİK FİNAL & SIFIR KB WEB AUDIO AMBİYANSI
+   🎬 SAHA ARAÇLARI: 3 AŞAMALI SİNEMATİK FİNAL & SIFIR KB WEB AUDIO AMBİYANSI
    ========================================================================== */
   (() => {
     const closingSection = document.getElementById("lrfClosingStage");
@@ -2682,7 +2682,7 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   /* ==========================================================================
-   📍 PRATİK BİLGİLER: GERÇEK HARİTA (ON-DEMAND LEAFLET V3) & HESAPLAYICILAR
+   📍 SAHA ARAÇLARI: GERÇEK HARİTA (ON-DEMAND LEAFLET V3) & HESAPLAYICILAR
    ========================================================================== */
   (() => {
     const STORAGE_KEY = "lrfrehberi_kisisel_meralar_v1";
@@ -4146,7 +4146,7 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   /* ==========================================================================
-   🌊 PRATİK BİLGİLER: TÜRKİYE GENELİ KIYI/DİP MOTORU & AKILLI HESAPLAYICI SENKRONU (V5)
+   🌊 SAHA ARAÇLARI: TÜRKİYE GENELİ KIYI/DİP MOTORU & AKILLI HESAPLAYICI SENKRONU (V5)
    ========================================================================== */
   (() => {
     const syncBar = document.getElementById("lrfCalcSyncBar");
@@ -4285,13 +4285,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (depth === "shallow" && wind === "strong") {
           lureTipEl.innerHTML = "<strong>Takılma Uyarısı:</strong> Sığ suda rüzgar yüzünden gramajı artırmak sahteyi dibe erken oturtur; Dart jig head ile hızlı topla veya yüzen (floating) maket/su üstü dene.";
         } else if (depth === "shallow" && fish === "mirmir") {
-          lureTipEl.innerHTML = '<strong>Zemin Güvenliği:</strong> Sığ kumlukta dip tararken trakonya/varsam ihtimaline karşı balığı asla çıplak elle tutma (<a href="#zehirli-baliklar">İlk Yardım</a>).';
+          lureTipEl.innerHTML = '<strong>Zemin Güvenliği:</strong> Sığ kumlukta dip tararken trakonya/varsam ihtimaline karşı balığı asla çıplak elle tutma (<a href="zehirli-baliklar.html">İlk Yardım</a>).';
         } else if (rod === 5 && wind === "strong" && (depth === "deep" || depth === "xdeep")) {
           lureTipEl.innerHTML = "<strong>Kamış Limiti:</strong> 0.5–5 gr XUL kamış sert rüzgarlı derin merada üst sınırına yaklaşır; 3–4 gr mikro metal jig ile daha temiz erim alırsın.";
         } else if ((depth === "deep" || depth === "xdeep") && (fish === "istavrit" || fish === "levrek")) {
           lureTipEl.innerHTML = "<strong>Derinlik İpucu:</strong> Derin kıyılarda balık her zaman dipte olmaz; önce 3–5 saniye sayarak orta suyu (pelajik) tara, vuruş yoksa kademeli dibe in.";
         } else if (fish === "iskorpit" || fish === "eskina") {
-          lureTipEl.innerHTML = '<strong>Dip Stratejisi:</strong> Taş arası vuruşlarda tasmayı geciktirme; iskorpit dikenlerine karşı maşa kullan (<a href="#zehirli-baliklar">Zehirli Balıklar</a>).';
+          lureTipEl.innerHTML = '<strong>Dip Stratejisi:</strong> Taş arası vuruşlarda tasmayı geciktirme; iskorpit dikenlerine karşı maşa kullan (<a href="zehirli-baliklar.html">Zehirli Balıklar</a>).';
         } else {
           lureTipEl.innerHTML = "<strong>Aksiyon İpucu:</strong> Atış sonrası sahte dibe inerken ipi gergin tut; LRF vuruşlarının büyük bölümü serbest düşüş (fall) anında gelir.";
         }
@@ -4508,7 +4508,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tone: "danger",
             title: "⚠️ Kumlu Sığ Kıyı: Trakonya / Varsam Uyarısı",
             desc: "Sığ kumluk tabanda dipte sürünen silikonlara trakonya gelebilir; balığı asla çıplak elle tutma, maşa kullan.",
-            linkHref: "#zehirli-baliklar",
+            linkHref: "zehirli-baliklar.html",
             linkLabel: "İlk Yardım Rehberi →",
           });
         } else if (terrain === "rocky") {
@@ -4516,7 +4516,7 @@ document.addEventListener("DOMContentLoaded", () => {
             tone: "warn",
             title: "⚠️ Kayalık Zemin: İskorpit / Zehirli Dip Balığı Uyarısı",
             desc: "Kayalık ve mendirek taşlarında iskorpit (Ege/Akdeniz'de sokar ve aslan balığı) sık gelir; özellikle gece avında balığa çıplak elle dokunma, maşa kullan.",
-            linkHref: "#zehirli-baliklar",
+            linkHref: "zehirli-baliklar.html",
             linkLabel: "İlk Yardım Rehberi →",
           });
         }
