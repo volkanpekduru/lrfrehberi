@@ -15,7 +15,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=4.0" media="all" />
+    <link rel="stylesheet" href="assets/css/style.css?v=6.2" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/saha-araclari.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -317,42 +317,77 @@
             </div>
 
             <div id="lrfSpotMetrics" class="lrf-spec-grid lrf-tool-metrics lrf-tool-metrics--6" aria-live="polite">
-              <div class="lrf-spec-card">
+              <div class="lrf-spec-card lrf-spec-card--viz">
                 <span class="lrf-spec-card__label">Rüzgar Hızı</span>
+                <div class="lrf-spec-card__viz"><canvas id="lrfMicroWindSpeed" class="lrf-spec-card__canvas" aria-hidden="true"></canvas></div>
                 <span class="lrf-spec-card__value" id="lrfMetricWindSpeed">-- km/s</span>
               </div>
-              <div class="lrf-spec-card">
+              <div class="lrf-spec-card lrf-spec-card--viz">
                 <span class="lrf-spec-card__label">Rüzgar Yönü</span>
+                <div class="lrf-spec-card__viz"><canvas id="lrfMicroWindDir" class="lrf-spec-card__canvas" aria-hidden="true"></canvas></div>
                 <span class="lrf-spec-card__value" id="lrfMetricWindDir">--</span>
               </div>
-              <div class="lrf-spec-card">
+              <div class="lrf-spec-card lrf-spec-card--viz">
                 <span class="lrf-spec-card__label">Hava &amp; Su Sıcaklığı</span>
+                <div class="lrf-spec-card__viz"><canvas id="lrfMicroTemp" class="lrf-spec-card__canvas" aria-hidden="true"></canvas></div>
                 <span class="lrf-spec-card__value" id="lrfMetricTemp">-- °C</span>
               </div>
-              <div class="lrf-spec-card">
+              <div class="lrf-spec-card lrf-spec-card--viz">
                 <span class="lrf-spec-card__label">Dalga Yüksekliği</span>
+                <div class="lrf-spec-card__viz"><canvas id="lrfMicroWave" class="lrf-spec-card__canvas" aria-hidden="true"></canvas></div>
                 <span class="lrf-spec-card__value" id="lrfMetricWave">-- m</span>
                 <span class="lrf-spec-card__source" id="lrfMetricWaveSource">Veri bekleniyor</span>
               </div>
-              <div class="lrf-spec-card">
+              <div class="lrf-spec-card lrf-spec-card--viz">
                 <span class="lrf-spec-card__label">Deniz Akıntısı</span>
+                <div class="lrf-spec-card__viz"><canvas id="lrfMicroCurrent" class="lrf-spec-card__canvas" aria-hidden="true"></canvas></div>
                 <span class="lrf-spec-card__value" id="lrfMetricCurrent">-- km/s</span>
                 <span class="lrf-spec-card__source" id="lrfMetricCurrentSource">Veri bekleniyor</span>
               </div>
-              <div class="lrf-spec-card">
+              <div class="lrf-spec-card lrf-spec-card--viz">
                 <span class="lrf-spec-card__label">Akıntı Yönü</span>
+                <div class="lrf-spec-card__viz"><canvas id="lrfMicroCurrentDir" class="lrf-spec-card__canvas" aria-hidden="true"></canvas></div>
                 <span class="lrf-spec-card__value" id="lrfMetricCurrentDir">--</span>
               </div>
             </div>
 
+            <div id="lrfVectorCompassCard" class="lrf-compass-card" aria-live="polite">
+              <div class="lrf-compass-card__dial">
+                <canvas id="lrfVectorCompassCanvas" class="lrf-compass-card__canvas" role="img" aria-label="Canlı rüzgar ve deniz akıntısı yön vektör pusulası"></canvas>
+              </div>
+              <div class="lrf-compass-card__info">
+                <div class="lrf-compass-card__head">
+                  <strong class="lrf-compass-card__title">Rüzgar &amp; Akıntı Vektör Pusulası</strong>
+                  <span id="lrfCompassBadge" class="lrf-badge lrf-badge--cyan lrf-badge--sm">Veri Bekleniyor</span>
+                </div>
+                <div class="lrf-compass-card__rows">
+                  <div class="lrf-compass-card__row">
+                    <span class="lrf-compass-card__dot lrf-compass-card__dot--wind"></span>
+                    <span>Rüzgar Vektörü:</span>
+                    <strong id="lrfCompassWindText">--</strong>
+                  </div>
+                  <div class="lrf-compass-card__row">
+                    <span class="lrf-compass-card__dot lrf-compass-card__dot--current"></span>
+                    <span>Akıntı Vektörü:</span>
+                    <strong id="lrfCompassCurrentText">--</strong>
+                  </div>
+                </div>
+                <p id="lrfCompassInsight" class="lrf-compass-card__insight">Konum veya kıyı şehri seçildiğinde rüzgar ve akıntı açıları tek pusulada çizilir.</p>
+              </div>
+            </div>
+
             <div id="lrfConditionScoreStrip" class="lrf-score-strip lrf-score-strip--neutral" aria-live="polite">
-              <div class="lrf-score-ring" id="lrfScoreRing" role="img" aria-label="LRF Saha Koşul Skoru">
-                <span class="lrf-score-ring__val" id="lrfScoreValue">%--</span>
-                <span class="lrf-score-ring__sub">Uygunluk</span>
+              <div class="lrf-score-ring lrf-score-ring--gauge" id="lrfScoreRing" role="img" aria-label="LRF Saha Koşul Skoru">
+                <canvas id="lrfScoreGaugeCanvas" class="lrf-score-ring__canvas" aria-hidden="true"></canvas>
+                <div class="lrf-score-ring__center">
+                  <span class="lrf-score-ring__val" id="lrfScoreValue">%--</span>
+                  <span class="lrf-score-ring__sub">Uygunluk</span>
+                </div>
               </div>
               <span id="lrfScoreBadge" class="lrf-badge lrf-badge--cyan lrf-badge--sm">Veri Bekleniyor</span>
               <strong class="lrf-score-strip__title">LRF Saha Koşul Skoru</strong>
               <p id="lrfScoreDesc" class="lrf-score-strip__desc">Konum veya kıyı şehri seçildiğinde rüzgar, dalga boyu, sıcaklık ve 6 saatlik basınç dengesine göre LRF av konforu yüzdesi hesaplanır.</p>
+              <div id="lrfScoreBreakdown" class="lrf-score-breakdown" aria-hidden="true"></div>
             </div>
 
             <div id="lrfPressureStrip" class="lrf-pressure-strip lrf-pressure-strip--neutral" aria-live="polite">
@@ -367,6 +402,9 @@
                 <strong id="lrfMetricPressure" class="lrf-pressure-strip__value">-- hPa</strong>
               </div>
               <p id="lrfPressureDesc" class="lrf-pressure-strip__desc">Konum veya şehir seçildiğinde son 6 saatlik basınç değişimi (düşüş/yükseliş) ve balık aktivitesi yorumu burada görünür.</p>
+              <div class="lrf-pressure-spark">
+                <canvas id="lrfPressureSparkCanvas" class="lrf-pressure-spark__canvas" role="img" aria-label="Son 6 saatlik barometrik basınç değişim grafiği"></canvas>
+              </div>
             </div>
 
             <div id="lrfSpotAdvice" class="lrf-tool-advice" aria-live="polite">
@@ -382,7 +420,6 @@
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm" id="lrfAdviceBadge">Takım Sihirbazı Hazır</span>
               <p id="lrfAdviceTitle" class="lrf-tool-advice__title">Mera verisi bekleniyor</p>
               <p id="lrfAdviceText" class="lrf-tool-advice__desc">Konum veya şehir analizi tamamlandığında rüzgar, dalga, akıntı ve mera derinliğine göre ideal jig head gramajı, mikro metal jig aralığı ve basınç/su sıcaklığına uygun aksiyon tavsiyesi burada görünecektir.</p>
-              <a href="#hizli-hesaplayicilar" id="lrfSyncJumpLink" class="lrf-sync-jump-link" hidden>Takım &amp; Sahte Hesaplayıcıları bu meraya göre güncellendi — İncele &darr;</a>
             </div>
           </div>
         </div>
@@ -415,11 +452,13 @@
 
             <div class="lrf-moon-dashboard" aria-live="polite">
               <div class="lrf-moon-badge-wrap lrf-day-badge-wrap">
-                <span id="lrfDayEmoji" class="lrf-moon-emoji" aria-hidden="true">☀️</span>
+                <div class="lrf-celestial-dial lrf-celestial-dial--day">
+                  <canvas id="lrfDaySkyCanvas" class="lrf-celestial-dial__canvas" role="img" aria-label="Canlı gündüz gökyüzü, UV ve bulutluluk göstergesi"></canvas>
+                </div>
                 <div class="lrf-moon-meta">
                   <span id="lrfDaySpotLabel" class="lrf-spec-card__label">Canlı Mera Bekleniyor</span>
                   <strong id="lrfDaySkyName" class="lrf-moon-name">Mera Seçilmedi</strong>
-                  <span id="lrfDayCloudBadge" class="lrf-badge lrf-badge--orange lrf-badge--sm">UV -- • Bulut %--</span>
+                  <div id="lrfDayLightMeter" class="lrf-light-meter" aria-live="polite"></div>
                 </div>
               </div>
 
@@ -445,11 +484,13 @@
 
             <div class="lrf-moon-dashboard" aria-live="polite">
               <div class="lrf-moon-badge-wrap">
-                <span id="lrfMoonEmoji" class="lrf-moon-emoji" aria-hidden="true">🌙</span>
+                <div class="lrf-celestial-dial lrf-celestial-dial--moon">
+                  <canvas id="lrfMoonPhaseCanvas" class="lrf-celestial-dial__canvas" role="img" aria-label="Canlı ay evresi, ufuk açısı ve bulut örtüsü göstergesi"></canvas>
+                </div>
                 <div class="lrf-moon-meta">
                   <span id="lrfMoonDate" class="lrf-spec-card__label">Canlı Mera Bekleniyor</span>
                   <strong id="lrfMoonPhaseName" class="lrf-moon-name">Mera Seçilmedi</strong>
-                  <span id="lrfMoonIllum" class="lrf-badge lrf-badge--purple lrf-badge--sm">Ay %-- • Efektif Işık %--</span>
+                  <div id="lrfMoonLightMeter" class="lrf-light-meter" aria-live="polite"></div>
                 </div>
               </div>
 
@@ -546,6 +587,16 @@
               <div class="lrf-calc-result__row"><span>Mikro Klips Boyu:</span><strong id="lrfResClip">#00 (3–5 kg çeker)</strong></div>
               <div class="lrf-calc-result__row"><span>İdeal İp–Lider Düğümü:</span><strong id="lrfResKnot">FG veya Albright Düğümü</strong></div>
               <div class="lrf-calc-result__row"><span>Önerilen Kalama Ayarı:</span><strong id="lrfResDrag">~0.8 – 1.1 kg (%30 çeker)</strong></div>
+              <div id="lrfRigVizWrap" class="lrf-sink-viz lrf-sink-viz--cyan" aria-label="Canlı takım zinciri, ip-lider oranı ve kalama güvenlik diyagramı">
+                <div class="lrf-sink-viz__head">
+                  <span class="lrf-sink-viz__title">Canlı Takım Zinciri &amp; Kalama Dengesi</span>
+                  <span id="lrfRigVizBadge" class="lrf-sink-viz__badge lrf-sink-viz__badge--live">Takım Mimarisi</span>
+                </div>
+                <div class="lrf-sink-viz__stage lrf-sink-viz__stage--rig">
+                  <canvas id="lrfRigCanvas" class="lrf-sink-viz__canvas" role="img" aria-label="PE ip, düğüm, FC lider, mikro klips ve kalama ayar diyagramı"></canvas>
+                </div>
+                <div id="lrfRigVizLegend" class="lrf-sink-viz__legend" aria-hidden="true"></div>
+              </div>
             </div>
             <p id="lrfRigFieldTip" class="lrf-calc-inline-tip" aria-live="polite"></p>
           </article>
@@ -609,6 +660,16 @@
               <div class="lrf-calc-result__row"><span>Aksiyon Stili:</span><strong id="lrfResAction">Düz Sarım + Kısa Duraklatma (Stop &amp; Go)</strong></div>
               <div class="lrf-calc-result__row"><span>Hedef Su Katmanı:</span><strong id="lrfResZone">Orta Su – Yüzey Altı (2–5 sn sayarak tara)</strong></div>
               <div class="lrf-calc-result__row"><span>Tahmini Dibe İniş:</span><strong id="lrfResSinkTime">~8 – 11 sn (Orta mera)</strong></div>
+              <div id="lrfSinkVizWrap" class="lrf-sink-viz" aria-label="Canlı su kesiti, dibe iniş eğrisi ve akıntı sürüklenmesi görselleştirmesi">
+                <div class="lrf-sink-viz__head">
+                  <span class="lrf-sink-viz__title">Canlı Su Kesiti &amp; Dibe İniş Eğrisi</span>
+                  <span id="lrfSinkVizBadge" class="lrf-sink-viz__badge">Fizik Motoru</span>
+                </div>
+                <div class="lrf-sink-viz__stage">
+                  <canvas id="lrfSinkCanvas" class="lrf-sink-viz__canvas" role="img" aria-label="Sahtenin su altındaki iniş ve akıntı sürüklenmesi grafiği"></canvas>
+                </div>
+                <div id="lrfSinkVizLegend" class="lrf-sink-viz__legend" aria-hidden="true"></div>
+              </div>
             </div>
             <p id="lrfLureFieldTip" class="lrf-calc-inline-tip lrf-calc-inline-tip--teal" aria-live="polite"></p>
           </article>
@@ -697,6 +758,7 @@
               <div id="lrfInteractiveMap" class="lrf-spot-canvas lrf-spot-canvas--leaflet" role="region" aria-label="Gerçek uydu ve kıyı mera haritası">
                 <div id="lrfLeafletMount" class="lrf-leaflet-mount"></div>
                 <div id="lrfMapFacade" class="lrf-map-facade">
+                  <canvas id="lrfMapRadarCanvas" class="lrf-map-facade__radar" aria-hidden="true"></canvas>
                   <div class="lrf-map-facade__box">
                     <p class="lrf-map-facade__title">Gerçek Uydu &amp; Kıyı Haritası Hazır</p>
                     <p class="lrf-map-facade__desc">Sayfa açılış hızını (100/100 PageSpeed) korumak için harita yalnızca sen istediğinde yüklenir. Pinlerin yalnızca kendi cihazında saklanır.</p>
@@ -732,7 +794,13 @@
               </div>
 
               <div class="lrf-calc-field lrf-calc-field--full">
-                <label for="lrfSpotNote">Mera &amp; Takım Notu (Dip yapısı, jig head gramajı, sahte rengi, rüzgar)</label>
+                <div class="lrf-note-label-row">
+                  <label for="lrfSpotNote">Mera &amp; Takım Notu (Dip yapısı, jig head gramajı, sahte rengi, rüzgar)</label>
+                  <button type="button" id="lrfStampWeatherBtn" class="lrf-stamp-btn" title="Yukarıdaki Canlı Mera Analizi verilerini nota otomatik ekle">
+                    <i data-lucide="wind" aria-hidden="true"></i>
+                    <span>Anlık Hava &amp; Basıncı Ekle</span>
+                  </button>
+                </div>
                 <textarea id="lrfSpotNote" rows="2" maxlength="300" placeholder="Örn: 2.5 gr dart jig head + pembe glow silikon; poyrazda korunaklı, kıyıdan 15 m sonrası erişte."></textarea>
               </div>
 
@@ -781,6 +849,15 @@
                 <span id="lrfChecklistCount" class="lrf-badge lrf-badge--teal lrf-badge--sm" aria-live="polite">0 / 7 Hazır</span>
                 <button type="button" id="lrfChecklistReset" class="lrf-checklist-reset">Listeyi Sıfırla</button>
               </div>
+              <div id="lrfChecklistProgressWrap" class="lrf-checklist-progress" aria-live="polite">
+                <div class="lrf-checklist-progress__top">
+                  <span id="lrfChecklistProgressLabel" class="lrf-checklist-progress__label">Hazırlık Durumu</span>
+                  <strong id="lrfChecklistProgressPct" class="lrf-checklist-progress__pct">%0</strong>
+                </div>
+                <div class="lrf-checklist-progress__track">
+                  <div id="lrfChecklistProgressBar" class="lrf-checklist-progress__fill" style="width: 0%"></div>
+                </div>
+              </div>
             </div>
 
             <ul class="lrf-checklist" id="lrfBagChecklist">
@@ -827,6 +904,12 @@
                 </label>
               </li>
             </ul>
+
+            <form id="lrfChecklistAddForm" class="lrf-checklist-add" autocomplete="off">
+              <label for="lrfChecklistAddInput" class="lrf-sr-only">Çanta listesine kendi maddeni ekle</label>
+              <input type="text" id="lrfChecklistAddInput" class="lrf-checklist-add__input" maxlength="90" placeholder="Kendi maddeni ekle (örn: Polarize gözlük, yedek pil, el havlusu)..." />
+              <button type="submit" class="lrf-checklist-add__btn">+ Madde Ekle</button>
+            </form>
           </div>
         </div>
       </section>
@@ -1103,6 +1186,6 @@
     </footer>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.js?v=4.0" defer></script>
+    <script src="assets/js/main.js?v=5.8" defer></script>
   </body>
 </html>

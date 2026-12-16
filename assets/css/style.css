@@ -5595,6 +5595,112 @@ div[tabindex="-1"]:focus {
   text-align: right;
 }
 
+/* Canlı Su Kesiti & Dibe İniş Canvas Modülü */
+.lrf-sink-viz {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(13, 148, 136, 0.24);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.lrf-sink-viz__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lrf-sink-viz__title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lrf-color-dark);
+  letter-spacing: -0.01em;
+}
+
+.lrf-sink-viz__badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--lrf-color-teal);
+  background: rgba(13, 148, 136, 0.1);
+  border: 1px solid rgba(13, 148, 136, 0.22);
+  white-space: nowrap;
+}
+
+.lrf-sink-viz__badge--live {
+  color: var(--lrf-color-blue);
+  background: rgba(0, 119, 182, 0.1);
+  border-color: rgba(0, 119, 182, 0.25);
+}
+
+.lrf-sink-viz__stage {
+  position: relative;
+  width: 100%;
+  height: 176px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ecfeff 0%, #cffafe 48%, #e0f2fe 100%);
+  border: 1px solid rgba(0, 188, 212, 0.22);
+}
+
+.lrf-sink-viz__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lrf-sink-viz__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.lrf-sink-viz__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--lrf-color-slate-tok);
+  background: var(--lrf-color-surface);
+  border: 1px solid var(--lrf-color-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  line-height: 1.4;
+}
+
+.lrf-sink-viz__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .lrf-sink-viz {
+    padding: 9px 10px;
+  }
+
+  .lrf-sink-viz__stage {
+    height: 164px;
+  }
+
+  .lrf-sink-viz__title {
+    font-size: 11.5px;
+  }
+
+  .lrf-sink-viz__pill {
+    font-size: 10.5px;
+    padding: 2px 7px;
+  }
+}
+
 
 /* ==========================================================================
    🗺️ GERÇEK HARİTA (ON-DEMAND LEAFLET + UYDU/KIYI) STİLLERİ
@@ -6433,28 +6539,6 @@ div[tabindex="-1"]:focus {
   text-decoration: underline;
 }
 
-.lrf-sync-jump-link {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--lrf-color-blue);
-  text-decoration: none;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background-color: rgba(0, 119, 182, 0.08);
-  border: 1px solid rgba(0, 119, 182, 0.2);
-  transition:
-    background-color var(--lrf-transition-fast),
-    transform var(--lrf-transition-fast);
-}
-
-.lrf-sync-jump-link:hover {
-  background-color: rgba(0, 119, 182, 0.14);
-  transform: translateY(-1px);
-}
-
 .lrf-saved-spot-card__btn--analyze {
   border-color: rgba(0, 188, 212, 0.38);
   background-color: rgba(0, 188, 212, 0.08);
@@ -6826,10 +6910,6 @@ div[tabindex="-1"]:focus {
   .lrf-checklist-reset {
     min-height: 44px;
     padding: 10px 14px;
-  }
-  .lrf-sync-jump-link {
-    min-height: 44px;
-    padding: 10px 16px;
   }
 }
 
@@ -7315,4 +7395,1597 @@ div[tabindex="-1"]:focus {
 .lrf-finder-result--centered .lrf-finder-spec,
 .lrf-finder-result--centered .lrf-finder-note {
   text-align: center;
+}
+
+
+/* ==========================================================================
+   🧭 MODÜL 2 & 3: 6S BASINÇ SPARKLINE + RÜZGAR & AKINTI VEKTÖR PUSULASI
+   ========================================================================== */
+.lrf-compass-card {
+  width: 100%;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--lrf-opac-cyan-border);
+  background: var(--lrf-color-bg);
+  display: grid;
+  grid-template-columns: 144px 1fr;
+  align-items: center;
+  gap: 18px;
+  box-sizing: border-box;
+}
+
+.lrf-compass-card__dial {
+  width: 144px;
+  height: 144px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f0f9ff 72%, #e0f2fe 100%);
+  border: 1px solid rgba(0, 188, 212, 0.24);
+  box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.lrf-compass-card__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lrf-compass-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+
+.lrf-compass-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lrf-compass-card__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-compass-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lrf-compass-card__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-compass-card__row strong {
+  margin-left: auto;
+  color: var(--lrf-color-dark);
+  font-weight: 700;
+}
+
+.lrf-compass-card__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lrf-compass-card__dot--wind {
+  background: #ea580c;
+}
+
+.lrf-compass-card__dot--current {
+  background: #0077b6;
+}
+
+.lrf-compass-card__insight {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--lrf-color-muted);
+}
+
+.lrf-pressure-spark {
+  width: 100%;
+  max-width: 560px;
+  height: 82px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: var(--lrf-color-surface);
+  border: 1px solid var(--lrf-color-border);
+  overflow: hidden;
+}
+
+.lrf-pressure-spark__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .lrf-compass-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .lrf-compass-card__dial {
+    width: 134px;
+    height: 134px;
+  }
+
+  .lrf-compass-card__info {
+    width: 100%;
+    text-align: left;
+  }
+
+  .lrf-pressure-spark {
+    height: 76px;
+  }
+}
+
+
+/* ==========================================================================
+   🎛️ 6 MİKRO KOKPİT GÖSTERGESİ (.lrf-spec-card--viz)
+   ========================================================================== */
+.lrf-spec-card--viz {
+  align-items: center;
+  text-align: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 16px;
+}
+
+.lrf-spec-card__viz {
+  width: 100%;
+  max-width: 168px;
+  height: 38px;
+  margin: 2px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lrf-spec-card__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .lrf-spec-card--viz {
+    padding: 12px 10px;
+  }
+
+  .lrf-spec-card__viz {
+    height: 34px;
+    max-width: 146px;
+  }
+}
+
+
+/* ==========================================================================
+   🎯 CANLI KOKPİT SKOR KADRANI + 4'LÜ ALT KIRILIM (.lrf-score-ring--gauge)
+   ========================================================================== */
+.lrf-score-ring--gauge {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  margin-bottom: 0;
+}
+
+.lrf-score-ring__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lrf-score-ring__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding-top: 4px;
+}
+
+.lrf-score-ring--gauge .lrf-score-ring__val {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.lrf-score-ring--gauge .lrf-score-ring__sub {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.78;
+}
+
+.lrf-score-breakdown {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lrf-score-breakdown:empty {
+  display: none;
+}
+
+.lrf-score-factor {
+  background: var(--lrf-color-surface);
+  border: 1px solid var(--lrf-color-border);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.lrf-score-factor__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-score-factor__pct {
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.lrf-score-factor__track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.lrf-score-factor__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 640px) {
+  .lrf-score-ring--gauge {
+    width: 108px;
+    height: 108px;
+  }
+
+  .lrf-score-ring--gauge .lrf-score-ring__val {
+    font-size: 21px;
+  }
+
+  .lrf-score-breakdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+
+/* ==========================================================================
+   ☀️🌙 CANLI GÖKYÜZÜ (UV/BULUT) & AY EVRESİ CANVAS KADRANLARI
+   ========================================================================== */
+.lrf-celestial-dial {
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.lrf-celestial-dial--day {
+  border: 2px solid var(--lrf-opac-orange-border);
+  background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 100%);
+}
+
+.lrf-celestial-dial--moon {
+  border: 2px solid var(--lrf-opac-purple-border);
+  background: radial-gradient(circle at 50% 35%, #1e1b4b 0%, #0f172a 100%);
+}
+
+.lrf-celestial-dial__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lrf-light-meter {
+  width: 100%;
+  min-width: 168px;
+  max-width: 220px;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lrf-light-meter:empty {
+  display: none;
+}
+
+.lrf-light-meter__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-light-meter__track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.lrf-light-meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 640px) {
+  .lrf-celestial-dial {
+    width: 88px;
+    height: 88px;
+  }
+
+  .lrf-light-meter {
+    min-width: 150px;
+  }
+}
+
+
+/* 3'lü Telemetri Barı (Gündüz & Gece Sol Kartları) */
+.lrf-light-meter {
+  width: 100%;
+  min-width: 184px;
+  max-width: 240px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lrf-light-meter__item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lrf-light-meter__item--main {
+  padding-top: 6px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.38);
+}
+
+.lrf-light-meter__item--main .lrf-light-meter__head {
+  font-size: 11px;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-light-meter__item--main .lrf-light-meter__track {
+  height: 7px;
+}
+
+
+/* Kart 1: Canlı Takım Zinciri & Kalama Diyagramı Varyantı */
+.lrf-sink-viz--cyan {
+  border-color: rgba(0, 188, 212, 0.28);
+}
+
+.lrf-sink-viz__stage--rig {
+  background: linear-gradient(180deg, #f8fafc 0%, #f0f9ff 62%, #e0f2fe 100%);
+  border-color: rgba(0, 119, 182, 0.22);
+}
+
+
+/* ==========================================================================
+   📡 KİŞİSEL MERA HARİTASI: RADAR KAPAK CANVAS & ANLIK HAVA DAMGASI
+   ========================================================================== */
+.lrf-map-facade__radar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lrf-map-facade__box {
+  position: relative;
+  z-index: 1;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(0, 188, 212, 0.24);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(6px);
+}
+
+.lrf-note-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lrf-stamp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 119, 182, 0.28);
+  background: rgba(0, 119, 182, 0.08);
+  color: var(--lrf-color-blue);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.lrf-stamp-btn:hover {
+  background: rgba(0, 119, 182, 0.15);
+  border-color: rgba(0, 119, 182, 0.45);
+}
+
+.lrf-stamp-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+
+/* ==========================================================================
+   🎒 ÇANTA KONTROL LİSTESİ: İLERLEME ÇUBUĞU, ÖZEL MADDE & ÖNCELİK VURGUSU
+   ========================================================================== */
+.lrf-checklist-progress {
+  width: 100%;
+  max-width: 560px;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lrf-checklist-progress__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-checklist-progress__pct {
+  color: var(--lrf-color-teal);
+  font-weight: 800;
+}
+
+.lrf-checklist-progress__track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.lrf-checklist-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00bcd4 0%, #0d9488 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+}
+
+.lrf-checklist-progress.is-complete .lrf-checklist-progress__label,
+.lrf-checklist-progress.is-complete .lrf-checklist-progress__pct {
+  color: #15803d;
+}
+
+.lrf-checklist-progress.is-complete .lrf-checklist-progress__fill {
+  background: linear-gradient(90deg, #10b981 0%, #16a34a 100%);
+}
+
+.lrf-checklist__item--custom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lrf-checklist__item--custom .lrf-checklist__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.lrf-checklist__remove {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin-right: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  background: rgba(220, 38, 38, 0.06);
+  color: var(--lrf-color-red);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.lrf-checklist__remove:hover {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+.lrf-checklist__priority-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: middle;
+  background: rgba(234, 88, 12, 0.12);
+  color: var(--lrf-color-orange-dark);
+  border: 1px solid rgba(234, 88, 12, 0.26);
+}
+
+.lrf-checklist__priority-badge--night {
+  background: rgba(124, 58, 237, 0.12);
+  color: var(--lrf-color-purple);
+  border-color: rgba(124, 58, 237, 0.28);
+}
+
+.lrf-checklist-add {
+  width: 100%;
+  margin-top: 12px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.lrf-checklist-add__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--lrf-color-border);
+  background: var(--lrf-color-bg);
+  color: var(--lrf-color-dark);
+  font-size: 13.5px;
+  font-family: inherit;
+}
+
+.lrf-checklist-add__input:focus {
+  outline: none;
+  border-color: var(--lrf-color-teal);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+
+.lrf-checklist-add__btn {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--lrf-color-teal);
+  background: var(--lrf-color-teal);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.lrf-checklist-add__btn:hover {
+  opacity: 0.92;
+}
+
+@media (max-width: 640px) {
+  .lrf-checklist-add {
+    flex-direction: column;
+  }
+
+  .lrf-checklist-add__btn {
+    width: 100%;
+  }
+}
+
+
+/* ==========================================================================
+   🎯 TAM MERKEZLİ SVG KOKPİT PİNİ & 250 M ANALİZ HUD ETİKETİ
+   ========================================================================== */
+.lrf-leaflet-pin-icon--svg {
+  width: 32px !important;
+  height: 32px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.55));
+}
+
+.lrf-leaflet-pin-icon--svg svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.lrf-picker-map-stage {
+  position: relative;
+  width: 100%;
+}
+
+.lrf-picker-hud {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 450;
+  width: 196px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(0, 188, 212, 0.45);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.32);
+  backdrop-filter: blur(6px);
+  color: #f8fafc;
+  pointer-events: none;
+  font-family: inherit;
+}
+
+.lrf-picker-hud__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.lrf-picker-hud__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #00bcd4;
+  box-shadow: 0 0 0 3px rgba(0, 188, 212, 0.25);
+  flex-shrink: 0;
+}
+
+.lrf-picker-hud__dot--live {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+}
+
+.lrf-picker-hud__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lrf-picker-hud__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+.lrf-picker-hud__key {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.lrf-picker-hud__val {
+  color: #ffffff;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 112px;
+}
+
+.lrf-picker-hud__val--ready {
+  color: #38bdf8;
+  font-size: 10px;
+}
+
+@media (max-width: 640px) {
+  .lrf-picker-hud {
+    top: auto;
+    bottom: 10px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    padding: 7px 10px;
+  }
+
+  .lrf-picker-hud__head {
+    margin-bottom: 4px;
+    padding-bottom: 4px;
+    font-size: 9px;
+  }
+
+  .lrf-picker-hud__rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 10px;
+  }
+
+  .lrf-picker-hud__row {
+    font-size: 10px;
+  }
+}
+
+
+/* ==========================================================================
+   🎨 SAHTE RENGİ ROZETLERİ: OPTİK RENK NOKTASI & 1. TERCİH VURGUSU
+   ========================================================================== */
+.lrf-lure-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+  padding-right: 9px;
+}
+
+.lrf-lure-chip__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  background: currentColor;
+}
+
+/* Optik renk ve ışık/parıltı haritası */
+.lrf-lure-chip.lrf-badge--glow .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #ecfccb 0%, #4ade80 65%, #16a34a 100%);
+  border-color: rgba(22, 163, 74, 0.55);
+  box-shadow: 0 0 6px 1px rgba(74, 222, 128, 0.72);
+}
+
+.lrf-lure-chip.lrf-badge--uv-white .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e0e7ff 65%, #818cf8 100%);
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow: 0 0 6px 1px rgba(129, 140, 248, 0.65);
+}
+
+.lrf-lure-chip.lrf-badge--uv-pink .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fbcfe8 0%, #f472b6 65%, #db2777 100%);
+  border-color: rgba(168, 85, 247, 0.55);
+  box-shadow: 0 0 6px 1px rgba(192, 132, 252, 0.68);
+}
+
+.lrf-lure-chip.lrf-badge--uv-chartreuse .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fef08a 0%, #bef264 60%, #84cc16 100%);
+  border-color: rgba(132, 204, 22, 0.6);
+  box-shadow: 0 0 6px 1px rgba(168, 85, 247, 0.55);
+}
+
+.lrf-lure-chip.lrf-badge--chartreuse .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #d9f99d 45%, #84cc16 100%);
+  border-color: rgba(101, 163, 13, 0.55);
+}
+
+.lrf-lure-chip.lrf-badge--pink .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fbcfe8 0%, #ec4899 100%);
+  border-color: rgba(190, 24, 93, 0.45);
+}
+
+.lrf-lure-chip.lrf-badge--orange .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fed7aa 0%, #f97316 100%);
+  border-color: rgba(194, 65, 12, 0.45);
+}
+
+.lrf-lure-chip.lrf-badge--red .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fecaca 0%, #dc2626 100%);
+  border-color: rgba(153, 27, 27, 0.5);
+}
+
+.lrf-lure-chip.lrf-badge--purple .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #e9d5ff 0%, #7c3aed 100%);
+  border-color: rgba(91, 33, 182, 0.5);
+}
+
+.lrf-lure-chip.lrf-badge--black-blue .lrf-lure-chip__dot {
+  background: linear-gradient(135deg, #0f172a 45%, #2563eb 100%);
+  border-color: rgba(30, 58, 138, 0.6);
+}
+
+.lrf-lure-chip.lrf-badge--silver .lrf-lure-chip__dot {
+  background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 45%, #94a3b8 75%, #e0f2fe 100%);
+  border-color: rgba(71, 85, 105, 0.45);
+}
+
+.lrf-lure-chip.lrf-badge--white .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #f1f5f9 75%, #cbd5e1 100%);
+  border-color: rgba(100, 116, 139, 0.45);
+}
+
+.lrf-lure-chip.lrf-badge--transparent .lrf-lure-chip__dot {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.65) 55%, rgba(226, 232, 240, 0.9) 100%);
+  border-color: rgba(2, 132, 199, 0.45);
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.95);
+}
+
+.lrf-lure-chip.lrf-badge--watermelon .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #86efac 0%, #15803d 75%, #14532d 100%);
+  border-color: rgba(20, 83, 45, 0.55);
+}
+
+.lrf-lure-chip.lrf-badge--natural-brown .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fde68a 0%, #b45309 75%, #78350f 100%);
+  border-color: rgba(120, 53, 15, 0.5);
+}
+
+/* 1. Tercih (İlk Önerilen Renk) Vurgusu */
+.lrf-lure-chip--primary {
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1), 0 0 0 1.5px currentColor;
+}
+
+.lrf-lure-chip__rank {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  background: rgba(15, 23, 42, 0.1);
+  color: inherit;
+}
+
+
+/* Ek Optik Renk Noktaları (Uzmanlık Rehberi: Krem, Sarı, Siyah, Koyu Kahve, Altın, Krom, Holografik) */
+.lrf-lure-chip.lrf-badge--beige .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fffbeb 0%, #fde68a 65%, #d6b88d 100%);
+  border-color: rgba(161, 98, 7, 0.4);
+}
+
+.lrf-lure-chip.lrf-badge--yellow .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #facc15 70%, #ca8a04 100%);
+  border-color: rgba(161, 98, 7, 0.45);
+}
+
+.lrf-lure-chip.lrf-badge--black .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #475569 0%, #0f172a 75%, #020617 100%);
+  border-color: rgba(15, 23, 42, 0.7);
+}
+
+.lrf-lure-chip.lrf-badge--dark-brown .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #a16207 0%, #713f12 65%, #451a03 100%);
+  border-color: rgba(69, 26, 3, 0.6);
+}
+
+.lrf-lure-chip.lrf-badge--gold .lrf-lure-chip__dot {
+  background: linear-gradient(135deg, #fef08a 0%, #eab308 50%, #a16207 100%);
+  border-color: rgba(161, 98, 7, 0.55);
+}
+
+.lrf-lure-chip.lrf-badge--chrome .lrf-lure-chip__dot {
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 42%, #64748b 62%, #f1f5f9 100%);
+  border-color: rgba(71, 85, 105, 0.55);
+}
+
+.lrf-lure-chip.lrf-badge--holo .lrf-lure-chip__dot {
+  background: conic-gradient(from 45deg, #38bdf8, #a78bfa, #f472b6, #facc15, #34d399, #38bdf8);
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 0 0 5px rgba(56, 189, 248, 0.45);
+}
+
+/* ==========================================================================
+   🌊 UZMANLIK: İNTERAKTİF SU KOLONU & DERİNLİK KESİTİ KOKPİTİ
+   ========================================================================== */
+.lrf-water-column-card {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto 20px;
+  padding: 18px 20px;
+  background-color: var(--lrf-color-bg);
+  border: 1px solid var(--lrf-color-border);
+  border-radius: 20px;
+  box-shadow: var(--lrf-shadow-sm);
+}
+
+.lrf-water-column__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.lrf-water-column__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lrf-water-column__eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--lrf-color-blue);
+}
+
+.lrf-water-column__title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-water-column__tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lrf-water-column__tab {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--lrf-color-border);
+  background: var(--lrf-color-bg-soft);
+  color: var(--lrf-color-slate-tok);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--lrf-transition-fast),
+    border-color var(--lrf-transition-fast),
+    color var(--lrf-transition-fast),
+    box-shadow var(--lrf-transition-fast);
+}
+
+.lrf-water-column__tab:hover {
+  border-color: var(--lrf-color-blue);
+  color: var(--lrf-color-blue);
+}
+
+.lrf-water-column__tab.is-active[data-layer-target="surface"] {
+  background: rgba(0, 188, 212, 0.14);
+  border-color: var(--lrf-color-cyan);
+  color: var(--lrf-color-cyan-hover);
+  box-shadow: 0 2px 8px rgba(0, 188, 212, 0.18);
+}
+
+.lrf-water-column__tab.is-active[data-layer-target="midwater"] {
+  background: rgba(0, 119, 182, 0.14);
+  border-color: var(--lrf-color-blue);
+  color: var(--lrf-color-blue);
+  box-shadow: 0 2px 8px rgba(0, 119, 182, 0.18);
+}
+
+.lrf-water-column__tab.is-active[data-layer-target="bottom"] {
+  background: rgba(124, 58, 237, 0.14);
+  border-color: var(--lrf-color-purple);
+  color: var(--lrf-color-purple);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.18);
+}
+
+.lrf-water-column__canvas-wrap {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #0b1c2c;
+}
+
+.lrf-water-column__canvas {
+  display: block;
+  width: 100%;
+  height: 230px;
+  cursor: pointer;
+}
+
+.lrf-water-column__legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.lrf-water-column__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--lrf-color-bg-soft);
+  border: 1px solid var(--lrf-color-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lrf-color-dark);
+}
+
+.lrf-water-column__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lrf-layers-row[data-layer-key] {
+  cursor: pointer;
+}
+
+.lrf-layers-row--surface.is-layer-active {
+  box-shadow: inset 4px 0 0 var(--lrf-color-cyan);
+  background-color: rgba(0, 188, 212, 0.13);
+}
+
+.lrf-layers-row--midwater.is-layer-active {
+  box-shadow: inset 4px 0 0 var(--lrf-color-blue);
+  background-color: rgba(0, 119, 182, 0.13);
+}
+
+.lrf-layers-row--bottom.is-layer-active {
+  box-shadow: inset 4px 0 0 var(--lrf-color-purple);
+  background-color: rgba(124, 58, 237, 0.13);
+}
+
+@media (max-width: 640px) {
+  .lrf-water-column-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .lrf-water-column__canvas {
+    height: 205px;
+  }
+
+  .lrf-water-column__tab {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+}
+
+
+/* ==========================================================================
+   🐟 UZMANLIK: HEDEF BALIKLAR HIZLI FİLTRE ŞERİDİ
+   ========================================================================== */
+.lrf-fish-filter-bar {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto 18px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background-color: var(--lrf-color-bg);
+  border: 1px solid var(--lrf-color-border);
+  border-radius: 16px;
+  box-shadow: var(--lrf-shadow-sm);
+}
+
+.lrf-fish-filter-bar__pills {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.lrf-fish-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--lrf-color-border);
+  background: var(--lrf-color-bg-soft);
+  color: var(--lrf-color-slate-tok);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--lrf-transition-fast),
+    border-color var(--lrf-transition-fast),
+    color var(--lrf-transition-fast),
+    box-shadow var(--lrf-transition-fast);
+}
+
+.lrf-fish-filter__btn:hover {
+  border-color: var(--lrf-color-orange);
+  color: var(--lrf-color-orange-dark);
+}
+
+.lrf-fish-filter__btn.is-active {
+  background: rgba(234, 88, 12, 0.12);
+  border-color: var(--lrf-color-orange);
+  color: var(--lrf-color-orange-dark);
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.16);
+}
+
+.lrf-fish-filter__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.07);
+  color: inherit;
+}
+
+.lrf-fish-filter__btn.is-active .lrf-fish-filter__num {
+  background: rgba(234, 88, 12, 0.18);
+}
+
+.lrf-fish-filter-bar__count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lrf-color-slate-tok);
+  white-space: nowrap;
+}
+
+#lrfFishGrid .lrf-grid-card[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .lrf-fish-filter-bar {
+    padding: 12px;
+    border-radius: 14px;
+    justify-content: center;
+  }
+
+  .lrf-fish-filter-bar__pills {
+    justify-content: center;
+  }
+
+  .lrf-fish-filter__btn {
+    min-height: 38px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+}
+
+
+/* Ek Optik Renk Noktaları (Sahte Kategorileri: Doğal, Doğal Yeşil) */
+.lrf-lure-chip.lrf-badge--natural .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #f5f5f4 0%, #d6d3d1 55%, #a8a29e 100%);
+  border-color: rgba(120, 113, 108, 0.5);
+}
+
+.lrf-lure-chip.lrf-badge--teal .lrf-lure-chip__dot {
+  background: radial-gradient(circle at 35% 35%, #99f6e4 0%, #14b8a6 65%, #0f766e 100%);
+  border-color: rgba(15, 118, 110, 0.5);
+}
+
+
+/* ==========================================================================
+   ✨ KÜRESEL KOKPİT ÇERÇEVE & DERİNLİK SİSTEMİ (TÜM ROZET, İKON & İPUCU KUTULARI)
+   ========================================================================== */
+
+/* 1. Tüm Rozetler: Kendi renginde net çerçeve + ince derinlik gölgesi */
+.lrf-badge {
+  border-width: 1.25px;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+@supports (border-color: color-mix(in srgb, currentColor 46%, transparent)) {
+  .lrf-badge[class*="lrf-badge--"] {
+    border-color: color-mix(in srgb, currentColor 46%, transparent);
+  }
+}
+
+/* Özel kontrast istisnaları (Koyu/Açık/Çift tonlu rozetler) */
+.lrf-badge.lrf-badge--black {
+  border-color: #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+}
+
+.lrf-badge.lrf-badge--white {
+  border-color: rgba(100, 116, 139, 0.36);
+}
+
+.lrf-badge.lrf-badge--transparent,
+.lrf-badge.lrf-badge--silver {
+  border-color: rgba(100, 116, 139, 0.42);
+}
+
+.lrf-badge.lrf-badge--cyan-gray {
+  border-color: rgba(0, 151, 167, 0.42);
+}
+
+/* Saha Araçları 1. Tercih vurgusu daima baskın kalsın */
+.lrf-badge.lrf-lure-chip--primary {
+  border-color: currentColor;
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.1),
+    0 0 0 1.5px currentColor;
+}
+
+/* 2. Tüm İkon Kutuları: Kendi renginde belirgin çerçeve + hafif parlaklık */
+.lrf-icon-box,
+.lrf-section-podyum-header__icon-box,
+.lrf-layers-row__icon-box,
+.lrf-zigzag__icon-badge--index,
+.lrf-strategy-panel__icon-circle {
+  border-width: 1.5px;
+  border-style: solid;
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+@supports (border-color: color-mix(in srgb, currentColor 42%, transparent)) {
+  .lrf-icon-box,
+  .lrf-section-podyum-header__icon-box,
+  .lrf-layers-row__icon-box,
+  .lrf-zigzag__icon-badge--index,
+  .lrf-strategy-panel__icon-circle {
+    border-color: color-mix(in srgb, currentColor 42%, transparent);
+  }
+}
+
+/* 3. Zigzag İpucu Kutuları: İnce çerçeve + sol kenarda kendi renginde vurgu şeridi */
+.lrf-zigzag__tip-box {
+  border-width: 1.25px;
+  border-left-width: 3.5px;
+  border-left-color: var(--lrf-color-cyan-hover);
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.lrf-zigzag__row .lrf-zigzag__tip-box {
+  border-color: var(--zz-border, var(--lrf-opac-cyan-border));
+  border-left-width: 3.5px;
+  border-left-color: var(--zz-text, var(--lrf-color-cyan-hover));
+}
+
+@supports (border-color: color-mix(in srgb, red 36%, transparent)) {
+  .lrf-zigzag__row .lrf-zigzag__tip-box {
+    border-top-color: color-mix(in srgb, var(--zz-text, var(--lrf-color-cyan-hover)) 34%, transparent);
+    border-right-color: color-mix(in srgb, var(--zz-text, var(--lrf-color-cyan-hover)) 34%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--zz-text, var(--lrf-color-cyan-hover)) 34%, transparent);
+  }
+}
+
+.lrf-zigzag__tip-box--danger,
+.lrf-zigzag__row--red .lrf-zigzag__tip-box--danger {
+  border-color: rgba(220, 38, 38, 0.42);
+  border-left-width: 3.5px;
+  border-left-color: var(--lrf-color-red);
+}
+
+
+/* 4. Sıralama Rozetleri (1-2-3 Yuvarlak/Kare) & Kart Kare İkonları: Pastel Zemin + Kendi Renginde Çerçeve */
+.lrf-zigzag__icon-badge--baslangic,
+.lrf-step-list__icon {
+  background-color: var(--lrf-opac-cyan-soft);
+  color: var(--lrf-color-cyan-hover);
+  border: 1.5px solid var(--lrf-opac-cyan-border);
+  text-shadow: none;
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.lrf-zigzag__row .lrf-zigzag__icon-badge--baslangic,
+.lrf-zigzag__row .lrf-step-list__icon {
+  background-color: var(--zz-soft, var(--lrf-opac-cyan-soft));
+  color: var(--zz-text, var(--lrf-color-cyan-hover));
+  border: 1.5px solid var(--zz-border, var(--lrf-opac-cyan-border));
+  text-shadow: none;
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.lrf-grid-card .lrf-grid-card__badge-wrap--circle-num {
+  background-color: var(--lrf-opac-cyan-soft);
+  color: var(--lrf-color-cyan-hover);
+  border: 1.5px solid var(--lrf-opac-cyan-border);
+  text-shadow: none;
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.lrf-care-list__num {
+  background-color: var(--lrf-opac-blue-soft);
+  color: var(--lrf-color-blue);
+  border: 1.5px solid var(--lrf-opac-blue-border);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.lrf-grid-card__badge-wrap--square-icon {
+  border: 1.5px solid var(--lrf-opac-cyan-border);
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+@supports (border-color: color-mix(in srgb, currentColor 44%, transparent)) {
+  .lrf-zigzag__row .lrf-zigzag__icon-badge--baslangic,
+  .lrf-zigzag__row .lrf-step-list__icon,
+  .lrf-grid-card .lrf-grid-card__badge-wrap--circle-num,
+  .lrf-care-list__num,
+  .lrf-grid-card__badge-wrap--square-icon {
+    border-color: color-mix(in srgb, currentColor 44%, transparent);
+  }
+}
+
+
+/* 5. Sıralama Rozetleri (1-2-3 Yuvarlak/Kare): Kendi Renginde Soluk Dış Hale (Çift Halka Derinliği) */
+.lrf-zigzag__icon-badge--baslangic,
+.lrf-step-list__icon {
+  box-shadow:
+    0 0 0 3.5px rgba(0, 188, 212, 0.14),
+    0 3px 10px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.lrf-zigzag__row .lrf-zigzag__icon-badge--baslangic,
+.lrf-zigzag__row .lrf-step-list__icon {
+  box-shadow:
+    0 0 0 3.5px rgba(var(--zz-rgb, 0, 188, 212), 0.15),
+    0 3px 10px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.lrf-grid-card .lrf-grid-card__badge-wrap--circle-num {
+  box-shadow:
+    0 0 0 4px rgba(0, 188, 212, 0.14),
+    0 4px 12px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.lrf-care-list__num {
+  box-shadow:
+    0 0 0 3px rgba(0, 119, 182, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+@supports (box-shadow: 0 0 0 3.5px color-mix(in srgb, currentColor 14%, transparent)) {
+  .lrf-zigzag__icon-badge--baslangic,
+  .lrf-step-list__icon,
+  .lrf-zigzag__row .lrf-zigzag__icon-badge--baslangic,
+  .lrf-zigzag__row .lrf-step-list__icon {
+    box-shadow:
+      0 0 0 3.5px color-mix(in srgb, currentColor 14%, transparent),
+      0 3px 10px rgba(15, 23, 42, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .lrf-grid-card .lrf-grid-card__badge-wrap--circle-num {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, currentColor 14%, transparent),
+      0 4px 12px rgba(15, 23, 42, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  .lrf-care-list__num {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, currentColor 14%, transparent),
+      0 2px 6px rgba(15, 23, 42, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+}
+
+
+/* ==========================================================================
+   🧭 NAVBAR, HERO & CTA: KOKPİT ÇERÇEVE, BUZLU CAM VE ÇİFT HALKA SİSTEMİ
+   ========================================================================== */
+
+/* 1. NAVBAR KAPSÜLÜ, AKTİF SEKME & BAŞLA BUTONU */
+.lrf-navbar {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 188, 212, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 10px 22px rgba(15, 23, 42, 0.08),
+    0 18px 32px rgba(0, 188, 212, 0.11);
+}
+
+.lrf-navbar__item--active {
+  background-color: var(--lrf-opac-cyan-soft);
+  color: var(--lrf-color-cyan-hover);
+  border: 1.25px solid rgba(0, 151, 167, 0.44);
+  text-shadow: none;
+  box-shadow:
+    0 2px 6px rgba(0, 188, 212, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.lrf-navbar__item--active:hover {
+  background-color: rgba(0, 188, 212, 0.18);
+  color: var(--lrf-color-cyan-hover);
+}
+
+.lrf-navbar__btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 0 0 3px rgba(0, 188, 212, 0.16),
+    0 6px 14px rgba(0, 188, 212, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.lrf-navbar__btn:hover {
+  box-shadow:
+    0 0 0 4px rgba(0, 188, 212, 0.22),
+    0 8px 18px rgba(0, 188, 212, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.lrf-navbar__toggle {
+  border-width: 1.5px;
+  border-color: rgba(0, 151, 167, 0.38);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 2. HERO ROZETİ & BUTONLARI */
+.lrf-hero__badge {
+  background-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.25px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+
+.lrf-hero__btn-primary {
+  color: var(--lrf-color-cyan-hover);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.2),
+    0 10px 24px rgba(15, 23, 42, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.lrf-hero__btn-primary:hover,
+.lrf-hero__btn-primary.in-view {
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 0 0 4px rgba(0, 188, 212, 0.28),
+    0 12px 26px rgba(0, 188, 212, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.lrf-hero__btn-secondary {
+  background-color: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.46);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.lrf-hero__btn-secondary:hover,
+.lrf-hero__btn-secondary.in-view {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.16),
+    0 10px 24px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+/* 3. CTA BANDI & BUTONLARI */
+.lrf-cta {
+  background: linear-gradient(135deg, #c2410c 0%, var(--lrf-color-orange-dark) 52%, #9a3412 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.14);
+}
+
+.lrf-cta__btn-white {
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.2),
+    0 8px 20px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.lrf-cta__btn-white:hover,
+.lrf-cta__btn-white.in-view {
+  box-shadow:
+    0 0 0 5px rgba(255, 255, 255, 0.28),
+    0 12px 24px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.lrf-cta__btn-trans {
+  background-color: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.lrf-cta__btn-trans:hover,
+.lrf-cta__btn-trans.in-view {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
 }
