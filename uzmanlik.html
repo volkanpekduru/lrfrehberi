@@ -15,7 +15,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=4.0" media="all" />
+    <link rel="stylesheet" href="assets/css/style.css?v=6.2" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/uzmanlik.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -982,9 +982,32 @@
           <p class="lrf-podyum-desc">Hangi sahteyi hangi derinlikte kullanacağını bilmek, başarı oranını belirgin biçimde artırır.</p>
         </div>
 
+        <!-- CANLI SU KOLONU & DERİNLİK KESİTİ KOKPİTİ -->
+        <div id="lrfWaterColumnBox" class="lrf-water-column-card">
+          <div class="lrf-water-column__head">
+            <div class="lrf-water-column__title-group">
+              <span class="lrf-water-column__eyebrow">İnteraktif Kesit</span>
+              <strong id="lrfWaterColumnStatus" class="lrf-water-column__title">Orta Su (50 cm – 3 m) • Dur-Kalk &amp; Düz Sarım Hattı</strong>
+            </div>
+            <div class="lrf-water-column__tabs" role="tablist" aria-label="Su katmanı seçimi">
+              <button type="button" class="lrf-water-column__tab" data-layer-target="surface" role="tab" aria-selected="false">Yüzey (0–50 cm)</button>
+              <button type="button" class="lrf-water-column__tab is-active" data-layer-target="midwater" role="tab" aria-selected="true">Orta Su (0.5–3 m)</button>
+              <button type="button" class="lrf-water-column__tab" data-layer-target="bottom" role="tab" aria-selected="false">Dip (3 m+)</button>
+            </div>
+          </div>
+          <div class="lrf-water-column__canvas-wrap">
+            <canvas id="lrfWaterColumnCanvas" class="lrf-water-column__canvas" role="img" aria-label="Yüzey, orta su ve dip katmanlarını, sahte yüzüş yolunu ve hedef balıkları gösteren canlı su kolonu kesiti"></canvas>
+          </div>
+          <div id="lrfWaterColumnLegend" class="lrf-water-column__legend" aria-live="polite">
+            <span class="lrf-water-column__pill"><span class="lrf-water-column__dot" style="background:#0077b6"></span>Aktif Katman: Orta Su (0.5–3 m)</span>
+            <span class="lrf-water-column__pill"><span class="lrf-water-column__dot" style="background:#ea580c"></span>Aksiyon: Steady Retrieve / Stop &amp; Go</span>
+            <span class="lrf-water-column__pill"><span class="lrf-water-column__dot" style="background:#0d9488"></span>Hedefler: İstavrit, Levrek, Tral, Çinekop</span>
+          </div>
+        </div>
+
         <div class="lrf-layers-wrapper">
           <!-- LAYER 01: YÜZEY KATMANI -->
-          <div class="lrf-layers-row lrf-layers-row--surface">
+          <div class="lrf-layers-row lrf-layers-row--surface" data-layer-key="surface">
             <div class="lrf-layers-row__icon-box">
               <i data-lucide="waves" aria-hidden="true"></i>
             </div>
@@ -1007,7 +1030,7 @@
           </div>
 
           <!-- LAYER 02: ORTA SU KATMANI -->
-          <div class="lrf-layers-row lrf-layers-row--midwater">
+          <div class="lrf-layers-row lrf-layers-row--midwater is-layer-active" data-layer-key="midwater">
             <div class="lrf-layers-row__icon-box">
               <i data-lucide="layers" aria-hidden="true"></i>
             </div>
@@ -1031,7 +1054,7 @@
           </div>
 
           <!-- LAYER 03: DİP KATMANI -->
-          <div class="lrf-layers-row lrf-layers-row--bottom">
+          <div class="lrf-layers-row lrf-layers-row--bottom" data-layer-key="bottom">
             <div class="lrf-layers-row__icon-box">
               <i data-lucide="anchor" aria-hidden="true"></i>
             </div>
@@ -1267,9 +1290,21 @@
           <p class="lrf-podyum-desc">Her balık türü için en etkili jig head, sahte ve teknik kombinasyonu.</p>
         </div>
 
-        <div class="lrf-grid-matrix">
+        <!-- HEDEF BALIKLAR HIZLI FİLTRE ŞERİDİ -->
+        <div id="lrfFishFilterBar" class="lrf-fish-filter-bar" role="group" aria-label="Hedef balıkları zaman ve su katmanına göre filtrele">
+          <div class="lrf-fish-filter-bar__pills">
+            <button type="button" class="lrf-fish-filter__btn is-active" data-fish-filter="all" aria-pressed="true">Tümü <span class="lrf-fish-filter__num">12</span></button>
+            <button type="button" class="lrf-fish-filter__btn" data-fish-filter="night" aria-pressed="false">Gece Avı <span class="lrf-fish-filter__num">7</span></button>
+            <button type="button" class="lrf-fish-filter__btn" data-fish-filter="day" aria-pressed="false">Gündüz Avı <span class="lrf-fish-filter__num">10</span></button>
+            <button type="button" class="lrf-fish-filter__btn" data-fish-filter="bottom" aria-pressed="false">Dip Balıkları <span class="lrf-fish-filter__num">9</span></button>
+            <button type="button" class="lrf-fish-filter__btn" data-fish-filter="pelagic" aria-pressed="false">Orta Su / Yüzey <span class="lrf-fish-filter__num">5</span></button>
+          </div>
+          <span id="lrfFishFilterCount" class="lrf-fish-filter-bar__count" aria-live="polite">12 / 12 tür gösteriliyor</span>
+        </div>
+
+        <div id="lrfFishGrid" class="lrf-grid-matrix">
           <!-- KART 01: KAYA BALIĞI -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day bottom">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--teal lrf-badge--sm">LRF Klasiği</span>
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip</span>
@@ -1294,7 +1329,7 @@
           </div>
 
           <!-- KART 02: ÇİPURA -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day bottom pelagic">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Popüler Hedef</span>
               <span class="lrf-badge lrf-badge--blue lrf-badge--sm">Orta / Dip</span>
@@ -1319,7 +1354,7 @@
           </div>
 
           <!-- KART 03: İSTAVRİT -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day night pelagic">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--orange lrf-badge--sm">Başlangıç Dostu</span>
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Orta Su</span>
@@ -1344,7 +1379,7 @@
           </div>
 
           <!-- KART 04: LÜFER -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day night pelagic">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--orange lrf-badge--sm">Sonbahar Avı</span>
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Yüzey / Orta</span>
@@ -1369,7 +1404,7 @@
           </div>
 
           <!-- KART 05: LAHOZ -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day bottom">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip Uzmanı</span>
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip</span>
@@ -1394,7 +1429,7 @@
           </div>
 
           <!-- KART 06: BARBUN -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day bottom">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip Besleyicisi</span>
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip</span>
@@ -1419,7 +1454,7 @@
           </div>
 
           <!-- KART 07: EŞKİNA -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="night bottom">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Gece Trofesi</span>
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip</span>
@@ -1444,7 +1479,7 @@
           </div>
 
           <!-- KART 08: LEVREK -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day night pelagic">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--red lrf-badge--sm">Asil Predatör</span>
               <span class="lrf-badge lrf-badge--blue lrf-badge--sm">Orta / Yüzey</span>
@@ -1471,7 +1506,7 @@
           </div>
 
           <!-- KART 09: MIRMIR -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day night bottom">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--teal lrf-badge--sm">Kumlu Sahil</span>
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip</span>
@@ -1496,7 +1531,7 @@
           </div>
 
           <!-- KART 10: İSKORPİT -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="night bottom">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--red lrf-badge--sm">Zehirli Diken</span>
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip</span>
@@ -1521,7 +1556,7 @@
           </div>
 
           <!-- KART 11: KARAGÖZ / SARGOZ -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day night bottom pelagic">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--orange lrf-badge--sm">Kayalık Savaşçısı</span>
               <span class="lrf-badge lrf-badge--blue lrf-badge--sm">Orta / Dip</span>
@@ -1546,7 +1581,7 @@
           </div>
 
           <!-- KART 12: MERCAN -->
-          <div class="lrf-grid-card">
+          <div class="lrf-grid-card" data-fish-tags="day bottom">
             <div class="lrf-jig-card__header">
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">Ege &amp; Akdeniz</span>
               <span class="lrf-badge lrf-badge--purple lrf-badge--sm">Dip</span>
@@ -1717,6 +1752,6 @@
 
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.js?v=4.0" defer></script>
+    <script src="assets/js/main.js?v=5.8" defer></script>
   </body>
 </html>
