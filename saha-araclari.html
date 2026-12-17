@@ -352,8 +352,15 @@
             </div>
 
             <div id="lrfVectorCompassCard" class="lrf-compass-card" aria-live="polite">
-              <div class="lrf-compass-card__dial">
-                <canvas id="lrfVectorCompassCanvas" class="lrf-compass-card__canvas" role="img" aria-label="Canlı rüzgar ve deniz akıntısı yön vektör pusulası"></canvas>
+              <div class="lrf-compass-card__dial-wrap">
+                <div class="lrf-compass-card__dial">
+                  <canvas id="lrfVectorCompassCanvas" class="lrf-compass-card__canvas" role="img" aria-label="Canlı rüzgar ve deniz akıntısı yön vektör pusulası"></canvas>
+                </div>
+                <button type="button" id="lrfLiveCompassBtn" class="lrf-compass-live-btn" aria-pressed="false">
+                  <i data-lucide="compass" aria-hidden="true"></i>
+                  <span id="lrfLiveCompassBtnText">Canlı Pusula</span>
+                </button>
+                <span id="lrfLiveCompassNote" class="lrf-compass-live-note">Dokunmatik cihazda aktif</span>
               </div>
               <div class="lrf-compass-card__info">
                 <div class="lrf-compass-card__head">

@@ -4056,24 +4056,30 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, cssW, cssH);
 
-        const padL = 16;
-        const padR = 16;
-        const chainY = 56;
+        const isCompact = cssW < 340;
+        const padL = isCompact ? 12 : 16;
+        const padR = isCompact ? 12 : 16;
+        const chainY = isCompact ? 54 : 56;
         const usableW = cssW - padL - padR;
 
-        // Proportions along the chain: PE Braid (36%) -> Knot -> FC Leader (34–45% by terrain) -> Micro Clip
-        const leaderRatio = state.terrain === "rocky" ? 0.45 : state.terrain === "finesse" ? 0.34 : 0.40;
+        // Proportions along the chain: PE Braid (34%) -> Knot -> FC Leader -> Micro Clip
+        const leaderRatio = state.terrain === "rocky" ? 0.43 : state.terrain === "finesse" ? 0.34 : 0.39;
         const xStart = padL;
-        const xKnot = xStart + usableW * 0.36;
-        const xClip = Math.min(cssW - padR - 26, xKnot + usableW * leaderRatio);
+        const xKnot = xStart + usableW * (isCompact ? 0.33 : 0.36);
+        const xClip = Math.min(cssW - padR - (isCompact ? 30 : 26), xKnot + usableW * leaderRatio);
 
-        // Section labels above chain
-        ctx.font = "700 9.5px Inter, system-ui, sans-serif";
+        // Section labels above chain (responsive compact text on narrow mobile widths)
+        ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.fillStyle = "#0097a7";
-        ctx.fillText(`PE #${state.peVal} Örgü`, (xStart + xKnot) / 2, chainY - 21);
+        const peLabel = isCompact ? `PE #${state.peVal}` : `PE #${state.peVal} Örgü`;
+        ctx.fillText(peLabel, (xStart + xKnot) / 2, chainY - 19, Math.max(40, xKnot - xStart - 8));
         ctx.fillStyle = "#0077b6";
-        ctx.fillText(`FC Lider (${state.lMin.toFixed(2)}–${state.lMax.toFixed(2)} mm)`, (xKnot + xClip) / 2, chainY - 21);
+        const fcLabel = isCompact
+          ? `FC ${state.lMin.toFixed(2)}–${state.lMax.toFixed(2)}`
+          : `FC Lider (${state.lMin.toFixed(2)}–${state.lMax.toFixed(2)} mm)`;
+        const fcLabelX = (xKnot + xClip) / 2;
+        ctx.fillText(fcLabel, fcLabelX, chainY - 19, Math.max(60, xClip - xKnot - 8));
 
         // 1. PE Braid line (thickness scales with PE value)
         const peThick = Math.max(1.8, Math.min(4.8, 1.5 + state.peVal * 3.8));
@@ -4109,9 +4115,12 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
 
         ctx.fillStyle = "#ea580c";
-        ctx.font = "700 9px Inter, system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(state.knot.replace(" Düğümü", ""), xKnot, chainY + 18);
+        ctx.font = isCompact ? "700 8.2px Inter, system-ui, sans-serif" : "700 9px Inter, system-ui, sans-serif";
+        ctx.textAlign = isCompact ? "left" : "center";
+        const knotShort = isCompact
+          ? state.knot.replace(" Düğümü", "").replace(" veya ", "/")
+          : state.knot.replace(" Düğümü", "");
+        ctx.fillText(knotShort, isCompact ? padL : xKnot, chainY + (isCompact ? 17 : 18), isCompact ? Math.max(64, xKnot - padL + 26) : undefined);
 
         // 3. Fluorocarbon Leader line (thickness scales with leader mm)
         const avgLeader = (state.lMin + state.lMax) / 2;
@@ -4125,9 +4134,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Leader length dimension below FC line
         ctx.fillStyle = "#475569";
-        ctx.font = "600 9px Inter, system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(state.leaderLen, (xKnot + xClip) / 2, chainY + 18);
+        ctx.font = isCompact ? "600 8.2px Inter, system-ui, sans-serif" : "600 9px Inter, system-ui, sans-serif";
+        ctx.textAlign = isCompact ? "right" : "center";
+        const leaderLenX = isCompact ? xClip + 8 : (xKnot + xClip) / 2;
+        ctx.fillText(state.leaderLen, leaderLenX, chainY + (isCompact ? 17 : 18), isCompact ? Math.max(64, xClip - xKnot + 12) : undefined);
 
         // 4. Micro Clip icon at tip
         ctx.strokeStyle = "#334155";
@@ -4141,9 +4151,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const clipShort = (state.clip || "#00").split(" ")[0];
         ctx.fillStyle = "#0f172a";
-        ctx.font = "700 9.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`Klips ${clipShort}`, xClip + 10, chainY - 14);
+        ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
+        ctx.textAlign = isCompact ? "right" : "center";
+        ctx.fillText(`Klips ${clipShort}`, isCompact ? cssW - padR : xClip + 10, chainY - (isCompact ? 19 : 14));
 
         // 5. Bottom Section: Dinamik Kalama Güvenlik Bandı
         const barY = cssH - 42;
@@ -4151,13 +4161,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const barH = 10;
 
         ctx.fillStyle = "#0f172a";
-        ctx.font = "700 9.5px Inter, system-ui, sans-serif";
+        ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(`Kalama Bandı (%${dCfg.pinPct} Çeker)`, padL, barY - 8);
+        const dragTitle = isCompact ? `Kalama (%${dCfg.pinPct})` : `Kalama Bandı (%${dCfg.pinPct} Çeker)`;
+        ctx.fillText(dragTitle, padL, barY - 8, usableW * 0.44);
 
         ctx.fillStyle = dCfg.color;
         ctx.textAlign = "right";
-        ctx.fillText(`${state.dragRange} / Maks ~${state.breakKg.toFixed(1)} kg`, cssW - padR, barY - 8);
+        const dragValText = isCompact
+          ? `${state.dragRange} (Maks ~${state.breakKg.toFixed(1)})`
+          : `${state.dragRange} / Maks ~${state.breakKg.toFixed(1)} kg`;
+        ctx.fillText(dragValText, cssW - padR, barY - 8, usableW * 0.56);
 
         // Segmented safety bar: Safe (0-42% teal), Caution (42-72% amber), Break Risk (72-100% red)
         const r = 5;
@@ -4579,10 +4593,21 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.stroke();
           }
           const mVal = (state.depthMeters * ratio).toFixed(ratio === 0 ? 0 : 1);
-          ctx.fillStyle = "#475569";
-          ctx.font = "600 10px Inter, system-ui, sans-serif";
+          const lbl = `${mVal}m`;
+          const ly = ratio === 0 ? y + 11 : ratio === 1 ? y - 6 : y + 3.5;
+          ctx.font = "600 9.5px Inter, system-ui, sans-serif";
+          const tw = ctx.measureText(lbl).width;
+          ctx.fillStyle = "rgba(248, 250, 252, 0.88)";
+          if (typeof ctx.roundRect === "function") {
+            ctx.beginPath();
+            ctx.roundRect(padL - 7 - tw - 4, ly - 9, tw + 6, 12, 3);
+            ctx.fill();
+          } else {
+            ctx.fillRect(padL - 7 - tw - 4, ly - 9, tw + 6, 12);
+          }
+          ctx.fillStyle = "#334155";
           ctx.textAlign = "right";
-          ctx.fillText(`${mVal}m`, padL - 7, y + 3.5);
+          ctx.fillText(lbl, padL - 7, ly);
         });
         ctx.setLineDash([]);
 
@@ -6182,9 +6207,14 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = "#64748b";
-        ctx.font = "600 11px Inter, system-ui, sans-serif";
+        ctx.font = cssW < 340 ? "600 10.5px Inter, system-ui, sans-serif" : "600 11px Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Konum seçildiğinde 6 saatlik basınç eğrisi burada çizilir", cssW / 2, cssH / 2 - 7);
+        if (cssW < 340) {
+          ctx.fillText("Konum seçildiğinde 6 saatlik", cssW / 2, cssH / 2 - 11, cssW - 24);
+          ctx.fillText("basınç eğrisi burada çizilir", cssW / 2, cssH / 2 + 16, cssW - 24);
+        } else {
+          ctx.fillText("Konum seçildiğinde 6 saatlik basınç eğrisi burada çizilir", cssW / 2, cssH / 2 - 7, cssW - 28);
+        }
         return;
       }
 
@@ -6283,6 +6313,32 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillText("Şimdi", cssW - padR, cssH - 4);
     };
 
+    let liveCompassActive = false;
+    let liveCompassHeading = null;
+    let liveCompassTarget = null;
+    let liveCompassRafId = 0;
+    let liveCompassBoundHandler = null;
+    let liveCompassEventName = null;
+
+    const getRelDirectionText = (targetDeg, headingDeg) => {
+      if (targetDeg === null || headingDeg === null) return "";
+      const rel = ((targetDeg - headingDeg) % 360 + 360) % 360;
+      if (rel <= 22.5 || rel > 337.5) return "Karşıdan";
+      if (rel <= 67.5) return "Ön Sağ";
+      if (rel <= 112.5) return "Sağdan";
+      if (rel <= 157.5) return "Arka Sağ";
+      if (rel <= 202.5) return "Arkadan";
+      if (rel <= 247.5) return "Arka Sol";
+      if (rel <= 292.5) return "Soldan";
+      return "Ön Sol";
+    };
+
+    const getCardinalShort = (deg) => {
+      const dirs = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"];
+      const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+      return dirs[idx];
+    };
+
     const drawVectorCompass = (data) => {
       const canvas = document.getElementById("lrfVectorCompassCanvas");
       if (!canvas) return;
@@ -6306,14 +6362,35 @@ document.addEventListener("DOMContentLoaded", () => {
       const cy = size / 2;
       const r = size / 2 - 14;
 
+      const isRotated = liveCompassActive && liveCompassHeading !== null;
+      const rotRad = isRotated ? (-liveCompassHeading * Math.PI) / 180 : 0;
+
       // Concentric rings
       [1, 0.65, 0.32].forEach((scale, idx) => {
         ctx.beginPath();
         ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
-        ctx.strokeStyle = idx === 0 ? "rgba(0, 119, 182, 0.25)" : "rgba(100, 116, 139, 0.14)";
-        ctx.lineWidth = idx === 0 ? 1.2 : 1;
+        ctx.strokeStyle = idx === 0 ? (isRotated ? "rgba(2, 132, 199, 0.42)" : "rgba(0, 119, 182, 0.25)") : "rgba(100, 116, 139, 0.14)";
+        ctx.lineWidth = idx === 0 ? (isRotated ? 1.5 : 1.2) : 1;
         ctx.stroke();
       });
+
+      // Fixed top heading pointer when live compass is active
+      if (isRotated) {
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(cx, 1);
+        ctx.lineTo(cx - 4.5, 8);
+        ctx.lineTo(cx + 4.5, 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.save();
+      if (isRotated) {
+        ctx.translate(cx, cy);
+        ctx.rotate(rotRad);
+        ctx.translate(-cx, -cy);
+      }
 
       // Crosshairs
       ctx.strokeStyle = "rgba(100, 116, 139, 0.14)";
@@ -6325,15 +6402,24 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.lineTo(cx, cy + r);
       ctx.stroke();
 
-      // Cardinal letters
-      ctx.fillStyle = "#334155";
+      // Cardinal letters (stay upright even when dial rotates)
+      const cardinals = [
+        { txt: "K", x: cx, y: 10, col: isRotated ? "#dc2626" : "#334155" },
+        { txt: "G", x: cx, y: size - 10, col: "#334155" },
+        { txt: "D", x: size - 10, y: cy, col: "#334155" },
+        { txt: "B", x: 10, y: cy, col: "#334155" },
+      ];
       ctx.font = "700 10px Inter, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("K", cx, 8);
-      ctx.fillText("G", cx, size - 8);
-      ctx.fillText("D", size - 8, cy);
-      ctx.fillText("B", 8, cy);
+      cardinals.forEach((c) => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        if (isRotated) ctx.rotate(-rotRad);
+        ctx.fillStyle = c.col;
+        ctx.fillText(c.txt, 0, 0);
+        ctx.restore();
+      });
 
       const badgeEl = document.getElementById("lrfCompassBadge");
       const windTextEl = document.getElementById("lrfCompassWindText");
@@ -6366,6 +6452,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       if (!data || (data.windDir === null && data.currentDir === null)) {
+        ctx.restore();
         ctx.beginPath();
         ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
         ctx.fillStyle = "#94a3b8";
@@ -6385,6 +6472,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const cRatio = Math.min(0.92, Math.max(0.42, (data.currentKmh || 0.8) / 3.2));
         drawArrow(data.currentDir, cRatio, "#0077b6");
       }
+      ctx.restore();
 
       // Center pivot
       ctx.beginPath();
@@ -6393,10 +6481,12 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fill();
 
       if (windTextEl) {
-        windTextEl.textContent = data.windSpeed !== null ? `${data.windSpeed.toFixed(1)} km/s • ${data.windLabel}` : "--";
+        const wRel = isRotated && data.windDir !== null ? ` • ${getRelDirectionText(data.windDir, liveCompassHeading)}` : "";
+        windTextEl.textContent = data.windSpeed !== null ? `${data.windSpeed.toFixed(1)} km/s • ${data.windLabel}${wRel}` : "--";
       }
       if (curTextEl) {
-        curTextEl.textContent = data.currentKmh !== null ? `${data.currentKmh.toFixed(1)} km/s • ${data.currentLabel}` : "Veri yok";
+        const cRel = isRotated && data.currentDir !== null ? ` • ${getRelDirectionText(data.currentDir, liveCompassHeading)}` : "";
+        curTextEl.textContent = data.currentKmh !== null ? `${data.currentKmh.toFixed(1)} km/s • ${data.currentLabel}${cRel}` : "Veri yok";
       }
 
       if (data.windDir !== null && data.currentDir !== null) {
@@ -6710,6 +6800,127 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     window.lrfDrawMetricMicros = drawMetricMicros;
+
+    const initLiveCompassButton = () => {
+      const btn = document.getElementById("lrfLiveCompassBtn");
+      const btnText = document.getElementById("lrfLiveCompassBtnText");
+      const noteEl = document.getElementById("lrfLiveCompassNote");
+      if (!btn || !btnText || !noteEl) return;
+
+      const isTouchCapable =
+        (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) ||
+        "ontouchstart" in window ||
+        (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0);
+      const hasOrientation = typeof window !== "undefined" && "DeviceOrientationEvent" in window;
+
+      if (!isTouchCapable || !hasOrientation) {
+        btn.disabled = true;
+        btn.setAttribute("aria-pressed", "false");
+        btnText.textContent = "Canlı Pusula";
+        noteEl.textContent = "Dokunmatik cihazda aktif";
+        noteEl.classList.remove("lrf-compass-live-note--active");
+        return;
+      }
+
+      btn.disabled = false;
+      noteEl.textContent = "Gerçek yön için dokun";
+
+      const stopLiveCompass = () => {
+        liveCompassActive = false;
+        if (liveCompassBoundHandler && liveCompassEventName) {
+          window.removeEventListener(liveCompassEventName, liveCompassBoundHandler, true);
+        }
+        liveCompassBoundHandler = null;
+        liveCompassEventName = null;
+        if (liveCompassRafId) {
+          cancelAnimationFrame(liveCompassRafId);
+          liveCompassRafId = 0;
+        }
+        btn.classList.remove("lrf-compass-live-btn--active");
+        btn.setAttribute("aria-pressed", "false");
+        btnText.textContent = "Canlı Pusula";
+        noteEl.textContent = "Sabit mod (Kuzey yukarı)";
+        noteEl.classList.remove("lrf-compass-live-note--active");
+        drawVectorCompass(lastCompassData);
+      };
+
+      const startSmoothLoop = () => {
+        if (liveCompassRafId) return;
+        const step = () => {
+          if (!liveCompassActive) {
+            liveCompassRafId = 0;
+            return;
+          }
+          if (liveCompassTarget !== null) {
+            if (liveCompassHeading === null) {
+              liveCompassHeading = liveCompassTarget;
+            } else {
+              const delta = ((liveCompassTarget - liveCompassHeading + 540) % 360) - 180;
+              liveCompassHeading = ((liveCompassHeading + delta * 0.2) % 360 + 360) % 360;
+            }
+            const rounded = Math.round(liveCompassHeading);
+            noteEl.textContent = `Bakış: ${rounded}° ${getCardinalShort(rounded)}`;
+            drawVectorCompass(lastCompassData);
+          }
+          liveCompassRafId = requestAnimationFrame(step);
+        };
+        liveCompassRafId = requestAnimationFrame(step);
+      };
+
+      const handleOrientation = (ev) => {
+        let heading = null;
+        if (typeof ev.webkitCompassHeading === "number" && !Number.isNaN(ev.webkitCompassHeading)) {
+          heading = ev.webkitCompassHeading;
+        } else if (ev.absolute && typeof ev.alpha === "number" && !Number.isNaN(ev.alpha)) {
+          heading = (360 - ev.alpha) % 360;
+        } else if (typeof ev.alpha === "number" && !Number.isNaN(ev.alpha)) {
+          heading = (360 - ev.alpha) % 360;
+        }
+        if (heading !== null) {
+          liveCompassTarget = ((heading % 360) + 360) % 360;
+        }
+      };
+
+      btn.addEventListener("click", async () => {
+        if (liveCompassActive) {
+          stopLiveCompass();
+          return;
+        }
+
+        try {
+          if (
+            typeof DeviceOrientationEvent !== "undefined" &&
+            typeof DeviceOrientationEvent.requestPermission === "function"
+          ) {
+            const perm = await DeviceOrientationEvent.requestPermission();
+            if (perm !== "granted") {
+              noteEl.textContent = "Pusula izni reddedildi";
+              return;
+            }
+          }
+        } catch (_err) {
+          noteEl.textContent = "Pusula sensörü açılamadı";
+          return;
+        }
+
+        liveCompassActive = true;
+        liveCompassHeading = null;
+        liveCompassTarget = null;
+        liveCompassBoundHandler = handleOrientation;
+        liveCompassEventName = "ondeviceorientationabsolute" in window ? "deviceorientationabsolute" : "deviceorientation";
+        window.addEventListener(liveCompassEventName, liveCompassBoundHandler, true);
+
+        btn.classList.add("lrf-compass-live-btn--active");
+        btn.setAttribute("aria-pressed", "true");
+        btnText.textContent = "Sabitle";
+        noteEl.textContent = "Sensör okunuyor...";
+        noteEl.classList.add("lrf-compass-live-note--active");
+        startSmoothLoop();
+      });
+    };
+
+    initLiveCompassButton();
+
 
     let lastScoreData = null;
     let scoreGaugeAnimId = 0;

@@ -7404,15 +7404,81 @@ div[tabindex="-1"]:focus {
 .lrf-compass-card {
   width: 100%;
   margin-top: 14px;
-  padding: 16px 18px;
+  padding: 16px 24px;
   border-radius: 16px;
   border: 1px solid var(--lrf-opac-cyan-border);
   background: var(--lrf-color-bg);
   display: grid;
-  grid-template-columns: 144px 1fr;
+  grid-template-columns: 144px minmax(0, 620px);
+  justify-content: center;
   align-items: center;
-  gap: 18px;
+  gap: 28px;
   box-sizing: border-box;
+}
+
+
+.lrf-compass-card__dial-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.lrf-compass-live-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 119, 182, 0.28);
+  background: rgba(240, 249, 255, 0.9);
+  color: #0369a1;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.lrf-compass-live-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.lrf-compass-live-btn:hover:not(:disabled) {
+  background: #e0f2fe;
+  border-color: rgba(0, 119, 182, 0.5);
+}
+
+.lrf-compass-live-btn--active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.28);
+}
+
+.lrf-compass-live-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #64748b;
+}
+
+.lrf-compass-live-note {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.25;
+  max-width: 152px;
+}
+
+.lrf-compass-live-note--active {
+  color: #0284c7;
 }
 
 .lrf-compass-card__dial {
@@ -7437,6 +7503,8 @@ div[tabindex="-1"]:focus {
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  max-width: 620px;
+  width: 100%;
   text-align: left;
 }
 
@@ -7457,15 +7525,22 @@ div[tabindex="-1"]:focus {
 .lrf-compass-card__rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
 }
 
 .lrf-compass-card__row {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 6px 0;
   font-size: 13px;
   color: var(--lrf-color-slate-tok);
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.lrf-compass-card__row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
 }
 
 .lrf-compass-card__row strong {
@@ -7530,6 +7605,19 @@ div[tabindex="-1"]:focus {
   .lrf-compass-card__info {
     width: 100%;
     text-align: left;
+  }
+
+  .lrf-compass-card__row {
+    display: grid;
+    grid-template-columns: 9px 1fr;
+    column-gap: 8px;
+    row-gap: 2px;
+    align-items: center;
+  }
+
+  .lrf-compass-card__row strong {
+    grid-column: 2;
+    margin-left: 0;
   }
 
   .lrf-pressure-spark {
