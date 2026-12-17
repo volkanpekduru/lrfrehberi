@@ -328,8 +328,9 @@ document.addEventListener("DOMContentLoaded", () => {
         targetContent.removeAttribute("inert");
       }
 
-      // Aktif panel değişiminde yeni görünür olan kartlar için göz hizası observer'ını tazele
+      // Aktif panel değişiminde yeni görünür olan kartlar için göz hizası observer'ını ve akordiyon yüksekliklerini tazele
       initMobileHover();
+      requestAnimationFrame(() => syncAccordionCardHeights());
     }
   };
 
@@ -7730,6 +7731,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let activeLayer = "midwater";
     let phase = 0;
+    let lureProgress = 0.62;
+    let lastSpanW = 320;
+    let lastFrameTs = 0;
     let rafId = 0;
     let isVisible = false;
     const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -7857,18 +7861,12 @@ document.addEventListener("DOMContentLoaded", () => {
       // 5. Left shoreline / angler rod tip hint
       const startX = isCompact ? 26 : 44;
       const endX = w - (isCompact ? 54 : 84);
+      lastSpanW = Math.max(160, endX - startX);
 
       // 6. Draw Lure Trajectory for active layer
       ctx.save();
       ctx.beginPath();
-      const pts = 60;
-      let lureX = startX;
-      let lureY = (activeTop + activeBot) * 0.5;
-      const tNorm = reduceMotion ? 0.62 : ((phase * 0.14) % 1);
-      const targetIdx = Math.round(tNorm * pts);
-
-      for (let i = 0; i <= pts; i++) {
-        const u = i / pts;
+      const getLurePoint = (u) => {
         const px = startX + (endX - startX) * u;
         let py;
         if (activeLayer === "surface") {
@@ -7880,12 +7878,19 @@ document.addEventListener("DOMContentLoaded", () => {
           const hop = Math.abs(Math.sin(u * Math.PI * 5));
           py = floorY - 7 - hop * 24;
         }
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-        if (i === targetIdx) {
-          lureX = px;
-          lureY = py;
-        }
+        return { x: px, y: py };
+      };
+
+      const pts = 80;
+      const tNorm = reduceMotion ? 0.62 : lureProgress;
+      const lurePt = getLurePoint(tNorm);
+      const lureX = lurePt.x;
+      const lureY = lurePt.y;
+
+      for (let i = 0; i <= pts; i++) {
+        const pt = getLurePoint(i / pts);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
       }
       ctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
       ctx.lineWidth = 2.2;
@@ -7986,12 +7991,18 @@ document.addEventListener("DOMContentLoaded", () => {
       else setActiveLayer("bottom");
     });
 
-    const tick = () => {
+    const tick = (now) => {
       if (!isVisible || reduceMotion) {
         rafId = 0;
+        lastFrameTs = 0;
         return;
       }
-      phase += 0.035;
+      const ts = typeof now === "number" ? now : performance.now();
+      const dt = lastFrameTs ? Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) / 1000)) : 1 / 60;
+      lastFrameTs = ts;
+      phase += dt * 2.4;
+      // Sabit piksel/saniye hızı: hem 60Hz mobilde hem 144Hz geniş ekranda dengeli ve canlı akış
+      lureProgress = (lureProgress + (155 * dt) / lastSpanW) % 1;
       renderWaterColumn();
       rafId = requestAnimationFrame(tick);
     };
@@ -8002,7 +8013,7 @@ document.addEventListener("DOMContentLoaded", () => {
           isVisible = Boolean(entries[0] && entries[0].isIntersecting);
           if (isVisible) {
             renderWaterColumn();
-            if (!reduceMotion && !rafId) rafId = requestAnimationFrame(tick);
+            if (!reduceMotion && !rafId) { lastFrameTs = 0; rafId = requestAnimationFrame(tick); }
           } else if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = 0;
