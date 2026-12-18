@@ -356,8 +356,8 @@
         <ul class="lrf-grid-matrix">
           <li class="lrf-grid-card">
             <div class="lrf-jig-card__header">
-              <span class="lrf-badge lrf-badge--black-blue lrf-badge--sm">4.8:1 – 5.2:1 (PG)</span>
-              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">58 – 66 cm / tur</span>
+              <span class="lrf-badge lrf-badge--black-blue lrf-badge--sm">4.6:1 – 5.1:1 (PG)</span>
+              <span class="lrf-badge lrf-badge--cyan lrf-badge--sm">56 – 65 cm / tur</span>
             </div>
             <h3 class="lrf-grid-card__title">Düşük Devir (Power Gear)</h3>
             <p class="lrf-grid-card__desc">Mikro silikon ve gece yavaş dip sürütme avlarının kralıdır. Kolu normal hızda çevirsen bile yem su altında ağır çekimde süzülür, yüksek tork sayesinde kol direnci neredeyse hissedilmez.</p>
@@ -367,7 +367,7 @@
 
           <li class="lrf-grid-card">
             <div class="lrf-jig-card__header">
-              <span class="lrf-badge lrf-badge--blue lrf-badge--sm">5.3:1 – 5.8:1</span>
+              <span class="lrf-badge lrf-badge--blue lrf-badge--sm">5.2:1 – 5.8:1</span>
               <span class="lrf-badge lrf-badge--teal lrf-badge--sm">68 – 76 cm / tur</span>
             </div>
             <h3 class="lrf-grid-card__title">Orta / Normal Devir (All-Round)</h3>
@@ -387,6 +387,45 @@
             <div class="lrf-tab-system-card__tech-line"><strong>Dikkat:</strong> Gece yavaş silikon sararken kolu bilinçli yavaşlatmak gerekir.</div>
           </li>
         </ul>
+
+        <!-- ⚙️ İNTERAKTİF DEVİR ORANI (PG / STANDART / HG-XG) SARIM HIZI KIYASLAYICI -->
+        <div id="lrfReelSimBox" class="lrf-reel-sim-card">
+          <div class="lrf-reel-sim__head">
+            <div class="lrf-reel-sim__title-group">
+              <span class="lrf-reel-sim__eyebrow">İnteraktif Simülatör</span>
+              <strong id="lrfReelSimStatus" class="lrf-reel-sim__title">Standart Devir (5.2:1) • Hem Silikon Hem Jig İçin Altın Denge</strong>
+            </div>
+            <div class="lrf-reel-sim__tabs" role="tablist" aria-label="Makine devir oranı seçimi">
+              <button type="button" class="lrf-reel-sim__tab" data-reel-gear="pg" role="tab" aria-selected="false">PG (4.6:1)</button>
+              <button type="button" class="lrf-reel-sim__tab is-active" data-reel-gear="std" role="tab" aria-selected="true">Standart (5.2:1)</button>
+              <button type="button" class="lrf-reel-sim__tab" data-reel-gear="hg" role="tab" aria-selected="false">HG / XG (6.2:1)</button>
+            </div>
+          </div>
+
+          <div class="lrf-reel-sim__canvas-wrap">
+            <canvas id="lrfReelSimCanvas" class="lrf-reel-sim__canvas" role="img" aria-label="PG, Standart ve HG/XG LRF makine devir oranı ve sarım hızı kıyaslama simülasyonu"></canvas>
+          </div>
+
+          <div class="lrf-reel-sim__controls">
+            <label class="lrf-reel-sim__slider-wrap" for="lrfReelRpmSlider">
+              <span class="lrf-reel-sim__slider-label">
+                <span>Kol Çevirme Temposu</span>
+                <strong id="lrfReelRpmValue">Normal • 1.0 tur/sn</strong>
+              </span>
+              <input id="lrfReelRpmSlider" class="lrf-reel-sim__slider" type="range" min="0.5" max="2.0" step="0.1" value="1.0" aria-label="Saniyedeki kol çevirme turu" />
+            </label>
+            <button type="button" id="lrfReelTurnBtn" class="lrf-reel-sim__turn-btn">
+              <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              <span>Eşit Başlat (Kıyasla)</span>
+            </button>
+          </div>
+
+          <div id="lrfReelSimLegend" class="lrf-reel-sim__legend" aria-live="polite">
+            <span class="lrf-reel-sim__pill"><i class="lrf-reel-sim__dot lrf-reel-sim__dot--accent" aria-hidden="true"></i><span data-reel-meta="turn">1 Tur Sarım: 68 cm (5.2:1)</span></span>
+            <span class="lrf-reel-sim__pill"><i class="lrf-reel-sim__dot lrf-reel-sim__dot--orange" aria-hidden="true"></i><span data-reel-meta="speed">Anlık Sahte Hızı: 68 cm/sn • 20 m = 29 tur</span></span>
+            <span class="lrf-reel-sim__pill"><i class="lrf-reel-sim__dot lrf-reel-sim__dot--teal" aria-hidden="true"></i><span data-reel-meta="use">En İyi Kullanım: Tek makineyle silikon + micro jig dengesi</span></span>
+          </div>
+        </div>
       </section>
 
       <!-- ==========================================================================

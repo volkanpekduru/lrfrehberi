@@ -360,6 +360,55 @@
             <div class="lrf-tab-system-card__tech-line"><strong>İpucu:</strong> Kayalık dipte Stand-Up veya Offset (gizli uçlu) iğne kullanarak takılmayı yarıya indir.</div>
           </li>
         </ul>
+
+        <!-- ⏱️ İNTERAKTİF BATIŞ HIZI (COUNTDOWN) & AKINTI SÜRÜKLENME SİMÜLATÖRÜ -->
+        <div id="lrfSinkSimBox" class="lrf-sink-sim-card">
+          <div class="lrf-sink-sim__head">
+            <div class="lrf-sink-sim__title-group">
+              <span class="lrf-sink-sim__eyebrow">İnteraktif Simülatör</span>
+              <strong id="lrfSinkSimStatus" class="lrf-sink-sim__title">Çok Yönlü Gramaj (2–4 gr) • Dengeli İniş &amp; Orta Su / Dip</strong>
+            </div>
+            <div class="lrf-sink-sim__tabs" role="tablist" aria-label="Sahte gramaj sınıfı seçimi">
+              <button type="button" class="lrf-sink-sim__tab" data-sink-weight="light" role="tab" aria-selected="false">0.8–1.5 gr</button>
+              <button type="button" class="lrf-sink-sim__tab is-active" data-sink-weight="mid" role="tab" aria-selected="true">2–4 gr</button>
+              <button type="button" class="lrf-sink-sim__tab" data-sink-weight="heavy" role="tab" aria-selected="false">5–10 gr Jig</button>
+            </div>
+          </div>
+
+          <div class="lrf-sink-sim__canvas-wrap">
+            <canvas id="lrfSinkSimCanvas" class="lrf-sink-sim__canvas" role="img" aria-label="LRF sahte batış hızı, countdown süresi ve akıntı sürüklenme simülasyonu"></canvas>
+          </div>
+
+          <div class="lrf-sink-sim__controls">
+            <label class="lrf-sink-sim__slider-wrap" for="lrfSinkDepthSlider">
+              <span class="lrf-sink-sim__slider-label">
+                <span>Mera Derinliği</span>
+                <strong id="lrfSinkDepthValue">5.0 metre</strong>
+              </span>
+              <input id="lrfSinkDepthSlider" class="lrf-sink-sim__slider" type="range" min="2" max="10" step="0.5" value="5" aria-label="Su derinliği (metre)" />
+            </label>
+
+            <div class="lrf-sink-sim__current-group" role="group" aria-label="Akıntı şiddeti seçimi">
+              <span class="lrf-sink-sim__current-label">Akıntı:</span>
+              <div class="lrf-sink-sim__current-pills">
+                <button type="button" class="lrf-sink-sim__current-btn" data-sink-current="calm" aria-pressed="false">Durgun</button>
+                <button type="button" class="lrf-sink-sim__current-btn is-active" data-sink-current="moderate" aria-pressed="true">Orta</button>
+                <button type="button" class="lrf-sink-sim__current-btn" data-sink-current="strong" aria-pressed="false">Sert</button>
+              </div>
+            </div>
+
+            <button type="button" id="lrfSinkCastBtn" class="lrf-sink-sim__cast-btn">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>At &amp; Say</span>
+            </button>
+          </div>
+
+          <div id="lrfSinkSimLegend" class="lrf-sink-sim__legend" aria-live="polite">
+            <span class="lrf-sink-sim__pill"><i class="lrf-sink-sim__dot lrf-sink-sim__dot--accent" aria-hidden="true"></i><span data-sink-meta="countdown">Dibe İniş (Countdown): ~10.9 sn (5.0 m)</span></span>
+            <span class="lrf-sink-sim__pill"><i class="lrf-sink-sim__dot lrf-sink-sim__dot--orange" aria-hidden="true"></i><span data-sink-meta="drift">Akıntı Sürüklenmesi: Orta (~2.4 m)</span></span>
+            <span class="lrf-sink-sim__pill"><i class="lrf-sink-sim__dot lrf-sink-sim__dot--teal" aria-hidden="true"></i><span data-sink-meta="tip">Saha Notu: Orta akıntıda dibi net hissetmek için ideal denge</span></span>
+          </div>
+        </div>
       </section>
 
       <!-- ==========================================================================

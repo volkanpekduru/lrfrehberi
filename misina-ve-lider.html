@@ -422,6 +422,56 @@
             </div>
           </li>
         </ul>
+
+        <!-- 🔗 İNTERAKTİF PE İP × LİDER × DÜĞÜM "ZAYIF HALKA" & KALAMA TESTİ -->
+        <div id="lrfLineSimBox" class="lrf-line-sim-card">
+          <div class="lrf-line-sim__head">
+            <div class="lrf-line-sim__title-group">
+              <span class="lrf-line-sim__eyebrow">İnteraktif Simülatör</span>
+              <strong id="lrfLineSimStatus" class="lrf-line-sim__title">PE #0.3 (0.09 mm • ~2.8 kg) • Türkiye LRF Altın Standardı</strong>
+            </div>
+            <div class="lrf-line-sim__tabs" role="tablist" aria-label="PE ip kalınlığı seçimi">
+              <button type="button" class="lrf-line-sim__tab" data-line-pe="pe02" role="tab" aria-selected="false">PE #0.2</button>
+              <button type="button" class="lrf-line-sim__tab is-active" data-line-pe="pe03" role="tab" aria-selected="true">PE #0.3</button>
+              <button type="button" class="lrf-line-sim__tab" data-line-pe="pe04" role="tab" aria-selected="false">PE #0.4</button>
+              <button type="button" class="lrf-line-sim__tab" data-line-pe="pe06" role="tab" aria-selected="false">PE #0.6</button>
+            </div>
+          </div>
+
+          <div class="lrf-line-sim__canvas-wrap">
+            <canvas id="lrfLineSimCanvas" class="lrf-line-sim__canvas" role="img" aria-label="PE ip, Florokarbon lider ve düğüm zayıf halka ile ideal kalama simülasyonu"></canvas>
+          </div>
+
+          <div class="lrf-line-sim__controls">
+            <label class="lrf-line-sim__slider-wrap" for="lrfLineFcSlider">
+              <span class="lrf-line-sim__slider-label">
+                <span>Florokarbon Lider</span>
+                <strong id="lrfLineFcValue">0.18 mm • 2.4 kg</strong>
+              </span>
+              <input id="lrfLineFcSlider" class="lrf-line-sim__slider" type="range" min="0.12" max="0.26" step="0.02" value="0.18" aria-label="Florokarbon lider kalınlığı (mm)" />
+            </label>
+
+            <div class="lrf-line-sim__knot-group" role="group" aria-label="Lider düğümü seçimi">
+              <span class="lrf-line-sim__knot-label">Düğüm:</span>
+              <div class="lrf-line-sim__knot-pills">
+                <button type="button" class="lrf-line-sim__knot-btn is-active" data-line-knot="fg" aria-pressed="true">FG (%90)</button>
+                <button type="button" class="lrf-line-sim__knot-btn" data-line-knot="mahin" aria-pressed="false">Mahin (%80)</button>
+                <button type="button" class="lrf-line-sim__knot-btn" data-line-knot="albright" aria-pressed="false">Albright (%72)</button>
+              </div>
+            </div>
+
+            <button type="button" id="lrfLinePullBtn" class="lrf-line-sim__pull-btn">
+              <i data-lucide="activity" aria-hidden="true"></i>
+              <span>Çeker Testi</span>
+            </button>
+          </div>
+
+          <div id="lrfLineSimLegend" class="lrf-line-sim__legend" aria-live="polite">
+            <span class="lrf-line-sim__pill"><i class="lrf-line-sim__dot lrf-line-sim__dot--accent" aria-hidden="true"></i><span data-line-meta="weak">Zayıf Halka: FG Düğüm / Lider (2.16 kg)</span></span>
+            <span class="lrf-line-sim__pill"><i class="lrf-line-sim__dot lrf-line-sim__dot--orange" aria-hidden="true"></i><span data-line-meta="drag">İdeal Kalama (%30): ~0.65 kg (650 gr)</span></span>
+            <span class="lrf-line-sim__pill"><i class="lrf-line-sim__dot lrf-line-sim__dot--teal" aria-hidden="true"></i><span data-line-meta="balance">Denge: İdeal! Takılma anında ana PE ipin korunur</span></span>
+          </div>
+        </div>
       </section>
 
       <!-- ==========================================================================

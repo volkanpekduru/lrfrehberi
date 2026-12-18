@@ -8076,4 +8076,3698 @@ document.addEventListener("DOMContentLoaded", () => {
     applyFishFilter("all");
   })();
 
+
+  /* ==========================================================================
+     🎣 KAMIŞ SEÇİMİ: İNTERAKTİF KAMIŞ AKSİYON & UÇ ESNEME CANVAS MOTORU
+     ========================================================================== */
+  (() => {
+    const canvas = document.getElementById("lrfRodFlexCanvas");
+    const box = document.getElementById("lrfRodFlexBox");
+    if (!canvas || !box) return;
+
+    const statusEl = document.getElementById("lrfRodFlexStatus");
+    const sliderEl = document.getElementById("lrfRodLoadSlider");
+    const loadValEl = document.getElementById("lrfRodLoadValue");
+    const strikeBtn = document.getElementById("lrfRodStrikeBtn");
+    const tabs = Array.from(box.querySelectorAll(".lrf-rod-sim__tab"));
+    const zoneMetaEl = box.querySelector('[data-rod-meta="zone"]');
+    const lureMetaEl = box.querySelector('[data-rod-meta="lure"]');
+    const feelMetaEl = box.querySelector('[data-rod-meta="feel"]');
+
+    const ROD_MODES = {
+      "extra-fast": {
+        title: "Extra Fast • İlk %20 Uç Aksiyonu (Ajing & Keskin Tasma)",
+        zoneLabel: "İLK %20 • UÇ AKSİYON",
+        zonePill: "Esneme Bölgesi: İlk %20 (Sıklıkla Solid Uçlu)",
+        lurePill: "İdeal Sahte: 0.5–3 gr Mikro Silikon & Jig Head",
+        feelPill: "Karakter: En Yüksek Vuruş Hissi & Hızlı Tasma",
+        hookset: "ÇOK HIZLI",
+        accent: "#22d3ee",
+        accentSoft: "rgba(34, 211, 238, 0.14)",
+        accentGlow: "rgba(34, 211, 238, 0.55)",
+        power: 4.5,
+        maxCurv: 4.1,
+        bendStart: 0.78,
+        solidTip: true,
+      },
+      fast: {
+        title: "Fast • Üst %30 Esneme (LRF Altın Standart)",
+        zoneLabel: "ÜST %30 • DENGELİ",
+        zonePill: "Esneme Bölgesi: Üst %30 (Sıklıkla Tubular Uçlu)",
+        lurePill: "İdeal Sahte: 2–7 gr Metal Jig, Maket & Sert Yem",
+        feelPill: "Karakter: Keskin Aksiyon & Yüksek Erim Dengesi",
+        hookset: "HIZLI",
+        accent: "#38bdf8",
+        accentSoft: "rgba(56, 189, 248, 0.14)",
+        accentGlow: "rgba(56, 189, 248, 0.55)",
+        power: 2.35,
+        maxCurv: 2.35,
+        bendStart: 0.62,
+        solidTip: false,
+      },
+      regular: {
+        title: "Regular-Fast • Orta-Üst %45 Esneme (Kafa Darbesi Emici)",
+        zoneLabel: "ORTA-ÜST %45 • ESNEK",
+        zonePill: "Esneme Bölgesi: Orta-Üst %45 (Mebaring & Maket)",
+        lurePill: "İdeal Sahte: 1–5 gr Maket, Crank, Kaşık & Silikon",
+        feelPill: "Karakter: Kafa Darbesi Sönümleme & Balık Kaçırmama",
+        hookset: "YUMUŞAK / ESNEK",
+        accent: "#a855f7",
+        accentSoft: "rgba(168, 85, 247, 0.16)",
+        accentGlow: "rgba(168, 85, 247, 0.55)",
+        power: 1.15,
+        maxCurv: 1.28,
+        bendStart: 0.36,
+        solidTip: false,
+      },
+    };
+
+    let activeMode = "extra-fast";
+    let targetLoad = (sliderEl ? Number(sliderEl.value) : 58) / 100;
+    let currentLoad = targetLoad;
+    let strikeEnergy = 0;
+    let strikePhase = 0;
+    let idleTime = 0;
+    let lastTs = 0;
+    let rafId = 0;
+    let isVisible = false;
+    const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    const formatLoadText = (val01) => {
+      const grams = Math.round(val01 * 500);
+      if (grams < 20) return "Boşta • 0 gr";
+      if (grams < 120) return `Mikro Vuruş • ${grams} gr`;
+      if (grams < 320) return `Orta Balık • ${grams} gr`;
+      return `Trofe Yük • ${grams} gr`;
+    };
+
+    const syncUI = () => {
+      const m = ROD_MODES[activeMode];
+      if (statusEl) statusEl.textContent = m.title;
+      if (zoneMetaEl) zoneMetaEl.textContent = m.zonePill;
+      if (lureMetaEl) lureMetaEl.textContent = m.lurePill;
+      if (feelMetaEl) feelMetaEl.textContent = m.feelPill;
+      if (loadValEl) loadValEl.textContent = formatLoadText(targetLoad);
+      tabs.forEach((btn) => {
+        const isActive = btn.getAttribute("data-rod-action") === activeMode;
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+    };
+
+    const drawFrame = (dt) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const m = ROD_MODES[activeMode];
+
+      // Smooth load + damped spring oscillation
+      currentLoad += (targetLoad - currentLoad) * Math.min(1, dt * 10);
+      if (strikeEnergy > 0.002) {
+        strikePhase += dt * 18;
+        strikeEnergy *= Math.exp(-dt * 2.8);
+      } else {
+        strikeEnergy = 0;
+      }
+      idleTime += dt;
+
+      const microBreath = reduceMotion ? 0 : Math.sin(idleTime * 2.4) * 0.014 * Math.max(0.15, currentLoad);
+      const strikeOsc = reduceMotion ? 0 : Math.sin(strikePhase) * strikeEnergy * 0.34;
+      const effLoad = Math.max(0, Math.min(1.22, currentLoad + microBreath + strikeOsc));
+
+      // 1. Deep ocean telemetry background
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.55, "#0b2436");
+      bg.addColorStop(1, "#081a28");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Geometry anchors (adaptive launch angle so rod NEVER clips top on wide screens)
+      const padL = Math.max(24, Math.min(54, W * 0.055));
+      const padR = Math.max(26, Math.min(72, W * 0.08));
+      const handleX = padL + 20;
+      const handleY = H * 0.56;
+      const rodLen = Math.max(180, W - padL - padR - 48);
+      const targetRise = Math.min(H * 0.24, rodLen * 0.20);
+      const baseAngle = -Math.atan2(targetRise, rodLen);
+
+      // 2. Subtle blueprint grid + active bend zone highlight
+      const zoneStartX = handleX + rodLen * m.bendStart * Math.cos(baseAngle);
+      const zoneEndX = handleX + rodLen * Math.cos(baseAngle);
+
+      const zoneGrad = ctx.createLinearGradient(zoneStartX, 0, zoneEndX + 20, 0);
+      zoneGrad.addColorStop(0, "rgba(255,255,255,0)");
+      zoneGrad.addColorStop(0.15, m.accentSoft);
+      zoneGrad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = zoneGrad;
+      ctx.fillRect(zoneStartX, 0, Math.max(24, zoneEndX - zoneStartX + 24), H);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.1)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 4; g += 1) {
+        const gx = handleX + (rodLen * (g / 4)) * Math.cos(baseAngle);
+        ctx.beginPath();
+        ctx.setLineDash([3, 5]);
+        ctx.moveTo(gx, 28);
+        ctx.lineTo(gx, H - 22);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Vertical bend-start marker line
+      ctx.strokeStyle = m.accentGlow;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.moveTo(zoneStartX, 34);
+      ctx.lineTo(zoneStartX, H - 24);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Zone label positioned safely below top HUD bar on narrow screens
+      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+      ctx.fillStyle = m.accent;
+      const isNarrow = W < 540;
+      if (isNarrow) {
+        ctx.textAlign = "right";
+        ctx.fillText(m.zoneLabel, W - 14, 52);
+      } else {
+        ctx.textAlign = "left";
+        const labelX = Math.min(W - 155, zoneStartX + 10);
+        ctx.fillText(m.zoneLabel, labelX, 26);
+      }
+
+      // Bottom axis labels
+      ctx.font = "600 10px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
+      ctx.textAlign = "left";
+      ctx.fillText("SAP / OMURGA", handleX, H - 9);
+      ctx.textAlign = "right";
+      ctx.fillText("UÇ (TİP)", Math.min(W - 14, zoneEndX + 10), H - 9);
+
+      // 3. Ghost unloaded reference rod (dashed straight line)
+      const ghostTipX = handleX + rodLen * Math.cos(baseAngle);
+      const ghostTipY = handleY + rodLen * Math.sin(baseAngle);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.setLineDash([5, 5]);
+      ctx.moveTo(handleX, handleY);
+      ctx.lineTo(ghostTipX, ghostTipY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 4. Integrate inextensible Euler-Bernoulli-like rod curve
+      const N = 90;
+      const ds = rodLen / N;
+      const pts = [];
+      let cx = handleX;
+      let cy = handleY;
+      let theta = baseAngle;
+      pts.push({ x: cx, y: cy, t: 0, theta });
+
+      for (let i = 1; i <= N; i += 1) {
+        const t = i / N;
+        const kappa = Math.pow(t, m.power) * m.maxCurv * effLoad;
+        theta += (kappa / N);
+        cx += ds * Math.cos(theta);
+        cy += ds * Math.sin(theta);
+        pts.push({ x: cx, y: cy, t, theta });
+      }
+
+      const tip = pts[pts.length - 1];
+      const tipDeflectDeg = Math.max(0, Math.round(((tip.theta - baseAngle) * 180) / Math.PI));
+
+      // 5. Subtle water surface band + tensioned PE fishing line to mini fish silhouette
+      const waterLineY = H - 40;
+      const waterGrad = ctx.createLinearGradient(0, waterLineY, 0, H);
+      waterGrad.addColorStop(0, "rgba(14, 116, 144, 0.18)");
+      waterGrad.addColorStop(1, "rgba(7, 24, 36, 0.45)");
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, waterLineY, W, H - waterLineY);
+
+      ctx.beginPath();
+      for (let wx = 0; wx <= W; wx += 14) {
+        const wy = waterLineY + Math.sin(wx * 0.025 + idleTime * 2.2) * 1.6;
+        if (wx === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.strokeStyle = "rgba(103, 232, 249, 0.32)";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      const pullX = Math.min(W - 30, tip.x + Math.min(22, 8 + effLoad * 14));
+      const pullY = Math.min(H - 18, Math.max(waterLineY + 14, tip.y + 24));
+
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.85)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.setLineDash([4, 3]);
+      ctx.moveTo(tip.x, tip.y);
+      ctx.lineTo(pullX - 9, pullY - 1);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Shockwave ripple rings on strike test
+      if (strikeEnergy > 0.04) {
+        const ring1 = 10 + (1 - strikeEnergy) * 28;
+        const ring2 = 6 + (1 - strikeEnergy) * 18;
+        ctx.save();
+        ctx.strokeStyle = `rgba(251, 146, 60, ${Math.min(0.75, strikeEnergy * 0.85).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(pullX, pullY, ring1, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(103, 232, 249, ${Math.min(0.65, strikeEnergy * 0.7).toFixed(2)})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(pullX, pullY, ring2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Mini fish silhouette (scaled gently by load, wags tail on pull/strike)
+      const fishScale = 0.82 + Math.min(0.45, effLoad * 0.42);
+      const tailWag = reduceMotion ? 0 : Math.sin(idleTime * 6 + strikePhase * 1.4) * (2.2 + strikeEnergy * 3.5);
+      ctx.save();
+      ctx.translate(pullX, pullY);
+      ctx.rotate(-0.18 + (strikeEnergy > 0.05 ? Math.sin(strikePhase) * 0.14 : 0));
+      ctx.scale(fishScale, fishScale);
+
+      // Soft glow behind fish
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.fillStyle = strikeEnergy > 0.05 ? "rgba(251, 146, 60, 0.28)" : "rgba(56, 189, 248, 0.16)";
+      ctx.fill();
+
+      // Fish body (facing left-upward pulling against the line)
+      ctx.fillStyle = strikeEnergy > 0.05 ? "#fb923c" : "#38bdf8";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10.5, 4.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Forked tail
+      ctx.beginPath();
+      ctx.moveTo(8.5, 0);
+      ctx.lineTo(15.5, -4.8 + tailWag * 0.45);
+      ctx.lineTo(13.2, 0 + tailWag * 0.25);
+      ctx.lineTo(15.5, 4.8 + tailWag * 0.45);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle dorsal fin
+      ctx.beginPath();
+      ctx.moveTo(-2, -4.2);
+      ctx.quadraticCurveTo(2, -7.8, 5.5, -3.6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp eye
+      ctx.fillStyle = "#071824";
+      ctx.beginPath();
+      ctx.arc(-6, -1.1, 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (strikeEnergy > 0.22) {
+        ctx.save();
+        ctx.font = "800 10px Inter, system-ui, sans-serif";
+        ctx.fillStyle = `rgba(253, 186, 116, ${Math.min(1, strikeEnergy * 1.2).toFixed(2)})`;
+        ctx.textAlign = "right";
+        ctx.fillText("VURUŞ!", pullX - 18, pullY - 8);
+        ctx.restore();
+      }
+
+      // 6. Render tapered carbon blank (base + glowing active flex segment)
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Soft glow behind active bend segment
+      ctx.beginPath();
+      let startedGlow = false;
+      for (let i = 0; i < pts.length; i += 1) {
+        if (pts[i].t >= m.bendStart) {
+          if (!startedGlow) {
+            ctx.moveTo(pts[i].x, pts[i].y);
+            startedGlow = true;
+          } else {
+            ctx.lineTo(pts[i].x, pts[i].y);
+          }
+        }
+      }
+      ctx.strokeStyle = m.accentGlow;
+      ctx.lineWidth = 9;
+      ctx.stroke();
+
+      // Tapered blank segments
+      for (let i = 1; i < pts.length; i += 1) {
+        const p0 = pts[i - 1];
+        const p1 = pts[i];
+        const t = p1.t;
+        const wSeg = 5.4 * (1 - t) + 1.8 * t;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineWidth = wSeg;
+        if (m.solidTip && t >= 0.80) {
+          ctx.strokeStyle = "#e0f2fe";
+        } else if (t >= m.bendStart) {
+          ctx.strokeStyle = m.accent;
+        } else {
+          ctx.strokeStyle = "#cbd5e1";
+        }
+        ctx.stroke();
+      }
+
+      // 7. Fuji K-series guide rings along the blank
+      const guideFracs = [0.24, 0.38, 0.52, 0.64, 0.76, 0.88, 0.99];
+      guideFracs.forEach((gf, idx) => {
+        const p = pts[Math.min(pts.length - 1, Math.round(gf * N))];
+        const nx = -Math.sin(p.theta);
+        const ny = Math.cos(p.theta);
+        const stand = Math.max(3, 7 - idx * 0.65);
+        const gx = p.x + nx * stand;
+        const gy = p.y + ny * stand;
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.72)";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(gx, gy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(gx, gy, Math.max(1.8, 3.1 - idx * 0.2), 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // 8. Split-EVA handle + mini spinning reel on left
+      ctx.save();
+      ctx.translate(handleX, handleY);
+      ctx.rotate(baseAngle);
+      // Butt grip
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-24, -4.5, 42, 9, 4);
+      ctx.fill();
+      ctx.stroke();
+      // Metallic reel seat ring
+      ctx.fillStyle = m.accent;
+      ctx.fillRect(14, -4.5, 6, 9);
+      // Mini spinning reel stem + spool underneath
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(10, 4.5);
+      ctx.lineTo(13, 18);
+      ctx.stroke();
+      ctx.fillStyle = "#334155";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(15, 22, 9, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 9. Top-left crisp telemetry HUD pill
+      const hudText = `UÇ SAPMASI: ${tipDeflectDeg}°  •  TASMA: ${m.hookset}`;
+      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+      const tw = ctx.measureText(hudText).width;
+      const hudX = 14;
+      const hudY = 12;
+      ctx.fillStyle = "rgba(7, 24, 36, 0.78)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(hudX, hudY, tw + 20, 24, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "left";
+      ctx.fillText(hudText, hudX + 10, hudY + 15.5);
+
+      ctx.restore();
+    };
+
+    const tick = (ts) => {
+      if (!isVisible) return;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      drawFrame(dt);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (isVisible) return;
+      isVisible = true;
+      lastTs = 0;
+      if (reduceMotion) {
+        drawFrame(0.016);
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      isVisible = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-rod-action");
+        if (!mode || !ROD_MODES[mode]) return;
+        activeMode = mode;
+        strikeEnergy = Math.max(strikeEnergy, 0.45);
+        strikePhase = 0;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    if (sliderEl) {
+      sliderEl.addEventListener("input", () => {
+        targetLoad = Number(sliderEl.value) / 100;
+        if (loadValEl) loadValEl.textContent = formatLoadText(targetLoad);
+        if (reduceMotion) drawFrame(0.016);
+      });
+    }
+
+    if (strikeBtn) {
+      strikeBtn.addEventListener("click", () => {
+        strikeEnergy = 1.0;
+        strikePhase = 0;
+        if (targetLoad < 0.25 && sliderEl) {
+          sliderEl.value = "48";
+          targetLoad = 0.48;
+          if (loadValEl) loadValEl.textContent = formatLoadText(targetLoad);
+        }
+        if (reduceMotion) drawFrame(0.016);
+      });
+    }
+
+    syncUI();
+    drawFrame(0.016);
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px" }
+      );
+      obs.observe(box);
+    } else {
+      startLoop();
+    }
+
+    window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
+
+  /* ==========================================================================
+     ⏱️ SAHTE SEÇİMİ: İNTERAKTİF BATIŞ HIZI (COUNTDOWN) & AKINTI CANVAS MOTORU
+     ========================================================================== */
+  (() => {
+    const canvas = document.getElementById("lrfSinkSimCanvas");
+    const box = document.getElementById("lrfSinkSimBox");
+    if (!canvas || !box) return;
+
+    const statusEl = document.getElementById("lrfSinkSimStatus");
+    const depthSlider = document.getElementById("lrfSinkDepthSlider");
+    const depthValEl = document.getElementById("lrfSinkDepthValue");
+    const castBtn = document.getElementById("lrfSinkCastBtn");
+    const weightTabs = Array.from(box.querySelectorAll(".lrf-sink-sim__tab"));
+    const currentBtns = Array.from(box.querySelectorAll(".lrf-sink-sim__current-btn"));
+    const cdMetaEl = box.querySelector('[data-sink-meta="countdown"]');
+    const driftMetaEl = box.querySelector('[data-sink-meta="drift"]');
+    const tipMetaEl = box.querySelector('[data-sink-meta="tip"]');
+
+    const WEIGHT_META = {
+      light: {
+        title: "Mikro Gramaj (0.8–1.5 gr) • Yavaş Süzülüş & Sığ Su Hattı",
+        sinkCmPerSec: 26,
+        driftFactor: 1.45,
+        accent: "#22d3ee",
+        accentGlow: "rgba(34, 211, 238, 0.35)",
+        lureType: "silicone",
+      },
+      mid: {
+        title: "Çok Yönlü Gramaj (2–4 gr) • Dengeli İniş & Orta Su / Dip",
+        sinkCmPerSec: 46,
+        driftFactor: 0.85,
+        accent: "#38bdf8",
+        accentGlow: "rgba(56, 189, 248, 0.35)",
+        lureType: "jighead",
+      },
+      heavy: {
+        title: "Ağır / Micro Jig (5–10 gr) • Hızlı Dalış & Akıntı Delici",
+        sinkCmPerSec: 82,
+        driftFactor: 0.42,
+        accent: "#a855f7",
+        accentGlow: "rgba(168, 85, 247, 0.38)",
+        lureType: "metaljig",
+      },
+    };
+
+    const CURRENT_META = {
+      calm: { label: "Durgun", speed: 0.14, flowPx: 14, dragSlow: 1.0 },
+      moderate: { label: "Orta", speed: 0.48, flowPx: 42, dragSlow: 0.88 },
+      strong: { label: "Sert", speed: 0.92, flowPx: 86, dragSlow: 0.72 },
+    };
+
+    let activeWeight = "mid";
+    let activeCurrent = "moderate";
+    let depthM = depthSlider ? Number(depthSlider.value) : 5;
+    let simProgress = 0.62; // 0..1 descent, pauses briefly at bottom then loops cleanly
+    let holdTimer = 0;
+    let timeAcc = 0;
+    let lastTs = 0;
+    let rafId = 0;
+    let isVisible = false;
+    const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    const computeMetrics = () => {
+      const w = WEIGHT_META[activeWeight];
+      const c = CURRENT_META[activeCurrent];
+      const effSink = Math.max(14, Math.round(w.sinkCmPerSec * c.dragSlow));
+      const countdownSec = (depthM * 100) / effSink;
+      const driftMeters = Math.max(0.2, countdownSec * c.speed * 0.45 * w.driftFactor);
+      let driftText = "Düşük";
+      if (driftMeters >= 3.2) driftText = "Yüksek";
+      else if (driftMeters >= 1.4) driftText = "Orta";
+
+      let tip = "Orta akıntıda dibi net hissetmek için ideal denge";
+      if (activeWeight === "light" && activeCurrent === "strong") {
+        tip = "Sert akıntıda 1 gr dip tutmaz; 3–5 gr'a çıkmak şart";
+      } else if (activeWeight === "light" && activeCurrent === "calm") {
+        tip = "Durgun sığ suda yavaş süzülüş seçici balığı tetikler";
+      } else if (activeWeight === "light") {
+        tip = "Akıntıya karşı 45° yukarı atıp sürüklenerek indir";
+      } else if (activeWeight === "heavy" && depthM <= 3.5 && activeCurrent === "calm") {
+        tip = "Sığ ve durgun suda 5+ gr dibe çok hızlı vurur, takılma riski artar";
+      } else if (activeWeight === "heavy") {
+        tip = "Sert akıntı ve derin merada dibi saniyeler içinde bulur";
+      } else if (activeCurrent === "calm") {
+        tip = "Gergin hat (tight-line) inişle düşüş anındaki vuruşları yakala";
+      }
+      return { effSink, countdownSec, driftMeters, driftText, tip };
+    };
+
+    const syncUI = () => {
+      const w = WEIGHT_META[activeWeight];
+      const met = computeMetrics();
+      if (statusEl) statusEl.textContent = w.title;
+      if (depthValEl) depthValEl.textContent = `${depthM.toFixed(1)} metre`;
+      if (cdMetaEl) cdMetaEl.textContent = `Dibe İniş (Countdown): ~${met.countdownSec.toFixed(1)} sn (${depthM.toFixed(1)} m)`;
+      if (driftMetaEl) driftMetaEl.textContent = `Akıntı Sürüklenmesi: ${met.driftText} (~${met.driftMeters.toFixed(1)} m)`;
+      if (tipMetaEl) tipMetaEl.textContent = `Saha Notu: ${met.tip}`;
+
+      weightTabs.forEach((btn) => {
+        const active = btn.getAttribute("data-sink-weight") === activeWeight;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      currentBtns.forEach((btn) => {
+        const active = btn.getAttribute("data-sink-current") === activeCurrent;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    };
+
+    const drawMiniFish = (ctx, x, y, size, dir, color, alpha) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size, size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.85, 0);
+      ctx.lineTo(-size * 1.45, -size * 0.45);
+      ctx.lineTo(-size * 1.45, size * 0.45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawFrame = (dt) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const wMeta = WEIGHT_META[activeWeight];
+      const cMeta = CURRENT_META[activeCurrent];
+      const met = computeMetrics();
+
+      timeAcc += dt;
+
+      // Advance descent animation (compressed visually to 2.2s..5.5s loop so it feels snappy & clear)
+      if (!reduceMotion) {
+        const visualDuration = Math.max(1.8, Math.min(5.2, met.countdownSec * 0.36));
+        if (simProgress < 1) {
+          simProgress = Math.min(1, simProgress + dt / visualDuration);
+          if (simProgress >= 1) holdTimer = 1.65;
+        } else {
+          holdTimer -= dt;
+          if (holdTimer <= 0) simProgress = 0;
+        }
+      }
+
+      const surfaceY = 44;
+      const bottomY = H - 28;
+      const waterH = bottomY - surfaceY;
+
+      // 1. Deep ocean water gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.18, "#0c2d45");
+      bg.addColorStop(0.65, "#092134");
+      bg.addColorStop(1, "#061421");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Mid-depth dashed grid line
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      const midY = surfaceY + 0.5 * waterH;
+      ctx.beginPath();
+      ctx.setLineDash([4, 5]);
+      ctx.moveTo(14, midY);
+      ctx.lineTo(W - 50, midY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 3. Animated underwater current streaks
+      const streakCount = activeCurrent === "calm" ? 4 : activeCurrent === "moderate" ? 8 : 13;
+      ctx.strokeStyle = activeCurrent === "strong" ? "rgba(103, 232, 249, 0.24)" : "rgba(103, 232, 249, 0.14)";
+      ctx.lineWidth = 1.25;
+      for (let i = 0; i < streakCount; i += 1) {
+        const rowY = surfaceY + 20 + ((i + 0.5) / streakCount) * (waterH - 34);
+        const len = 26 + (i % 3) * 18;
+        const speed = cMeta.flowPx * (0.75 + (i % 4) * 0.15);
+        const sx = ((timeAcc * speed + i * 147) % (W + 80)) - 40;
+        ctx.beginPath();
+        ctx.moveTo(sx, rowY);
+        ctx.lineTo(sx + len, rowY);
+        ctx.stroke();
+      }
+
+      // 4. Shimmering surface wave at surfaceY
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 12) {
+        const y = surfaceY + Math.sin(x * 0.02 + timeAcc * 2.4) * 2.1;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(103, 232, 249, 0.65)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 5. Rocky seabed silhouette at bottom
+      ctx.fillStyle = "#162436";
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, bottomY + 3);
+      const ridgePts = [0.12, 0.24, 0.37, 0.52, 0.66, 0.79, 0.91, 1.0];
+      const ridgeOff = [-4, 2, -6, 3, -5, 1, -4, 2];
+      ridgePts.forEach((rp, idx) => {
+        ctx.lineTo(W * rp, bottomY + ridgeOff[idx]);
+      });
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp depth ruler labels above seabed
+      ctx.font = "600 10px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
+      ctx.textAlign = "right";
+      ctx.fillText("0 m", W - 12, surfaceY - 6);
+      ctx.fillText(`${(depthM * 0.5).toFixed(1)} m`, W - 12, surfaceY + 0.5 * waterH + 3);
+      ctx.fillText(`${depthM.toFixed(1)} m`, W - 12, bottomY - 7);
+
+      // Ambient bottom/mid fish silhouettes
+      drawMiniFish(ctx, W * 0.74 + Math.sin(timeAcc * 0.7) * 16, surfaceY + waterH * 0.56, 8, -1, "#38bdf8", 0.45);
+      drawMiniFish(ctx, W * 0.28 + Math.cos(timeAcc * 0.6) * 14, bottomY - 16, 8.5, 1, "#818cf8", 0.42);
+
+      // 6. Trajectory curve (splashdown left-center -> drifted bottom touchdown)
+      const startX = Math.max(48, W * 0.20);
+      const maxDriftPx = Math.min(W * 0.54, Math.max(24, met.driftMeters * (W * 0.085)));
+      const getPos = (p) => {
+        const x = startX + maxDriftPx * Math.pow(p, 1.25);
+        const y = surfaceY + waterH * p;
+        return { x, y };
+      };
+
+      // Full dotted descent path preview
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.48)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.setLineDash([5, 5]);
+      for (let i = 0; i <= 32; i += 1) {
+        const pt = getPos(i / 32);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Active traced portion in theme accent glow
+      const cur = getPos(simProgress);
+      ctx.strokeStyle = wMeta.accent;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      const steps = Math.max(2, Math.round(simProgress * 32));
+      for (let i = 0; i <= steps; i += 1) {
+        const pt = getPos((i / steps) * simProgress);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Splashdown marker on surface
+      ctx.beginPath();
+      ctx.arc(startX, surfaceY, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fill();
+
+      // 7. Animated descending lure (jig head / silicone / metal jig)
+      ctx.save();
+      ctx.translate(cur.x, cur.y);
+      const tilt = Math.atan2(waterH, maxDriftPx * 1.25) * 0.45;
+      ctx.rotate(tilt);
+      // Glow halo
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fillStyle = wMeta.accentGlow;
+      ctx.fill();
+
+      if (wMeta.lureType === "metaljig") {
+        // Sleek metal micro jig body
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 10, 3.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = wMeta.accent;
+        ctx.beginPath();
+        ctx.ellipse(1, -1, 7, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Round jig head + wiggling silicone tail
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath();
+        ctx.arc(4, 0, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        const wag = Math.sin(timeAcc * 10) * 2.5;
+        ctx.strokeStyle = wMeta.accent;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-6, wag, -13, -wag * 0.7);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Live tracking depth/timer pill beside lure
+      const curDepth = (depthM * simProgress).toFixed(1);
+      const curSec = (met.countdownSec * simProgress).toFixed(1);
+      const tagText = simProgress >= 0.99 ? `DİP TEMASI! • ${met.countdownSec.toFixed(1)} sn` : `${curDepth} m • ${curSec} sn`;
+      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+      const tagW = ctx.measureText(tagText).width + 16;
+      const tagX = Math.min(W - tagW - 46, Math.max(12, cur.x + 16));
+      const tagY = Math.min(bottomY - 26, Math.max(surfaceY + 8, cur.y - 11));
+      ctx.fillStyle = simProgress >= 0.99 ? "rgba(234, 88, 12, 0.88)" : "rgba(7, 24, 36, 0.84)";
+      ctx.strokeStyle = simProgress >= 0.99 ? "rgba(255, 237, 213, 0.65)" : "rgba(148, 163, 184, 0.3)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(tagX, tagY, tagW, 22, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "left";
+      ctx.fillText(tagText, tagX + 8, tagY + 14.5);
+
+      // Bottom touchdown ripple ring
+      if (simProgress >= 0.98) {
+        const rp = (1.65 - Math.max(0, holdTimer)) / 1.65;
+        ctx.strokeStyle = `rgba(251, 146, 60, ${Math.max(0, 0.75 - rp * 0.75).toFixed(2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(cur.x, bottomY, 10 + rp * 26, 4 + rp * 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 8. Top-left crisp telemetry HUD pill
+      const hudText = `BATIŞ HIZI: ${met.effSink} cm/sn  •  COUNTDOWN: ${met.countdownSec.toFixed(1)} sn`;
+      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+      const hudW = ctx.measureText(hudText).width + 20;
+      ctx.fillStyle = "rgba(7, 24, 36, 0.80)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(14, 10, hudW, 24, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "left";
+      ctx.fillText(hudText, 24, 25.5);
+
+      ctx.restore();
+    };
+
+    const tick = (ts) => {
+      if (!isVisible) return;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      drawFrame(dt);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (isVisible) return;
+      isVisible = true;
+      lastTs = 0;
+      if (reduceMotion) drawFrame(0.016);
+      else rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      isVisible = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    weightTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const w = btn.getAttribute("data-sink-weight");
+        if (!w || !WEIGHT_META[w]) return;
+        activeWeight = w;
+        simProgress = 0;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    currentBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const c = btn.getAttribute("data-sink-current");
+        if (!c || !CURRENT_META[c]) return;
+        activeCurrent = c;
+        simProgress = 0;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    if (depthSlider) {
+      depthSlider.addEventListener("input", () => {
+        depthM = Number(depthSlider.value);
+        syncUI();
+        if (reduceMotion) drawFrame(0.016);
+      });
+    }
+
+    if (castBtn) {
+      castBtn.addEventListener("click", () => {
+        simProgress = 0;
+        holdTimer = 0;
+        drawFrame(0.016);
+      });
+    }
+
+    syncUI();
+    drawFrame(0.016);
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px" }
+      );
+      obs.observe(box);
+    } else {
+      startLoop();
+    }
+
+    window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
+
+  /* ==========================================================================
+     ⚙️ MAKİNE SEÇİMİ: İNTERAKTİF DEVİR ORANI (PG / STANDART / HG-XG) CANVAS MOTORU
+     ========================================================================== */
+  (() => {
+    const canvas = document.getElementById("lrfReelSimCanvas");
+    const box = document.getElementById("lrfReelSimBox");
+    if (!canvas || !box) return;
+
+    const statusEl = document.getElementById("lrfReelSimStatus");
+    const rpmSlider = document.getElementById("lrfReelRpmSlider");
+    const rpmValEl = document.getElementById("lrfReelRpmValue");
+    const turnBtn = document.getElementById("lrfReelTurnBtn");
+    const tabs = Array.from(box.querySelectorAll(".lrf-reel-sim__tab"));
+    const turnMetaEl = box.querySelector('[data-reel-meta="turn"]');
+    const speedMetaEl = box.querySelector('[data-reel-meta="speed"]');
+    const useMetaEl = box.querySelector('[data-reel-meta="use"]');
+
+    const GEARS = [
+      {
+        key: "pg",
+        shortLabel: "PG • 4.6:1",
+        title: "PG (Düşük Devir • 4.6:1) • Yavaş Dip Tarama & Yüksek Tork",
+        ratio: 4.6,
+        cmPerTurn: 56,
+        accent: "#22d3ee",
+        bgTint: "rgba(34, 211, 238, 0.14)",
+        useText: "Dip silikon, gece eşkina, mırmır & ağır yavaş tarama",
+      },
+      {
+        key: "std",
+        shortLabel: "STANDART • 5.2:1",
+        title: "Standart Devir (5.2:1) • Hem Silikon Hem Jig İçin Altın Denge",
+        ratio: 5.2,
+        cmPerTurn: 68,
+        accent: "#38bdf8",
+        bgTint: "rgba(56, 189, 248, 0.14)",
+        useText: "Tek makineyle silikon + micro jig + istavrit/levrek dengesi",
+      },
+      {
+        key: "hg",
+        shortLabel: "HG / XG • 6.2:1",
+        title: "HG / XG (Yüksek Devir • 6.2:1) • Hızlı İp Toplama & Akıntı",
+        ratio: 6.2,
+        cmPerTurn: 81,
+        accent: "#a855f7",
+        bgTint: "rgba(168, 85, 247, 0.16)",
+        useText: "WTD su üstü, maket balık, hızlı micro jig & boğaz akıntısı",
+      },
+    ];
+
+    const GEAR_MAP = Object.fromEntries(GEARS.map((g) => [g.key, g]));
+
+    let activeGear = "std";
+    let turnsPerSec = rpmSlider ? Number(rpmSlider.value) : 1.0;
+    let crankAngle = 0;
+    let raceTime = 1.1; // seconds since synchronized race start
+    let lastTs = 0;
+    let rafId = 0;
+    let isVisible = false;
+    const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    const formatTempo = (tps) => {
+      if (tps <= 0.7) return `Yavaş Dip • ${tps.toFixed(1)} tur/sn`;
+      if (tps <= 1.2) return `Normal • ${tps.toFixed(1)} tur/sn`;
+      return `Hızlı Kaçış • ${tps.toFixed(1)} tur/sn`;
+    };
+
+    const syncUI = () => {
+      const g = GEAR_MAP[activeGear];
+      const cmSec = Math.round(g.cmPerTurn * turnsPerSec);
+      const turnsFor20m = Math.round(2000 / g.cmPerTurn);
+      if (statusEl) statusEl.textContent = g.title;
+      if (rpmValEl) rpmValEl.textContent = formatTempo(turnsPerSec);
+      if (turnMetaEl) turnMetaEl.textContent = `1 Tur Sarım: ${g.cmPerTurn} cm (${g.ratio}:1)`;
+      if (speedMetaEl) speedMetaEl.textContent = `Anlık Sahte Hızı: ${cmSec} cm/sn • 20 m = ${turnsFor20m} tur`;
+      if (useMetaEl) useMetaEl.textContent = `En İyi Kullanım: ${g.useText}`;
+
+      tabs.forEach((btn) => {
+        const isActive = btn.getAttribute("data-reel-gear") === activeGear;
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+    };
+
+    const drawFrame = (dt) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const sel = GEAR_MAP[activeGear];
+      const isNarrow = W < 540;
+
+      if (!reduceMotion) {
+        crankAngle += dt * turnsPerSec * Math.PI * 2;
+        raceTime += dt;
+        // Loop race smoothly when fastest gear (81 cm/tur) crosses 280 cm virtual track
+        const maxTrackCm = 260;
+        if (raceTime * 81 * turnsPerSec > maxTrackCm + 55) {
+          raceTime = 0;
+        }
+      }
+
+      // 1. Deep ocean background
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.55, "#0b2436");
+      bg.addColorStop(1, "#071724");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Layout split: left rotor dial (desktop/tablet) + right 3-lane speed tracks
+      const dialW = isNarrow ? 0 : Math.min(230, Math.max(175, W * 0.22));
+      const trackLeft = isNarrow ? 14 : dialW + 16;
+      const trackRight = W - 16;
+      const trackW = Math.max(120, trackRight - trackLeft);
+
+      // 2. Left side: Animated Crank & Rotor Dial (desktop/tablet)
+      if (!isNarrow) {
+        const cx = dialW * 0.5 + 4;
+        const cy = H * 0.54;
+        const outerR = Math.min(64, dialW * 0.31);
+        const innerR = outerR * 0.62;
+
+        // Subtle panel divider
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(dialW, 18);
+        ctx.lineTo(dialW, H - 18);
+        ctx.stroke();
+
+        // Outer crank orbit ring
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Rotor ring (spins sel.ratio times faster than crank!)
+        const rotorAngle = crankAngle * sel.ratio;
+        ctx.strokeStyle = sel.accent;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerR, rotorAngle, rotorAngle + Math.PI * 1.15);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerR, rotorAngle + Math.PI, rotorAngle + Math.PI * 1.45);
+        ctx.stroke();
+
+        // Inner spool core
+        ctx.fillStyle = "rgba(7, 24, 36, 0.9)";
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.25)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerR * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Crank handle arm & knob orbiting outerR
+        const kx = cx + Math.cos(crankAngle) * outerR;
+        const ky = cy + Math.sin(crankAngle) * outerR;
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.55)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(crankAngle) * (innerR * 0.72), cy + Math.sin(crankAngle) * (innerR * 0.72));
+        ctx.lineTo(kx, ky);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath();
+        ctx.arc(kx, ky, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Center ratio text
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 13px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${sel.ratio}:1`, cx, cy + 4);
+
+        // Label below dial
+        ctx.fillStyle = "rgba(148, 163, 184, 0.78)";
+        ctx.font = "700 10px Inter, system-ui, sans-serif";
+        ctx.fillText("KOL → ROTOR HIZI", cx, H - 14);
+      }
+
+      // 3. Right side: 3-Lane Simultaneous Speed Comparison Track
+      const topPad = 44;
+      const botPad = 14;
+      const lanesH = H - topPad - botPad;
+      const laneH = lanesH / 3;
+      const maxTrackCm = 260;
+
+      // Top-left HUD pill (aligned over tracks on desktop, or top-left on mobile)
+      const cmSec = Math.round(sel.cmPerTurn * turnsPerSec);
+      const hudText = `1 TUR: ${sel.cmPerTurn} cm  •  HIZ: ${cmSec} cm/sn`;
+      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+      const hudW = ctx.measureText(hudText).width + 20;
+      const hudX = isNarrow ? 12 : trackLeft;
+      ctx.fillStyle = "rgba(7, 24, 36, 0.82)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(hudX, 10, hudW, 24, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "left";
+      ctx.fillText(hudText, hudX + 10, 25.5);
+
+      // Distance scale hint on top-right
+      if (!isNarrow) {
+        ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
+        ctx.font = "600 10px Inter, system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("EŞİT KOL TEMPOSUNDA SAHTE HIZI KIYASLAMASI →", trackRight - 4, 25);
+      }
+
+      GEARS.forEach((g, idx) => {
+        const y0 = topPad + idx * laneH;
+        const yc = y0 + laneH * 0.5;
+        const isSel = g.key === activeGear;
+
+        // Highlight active lane band
+        ctx.fillStyle = isSel ? g.bgTint : "rgba(15, 23, 42, 0.22)";
+        ctx.strokeStyle = isSel ? g.accent : "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = isSel ? 1.2 : 1;
+        ctx.beginPath();
+        ctx.roundRect(trackLeft, y0 + 3, trackW, laneH - 6, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lane label on left
+        ctx.font = isSel ? "800 10.5px Inter, system-ui, sans-serif" : "600 10px Inter, system-ui, sans-serif";
+        ctx.fillStyle = isSel ? "#ffffff" : "rgba(148, 163, 184, 0.68)";
+        ctx.textAlign = "left";
+        ctx.fillText(g.shortLabel, trackLeft + 10, y0 + 18);
+
+        // Right-side cm/turn readout
+        ctx.textAlign = "right";
+        ctx.fillStyle = isSel ? g.accent : "rgba(148, 163, 184, 0.58)";
+        ctx.font = isSel ? "800 10.5px Inter, system-ui, sans-serif" : "600 10px Inter, system-ui, sans-serif";
+        ctx.fillText(`${g.cmPerTurn} cm/tur`, trackRight - 10, y0 + 18);
+
+        // Swimming path line
+        const pathStart = trackLeft + 14;
+        const pathEnd = trackRight - 18;
+        const pathLen = Math.max(60, pathEnd - pathStart);
+        const swimY = y0 + laneH * 0.66;
+
+        ctx.strokeStyle = isSel ? "rgba(255, 255, 255, 0.22)" : "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(pathStart, swimY);
+        ctx.lineTo(pathEnd, swimY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Lure position along track (moves right-to-left OR left-to-right; left-to-right reads like a race!)
+        const distCm = Math.min(maxTrackCm, raceTime * g.cmPerTurn * turnsPerSec);
+        const frac = distCm / maxTrackCm;
+        const lx = pathStart + frac * pathLen;
+        const wobble = reduceMotion ? 0 : Math.sin(raceTime * (g.ratio * 2.2)) * (isSel ? 3.2 : 1.8);
+        const ly = swimY + wobble;
+
+        // Traced wake behind lure
+        ctx.strokeStyle = isSel ? g.accent : "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = isSel ? 2.6 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pathStart, swimY);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+
+        // Lure silhouette
+        ctx.save();
+        ctx.translate(lx, ly);
+        if (isSel) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 11, 0, Math.PI * 2);
+          ctx.fillStyle = g.bgTint;
+          ctx.fill();
+        }
+        ctx.fillStyle = isSel ? "#fb923c" : "rgba(148, 163, 184, 0.65)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, isSel ? 7.5 : 5.5, isSel ? 3.4 : 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(-11, -3.2);
+        ctx.lineTo(-11, 3.2);
+        ctx.closePath();
+        ctx.fill();
+        if (isSel) {
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(3.5, -0.8, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+
+      ctx.restore();
+    };
+
+    const tick = (ts) => {
+      if (!isVisible) return;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      drawFrame(dt);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (isVisible) return;
+      isVisible = true;
+      lastTs = 0;
+      if (reduceMotion) drawFrame(0.016);
+      else rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      isVisible = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-reel-gear");
+        if (!key || !GEAR_MAP[key]) return;
+        activeGear = key;
+        raceTime = 0;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    if (rpmSlider) {
+      rpmSlider.addEventListener("input", () => {
+        turnsPerSec = Number(rpmSlider.value);
+        syncUI();
+        if (reduceMotion) drawFrame(0.016);
+      });
+    }
+
+    if (turnBtn) {
+      turnBtn.addEventListener("click", () => {
+        raceTime = 0;
+        drawFrame(0.016);
+      });
+    }
+
+    syncUI();
+    drawFrame(0.016);
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px" }
+      );
+      obs.observe(box);
+    } else {
+      startLoop();
+    }
+
+    window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
+
+  /* ==========================================================================
+     🔗 MİSİNA & LİDER: İNTERAKTİF PE × LİDER × DÜĞÜM ZAYIF HALKA CANVAS MOTORU
+     ========================================================================== */
+  (() => {
+    const canvas = document.getElementById("lrfLineSimCanvas");
+    const box = document.getElementById("lrfLineSimBox");
+    if (!canvas || !box) return;
+
+    const statusEl = document.getElementById("lrfLineSimStatus");
+    const fcSlider = document.getElementById("lrfLineFcSlider");
+    const fcValEl = document.getElementById("lrfLineFcValue");
+    const pullBtn = document.getElementById("lrfLinePullBtn");
+    const peTabs = Array.from(box.querySelectorAll(".lrf-line-sim__tab"));
+    const knotBtns = Array.from(box.querySelectorAll(".lrf-line-sim__knot-btn"));
+    const weakMetaEl = box.querySelector('[data-line-meta="weak"]');
+    const dragMetaEl = box.querySelector('[data-line-meta="drag"]');
+    const balMetaEl = box.querySelector('[data-line-meta="balance"]');
+
+    const PE_META = {
+      pe02: {
+        label: "PE #0.2",
+        mm: "0.07 mm",
+        kg: 2.0,
+        title: "PE #0.2 (0.07 mm • ~2.0 kg) • Mikro Silikon & Maksimum Erim",
+        accent: "#22d3ee",
+        bgTint: "rgba(34, 211, 238, 0.16)",
+      },
+      pe03: {
+        label: "PE #0.3",
+        mm: "0.09 mm",
+        kg: 2.8,
+        title: "PE #0.3 (0.09 mm • ~2.8 kg) • Türkiye LRF Altın Standardı",
+        accent: "#38bdf8",
+        bgTint: "rgba(56, 189, 248, 0.16)",
+      },
+      pe04: {
+        label: "PE #0.4",
+        mm: "0.10 mm",
+        kg: 3.8,
+        title: "PE #0.4 (0.10 mm • ~3.8 kg) • Kayalık Mera & Micro Jig Güvencesi",
+        accent: "#a855f7",
+        bgTint: "rgba(168, 85, 247, 0.18)",
+      },
+      pe06: {
+        label: "PE #0.6",
+        mm: "0.13 mm",
+        kg: 5.2,
+        title: "PE #0.6 (0.13 mm • ~5.2 kg) • Power LRF, Light Game & Büyük Av",
+        accent: "#fb923c",
+        bgTint: "rgba(251, 146, 60, 0.18)",
+      },
+    };
+
+    const FC_KG_TABLE = {
+      "0.12": 1.1,
+      "0.14": 1.5,
+      "0.16": 1.9,
+      "0.18": 2.4,
+      "0.20": 3.0,
+      "0.22": 3.6,
+      "0.24": 4.3,
+      "0.26": 5.0,
+    };
+
+    const KNOT_META = {
+      fg: { label: "FG Knot", eff: 0.90, pct: "%90" },
+      mahin: { label: "Mahin", eff: 0.80, pct: "%80" },
+      albright: { label: "Albright", eff: 0.72, pct: "%72" },
+    };
+
+    let activePe = "pe03";
+    let activeKnot = "fg";
+    let fcMm = fcSlider ? Number(fcSlider.value) : 0.18;
+    let pullProgress = 0; // 0 = idle, >0 = animating tension surge
+    let pullActive = false;
+    let timeAcc = 0;
+    let lastTs = 0;
+    let rafId = 0;
+    let isVisible = false;
+    const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    const computeRig = () => {
+      const pe = PE_META[activePe];
+      const knot = KNOT_META[activeKnot];
+      const fcKey = fcMm.toFixed(2);
+      const fcKg = FC_KG_TABLE[fcKey] || 2.4;
+      const knotKg = Number((Math.min(pe.kg, fcKg) * knot.eff).toFixed(2));
+      const snapKg = 4.5; // #00/#0 micro snap typical rating
+      const systemLimitKg = Math.min(pe.kg, fcKg, knotKg, snapKg);
+      const idealDragKg = Number((systemLimitKg * 0.30).toFixed(2));
+      const idealDragGr = Math.round(idealDragKg * 1000);
+      const isBalanced = fcKg < pe.kg; // Leader weaker than PE so snag breaks leader/knot, saving PE!
+      return { pe, knot, fcKey, fcKg, knotKg, snapKg, systemLimitKg, idealDragKg, idealDragGr, isBalanced };
+    };
+
+    const syncUI = () => {
+      const r = computeRig();
+      if (statusEl) statusEl.textContent = r.pe.title;
+      if (fcValEl) fcValEl.textContent = `${r.fcKey} mm • ${r.fcKg.toFixed(1)} kg`;
+      if (weakMetaEl) {
+        weakMetaEl.textContent = r.isBalanced
+          ? `Zayıf Halka: ${r.knot.label} / Lider (${r.systemLimitKg.toFixed(2)} kg)`
+          : `Zayıf Halka: ${r.pe.label} Ana İp Riski (${r.systemLimitKg.toFixed(2)} kg)`;
+      }
+      if (dragMetaEl) dragMetaEl.textContent = `İdeal Kalama (%30): ~${r.idealDragKg.toFixed(2)} kg (${r.idealDragGr} gr)`;
+      if (balMetaEl) {
+        balMetaEl.textContent = r.isBalanced
+          ? "Denge: İdeal! Takılma anında ana PE ipin korunur"
+          : "Uyarı: Lider ipten güçlü! Takılırsa ana PE ip kopabilir";
+      }
+
+      peTabs.forEach((btn) => {
+        const active = btn.getAttribute("data-line-pe") === activePe;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      knotBtns.forEach((btn) => {
+        const active = btn.getAttribute("data-line-knot") === activeKnot;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    };
+
+    const drawFrame = (dt) => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.round(rect.width * dpr);
+      const ch = Math.round(rect.height * dpr);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      const r = computeRig();
+      const isNarrow = W < 560;
+
+      timeAcc += dt;
+      if (pullActive && !reduceMotion) {
+        pullProgress += dt * 0.62;
+        if (pullProgress >= 1.35) {
+          pullProgress = 0;
+          pullActive = false;
+        }
+      }
+
+      const surge01 = pullActive ? Math.min(1, pullProgress) : 0.30 + (reduceMotion ? 0 : Math.sin(timeAcc * 2.2) * 0.03);
+      const liveKg = r.systemLimitKg * surge01;
+
+      // 1. Deep ocean background
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.55, "#0b2436");
+      bg.addColorStop(1, "#071724");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Top-left HUD pill + Top-right balance status badge
+      const hudText = `SİSTEM LİMİTİ: ${r.systemLimitKg.toFixed(2)} kg  •  KALAMA: ${r.idealDragKg.toFixed(2)} kg`;
+      ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+      const hudW = ctx.measureText(hudText).width + 20;
+      ctx.fillStyle = "rgba(7, 24, 36, 0.84)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(14, 10, hudW, 24, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "left";
+      ctx.fillText(hudText, 24, 25.5);
+
+      const statusText = r.isBalanced
+        ? (isNarrow ? "DOĞRU DENGE • PE KORUNUR" : "DOĞRU DENGE • TAKILIRSA LİDER KOPAR, PE İP KORUNUR")
+        : (isNarrow ? "DİKKAT • LİDER İPTEN GÜÇLÜ" : "DİKKAT • LİDER İPTEN GÜÇLÜ! ANA PE İP RİSK ALTINDA");
+      ctx.font = "800 10px Inter, system-ui, sans-serif";
+      const stW = ctx.measureText(statusText).width + 18;
+      const stX = isNarrow ? 14 : W - stW - 14;
+      const stY = isNarrow ? 40 : 10;
+      ctx.fillStyle = r.isBalanced ? "rgba(15, 118, 110, 0.28)" : "rgba(220, 38, 38, 0.28)";
+      ctx.strokeStyle = r.isBalanced ? "rgba(45, 212, 191, 0.55)" : "rgba(248, 113, 113, 0.65)";
+      ctx.beginPath();
+      ctx.roundRect(stX, stY, stW, 24, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = r.isBalanced ? "#5eead4" : "#fca5a5";
+      ctx.fillText(statusText, stX + 9, stY + 15.5);
+
+      // 3. 4-Link Rig Chain (PE -> Knot -> FC Leader -> Snap)
+      const chainY = isNarrow ? H * 0.48 : H * 0.46;
+      const padX = isNarrow ? 16 : 42;
+      const cardGap = isNarrow ? 8 : 26;
+      const cardW = Math.max(70, (W - padX * 2 - cardGap * 3) / 4);
+      const cardH = isNarrow ? 70 : 76;
+
+      const nodes = [
+        {
+          id: "pe",
+          title: r.pe.label,
+          sub: r.pe.mm,
+          kg: r.pe.kg,
+          isWeak: !r.isBalanced,
+          color: r.pe.accent,
+        },
+        {
+          id: "knot",
+          title: r.knot.label,
+          sub: `Verim ${r.knot.pct}`,
+          kg: r.knotKg,
+          isWeak: r.isBalanced,
+          color: "#fb923c",
+        },
+        {
+          id: "fc",
+          title: `FC ${r.fcKey}`,
+          sub: "Lider",
+          kg: r.fcKg,
+          isWeak: false,
+          color: "#e2e8f0",
+        },
+        {
+          id: "snap",
+          title: "Klips #00",
+          sub: "Sahte",
+          kg: r.snapKg,
+          isWeak: false,
+          color: "#94a3b8",
+        },
+      ];
+
+      // Connecting tension lines between cards
+      for (let i = 0; i < 3; i += 1) {
+        const x1 = padX + i * (cardW + cardGap) + cardW;
+        const x2 = x1 + cardGap;
+        ctx.strokeStyle = i === 0 ? r.pe.accent : i === 1 ? "rgba(226, 232, 240, 0.65)" : "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = i === 0 ? 2.6 : 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, chainY);
+        ctx.lineTo(x2, chainY);
+        ctx.stroke();
+      }
+
+      nodes.forEach((n, idx) => {
+        const x = padX + idx * (cardW + cardGap);
+        const y = chainY - cardH / 2;
+        const stress = Math.min(1, liveKg / n.kg);
+        const danger = n.isWeak && (!r.isBalanced || (pullActive && surge01 > 0.72));
+
+        // Card container
+        ctx.fillStyle = danger
+          ? "rgba(220, 38, 38, 0.20)"
+          : n.isWeak
+          ? "rgba(251, 146, 60, 0.14)"
+          : "rgba(15, 23, 42, 0.56)";
+        ctx.strokeStyle = danger
+          ? "#f87171"
+          : n.isWeak
+          ? "#fb923c"
+          : "rgba(148, 163, 184, 0.26)";
+        ctx.lineWidth = n.isWeak ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.roundRect(x, y, cardW, cardH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Title & sub
+        ctx.textAlign = "center";
+        ctx.font = isNarrow ? "800 10.5px Inter, system-ui, sans-serif" : "800 12px Inter, system-ui, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(n.title, x + cardW / 2, y + 20);
+
+        ctx.font = "600 9.5px Inter, system-ui, sans-serif";
+        ctx.fillStyle = "rgba(148, 163, 184, 0.82)";
+        ctx.fillText(n.sub, x + cardW / 2, y + 34);
+
+        // Strength figure
+        ctx.font = isNarrow ? "800 11px Inter, system-ui, sans-serif" : "800 13px Inter, system-ui, sans-serif";
+        ctx.fillStyle = danger ? "#fca5a5" : n.isWeak ? "#fdba74" : n.color;
+        ctx.fillText(`${n.kg.toFixed(2)} kg`, x + cardW / 2, y + 51);
+
+        // Mini stress bar inside node
+        const bw = cardW - 18;
+        const bx = x + 9;
+        const by = y + cardH - 12;
+        ctx.fillStyle = "rgba(148, 163, 184, 0.18)";
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, 4, 999);
+        ctx.fill();
+        ctx.fillStyle = danger ? "#ef4444" : n.isWeak ? "#fb923c" : n.color;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, Math.max(4, bw * stress), 4, 999);
+        ctx.fill();
+
+        // Small tag above weak link
+        if (n.isWeak) {
+          const wLbl = r.isBalanced ? "ZAYIF HALKA" : "KOPMA RİSKİ!";
+          ctx.font = "800 9px Inter, system-ui, sans-serif";
+          ctx.fillStyle = danger ? "#fca5a5" : "#fdba74";
+          ctx.fillText(wLbl, x + cardW / 2, y - 6);
+        }
+      });
+
+      // 4. Bottom Live Drag & Tension Scale Bar
+      const barX = padX;
+      const barW = W - padX * 2;
+      const barY = H - 38;
+      const barH = 10;
+
+      ctx.fillStyle = "rgba(148, 163, 184, 0.18)";
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 999);
+      ctx.fill();
+
+      // Safe 30% Drag zone highlight (0 -> 0.30)
+      ctx.fillStyle = "rgba(45, 212, 191, 0.42)";
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW * 0.30, barH, 999);
+      ctx.fill();
+
+      // Live tension fill
+      const fillGrad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      fillGrad.addColorStop(0, "#2dd4bf");
+      fillGrad.addColorStop(0.55, "#fb923c");
+      fillGrad.addColorStop(1, "#ef4444");
+      ctx.fillStyle = fillGrad;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, Math.max(6, barW * surge01), barH, 999);
+      ctx.fill();
+
+      // 30% Ideal Drag marker tick
+      const dragX = barX + barW * 0.30;
+      ctx.strokeStyle = "#5eead4";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(dragX, barY - 4);
+      ctx.lineTo(dragX, barY + barH + 4);
+      ctx.stroke();
+
+      // Labels below tension bar
+      ctx.font = "700 10px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.78)";
+      ctx.textAlign = "left";
+      ctx.fillText("0 kg", barX, H - 10);
+
+      ctx.fillStyle = "#5eead4";
+      ctx.textAlign = "center";
+      ctx.fillText(`İdeal Kalama (%30): ${r.idealDragKg.toFixed(2)} kg`, Math.max(barX + 82, dragX), H - 10);
+
+      ctx.fillStyle = "#fca5a5";
+      ctx.textAlign = "right";
+      ctx.fillText(`Kopma: ${r.systemLimitKg.toFixed(2)} kg`, barX + barW, H - 10);
+
+      ctx.restore();
+    };
+
+    const tick = (ts) => {
+      if (!isVisible) return;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      drawFrame(dt);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (isVisible) return;
+      isVisible = true;
+      lastTs = 0;
+      if (reduceMotion) drawFrame(0.016);
+      else rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      isVisible = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    peTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-line-pe");
+        if (!key || !PE_META[key]) return;
+        activePe = key;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    knotBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-line-knot");
+        if (!key || !KNOT_META[key]) return;
+        activeKnot = key;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    if (fcSlider) {
+      fcSlider.addEventListener("input", () => {
+        fcMm = Number(fcSlider.value);
+        syncUI();
+        if (reduceMotion) drawFrame(0.016);
+      });
+    }
+
+    if (pullBtn) {
+      pullBtn.addEventListener("click", () => {
+        pullActive = true;
+        pullProgress = 0.08;
+        drawFrame(0.016);
+      });
+    }
+
+    syncUI();
+    drawFrame(0.016);
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px" }
+      );
+      obs.observe(box);
+    } else {
+      startLoop();
+    }
+
+    window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
+
+  /* ==========================================================================
+     🎬 AKADEMİ: İNTERAKTİF KAMIŞ UCU × SAHTE AKSİYON RİTİM MOTORU (12 AKSİYON)
+     ========================================================================== */
+  (function initLrfActionSim12() {
+    const box = document.getElementById("lrfActionSimBox");
+    const canvas = document.getElementById("lrfActionSimCanvas");
+    if (!box || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const tabs = Array.from(box.querySelectorAll(".lrf-action-sim__tab"));
+    const statusEl = document.getElementById("lrfActionSimStatus");
+    const speedSlider = document.getElementById("lrfActionSpeedSlider");
+    const speedValEl = document.getElementById("lrfActionSpeedValue");
+    const toggleBtn = document.getElementById("lrfActionToggleBtn");
+    const metaRhythm = box.querySelector('[data-action-meta="rhythm"]');
+    const metaZone = box.querySelector('[data-action-meta="zone"]');
+    const metaFish = box.querySelector('[data-action-meta="fish"]');
+
+    const THEME_COLORS = {
+      cyan: { accent: "#097386", bright: "#22d3ee", glow: "rgba(34, 211, 238, 0.32)" },
+      blue: { accent: "#00669c", bright: "#38bdf8", glow: "rgba(56, 189, 248, 0.32)" },
+      purple: { accent: "#7c3aed", bright: "#a78bfa", glow: "rgba(167, 139, 250, 0.34)" },
+      orange: { accent: "#c2410c", bright: "#fb923c", glow: "rgba(251, 146, 60, 0.34)" }
+    };
+
+    const MODES = {
+      steady: {
+        theme: "cyan",
+        title: "Düz Sarım (Steady Retrieve) • Sabit Derinlikte Akıcı Sarım",
+        hud: "RİTİM: SABİT SARIM • KAMIŞ SABİT • AKICI YÜZÜŞ",
+        beats: ["SAR", "SAR", "SABİT"],
+        rhythm: "Bilek Ritmi: Sabit Hızda Kesintisiz Makine Sarımı",
+        zone: "Katman: Sığ / Orta Su (Sabit Hat)",
+        fish: "Hedef: İstavrit, Çinekop, Levrek, Zargana",
+        cycleSec: 2.8,
+        sample(u) {
+          // u in [0,1] from right to left along one cycle
+          return { y: 0.48 + Math.sin(u * Math.PI * 4) * 0.025, rod: 0.08 + Math.sin(u * Math.PI * 2) * 0.03, beat: u < 0.33 ? 0 : u < 0.66 ? 1 : 2, cue: "→ SABİT SARIM" };
+        }
+      },
+      stopgo: {
+        theme: "orange",
+        title: "Dur-Kalk (Stop & Go) • 3 Tur Düz Sarım + 2 sn Süzülüş",
+        hud: "RİTİM: SAR • SAR • DUR (FALL) • DÜZ SARIM",
+        beats: ["SAR", "SAR", "SÜZÜL"],
+        rhythm: "Bilek Ritmi: 3 Tur Sar → 2 sn Dur (Fall Vuruşu)",
+        zone: "Katman: Orta Su (0.5–3 m)",
+        fish: "Hedef: İstavrit, Çinekop, Pasif Levrek",
+        cycleSec: 3.0,
+        sample(u) {
+          // 0..0.55 steady horizontal-upward retrieve, 0.55..1.0 diagonal fall
+          if (u < 0.55) {
+            const p = u / 0.55;
+            return { y: 0.68 - p * 0.28, rod: 0.14, beat: p < 0.5 ? 0 : 1, cue: "→ DÜZ SARIM" };
+          }
+          const p = (u - 0.55) / 0.45;
+          return { y: 0.40 + p * 0.28, rod: -0.05, beat: 2, cue: "↓ SÜZÜLÜŞ (FALL)" };
+        }
+      },
+      liftfall: {
+        theme: "blue",
+        title: "Kaldır & Bırak (Lift & Fall) • 10→12 Yönüne Kaldır + Gergin Düşüş",
+        hud: "RİTİM: KALDIR (10→12) • SÜZÜL (GERGİN İP) • DİP",
+        beats: ["KALDIR", "SÜZÜL", "DİP"],
+        rhythm: "Bilek Ritmi: Kamışı 10→12 Kaldır → Gergin İple Süz",
+        zone: "Katman: Orta-Alt Su / Dip Üstü",
+        fish: "Hedef: İstavrit, Eşkina, Karagöz, Mırmır",
+        cycleSec: 3.1,
+        sample(u) {
+          if (u < 0.30) {
+            const p = u / 0.30;
+            return { y: 0.84 - Math.sin(p * Math.PI * 0.5) * 0.48, rod: 0.72 * p, beat: 0, cue: "↑ 10→12 KALDIR" };
+          }
+          if (u < 0.85) {
+            const p = (u - 0.30) / 0.55;
+            return { y: 0.36 + p * 0.48, rod: 0.72 * (1 - p), beat: 1, cue: "↘ GERGİN SÜZÜLÜŞ" };
+          }
+          return { y: 0.84, rod: 0.0, beat: 2, cue: "• DİP TEMASI" };
+        }
+      },
+      twitching: {
+        theme: "orange",
+        title: "Twitching • Kısa Bilek Tıklarıyla Yaralı Balık Parlaması",
+        hud: "RİTİM: TIK • TIK • DUR • TIK — DÜZENSİZ KAÇIŞ",
+        beats: ["TIK 1", "TIK 2", "DUR"],
+        rhythm: "Bilek Ritmi: Kısa Düzensiz Tıklar + 0.5 sn Duraklama",
+        zone: "Katman: Sığ / Orta Su (Maket & Silikon)",
+        fish: "Hedef: Levrek, Çinekop, Melanur, Sarıkanat",
+        cycleSec: 2.5,
+        sample(u) {
+          if (u < 0.20) {
+            const p = u / 0.20;
+            return { y: 0.54 - Math.sin(p * Math.PI) * 0.22, rod: 0.45 * Math.sin(p * Math.PI), beat: 0, cue: "⚡ KISA TIK" };
+          }
+          if (u < 0.36) {
+            return { y: 0.52, rod: 0.04, beat: 2, cue: "• ANLIK DURUŞ" };
+          }
+          if (u < 0.54) {
+            const p = (u - 0.36) / 0.18;
+            return { y: 0.52 - Math.sin(p * Math.PI) * 0.18, rod: 0.40 * Math.sin(p * Math.PI), beat: 1, cue: "⚡ YAN PARLAMA" };
+          }
+          if (u < 0.72) {
+            const p = (u - 0.54) / 0.18;
+            return { y: 0.50 + Math.sin(p * Math.PI) * 0.12, rod: -0.22 * Math.sin(p * Math.PI), beat: 1, cue: "⚡ YÖN DEĞİŞTİR" };
+          }
+          return { y: 0.54, rod: 0.0, beat: 2, cue: "• BEKLE" };
+        }
+      },
+      darting: {
+        theme: "cyan",
+        title: "Darting • Çift Bilek Vuruşu + Kısa Bekleme",
+        hud: "RİTİM: VUR • VUR • BEKLE • BEKLE / SÜZÜL",
+        beats: ["VUR 1", "VUR 2", "BEKLE"],
+        rhythm: "Bilek Ritmi: 2 Keskin Vuruş → 1 sn Bekle",
+        zone: "Katman: Orta Su / Sığ Kıyı",
+        fish: "Hedef: İstavrit, Levrek, Tral, Çinekop",
+        cycleSec: 2.6,
+        sample(u) {
+          if (u < 0.22) {
+            const p = u / 0.22;
+            return { y: 0.66 - Math.sin(p * Math.PI) * 0.34, rod: 0.58 * Math.sin(p * Math.PI), beat: 0, cue: "↑ VUR 1" };
+          }
+          if (u < 0.44) {
+            const p = (u - 0.22) / 0.22;
+            return { y: 0.56 - Math.sin(p * Math.PI) * 0.32, rod: 0.54 * Math.sin(p * Math.PI), beat: 1, cue: "↑ VUR 2" };
+          }
+          const p = (u - 0.44) / 0.56;
+          return { y: 0.48 + p * 0.18, rod: 0.02, beat: 2, cue: "• BEKLE / SÜZÜL" };
+        }
+      },
+      wtd: {
+        theme: "purple",
+        title: "Walk The Dog (WTD) • Ritmik Bilek Sallama & Su Üstü",
+        hud: "RİTİM: SAĞ • SOL • SAĞ • SOL • SU ÜSTÜ ZİKZAK",
+        beats: ["SAĞ", "SOL", "SAĞ"],
+        rhythm: "Bilek Ritmi: Kesintisiz 2 Vuruş/sn (Uç Aşağı)",
+        zone: "Katman: Yüzey (0–20 cm)",
+        fish: "Hedef: Levrek, Lüfer, Zargana",
+        cycleSec: 2.2,
+        sample(u) {
+          const wave = Math.sin(u * Math.PI * 6);
+          return {
+            y: 0.10 + wave * 0.045,
+            rod: -0.22 + wave * 0.22,
+            beat: wave > 0.25 ? 0 : wave < -0.25 ? 1 : 2,
+            cue: "↓ UÇ AŞAĞI"
+          };
+        }
+      },
+      popping: {
+        theme: "purple",
+        title: "Popping • Su Üstü Patlatma, Köpük Sıçraması + Bekleme",
+        hud: "RİTİM: PATLAT (SPLASH) • DUR • PATLAT • DUR",
+        beats: ["PATLAT", "BEKLE", "PATLAT"],
+        rhythm: "Bilek Ritmi: Sert Çekiş (Su Sıçrat) → 1–2 sn Bekle",
+        zone: "Katman: Su Yüzeyi (Popper)",
+        fish: "Hedef: Levrek, Lüfer, Akya Yavrusu, Tral",
+        cycleSec: 2.8,
+        sample(u) {
+          const isPop1 = u < 0.16;
+          const isPop2 = u >= 0.50 && u < 0.66;
+          if (isPop1 || isPop2) {
+            const p = isPop1 ? u / 0.16 : (u - 0.50) / 0.16;
+            return { y: 0.08 + Math.sin(p * Math.PI) * 0.07, rod: -0.42 * Math.sin(p * Math.PI), beat: isPop1 ? 0 : 2, cue: "💥 SU PATLAT!", splash: Math.sin(p * Math.PI) };
+          }
+          return { y: 0.09, rod: -0.04, beat: 1, cue: "• KÖPÜKTE BEKLE", splash: 0 };
+        }
+      },
+      countdown: {
+        theme: "cyan",
+        title: "Count-Down • Saniye Sayarak Hedef Katmana İn & Tara",
+        hud: "RİTİM: 1.. 2.. 3 SN BATIŞ → HEDEF KATMANI TARA",
+        beats: ["1-2-3 SN", "KATMAN", "SAR"],
+        rhythm: "Bilek Ritmi: Atış Sonrası Say (3–5 sn) → Sabit Sarım",
+        zone: "Katman: Ayarlanabilir (1–5 m)",
+        fish: "Hedef: İstavrit, Çinekop, Orta Su Levreği",
+        cycleSec: 3.4,
+        sample(u) {
+          // 0..0.40 sinking diagonally down, 0.40..1.0 steady cruise at target layer
+          if (u < 0.40) {
+            const p = u / 0.40;
+            return { y: 0.14 + p * 0.50, rod: -0.08, beat: 0, cue: "↓ SANİYE SAY (BATIŞ)" };
+          }
+          const p = (u - 0.40) / 0.60;
+          return { y: 0.64 + Math.sin(p * Math.PI * 3) * 0.03, rod: 0.10, beat: p < 0.35 ? 1 : 2, cue: "→ HEDEF KATMAN" };
+        }
+      },
+      microjig: {
+        theme: "orange",
+        title: "Micro Jigging • 3 Seri Jerk + Yaprak Gibi Süzülüş",
+        hud: "RİTİM: JERK • JERK • JERK → YAPRAK SÜZÜLÜŞÜ (FLUTTER)",
+        beats: ["JERK ×3", "TEPE", "FLUTTER"],
+        rhythm: "Bilek Ritmi: 3 Seri Yukarı Vuruş → Boşluksuz Süzülüş",
+        zone: "Katman: Orta-Derin Su (3–15 m)",
+        fish: "Hedef: Palamut, Kolyoz, İstavrit, Sinarit Palazı",
+        cycleSec: 3.2,
+        sample(u) {
+          if (u < 0.42) {
+            const step = (u / 0.42) * 3;
+            const local = step - Math.floor(step);
+            const y = 0.84 - (Math.floor(step) * 0.20 + Math.sin(local * Math.PI * 0.5) * 0.20);
+            return { y, rod: 0.35 + Math.sin(local * Math.PI) * 0.42, beat: 0, cue: "↑ SERİ JERK!", flutter: 0 };
+          }
+          const p = (u - 0.42) / 0.58;
+          return {
+            y: 0.24 + p * 0.60 + Math.sin(p * Math.PI * 7) * 0.03,
+            rod: 0.35 * (1 - p),
+            beat: p < 0.2 ? 1 : 2,
+            cue: "✨ YAPRAK SÜZÜLÜŞÜ",
+            flutter: 1
+          };
+        }
+      },
+      bouncing: {
+        theme: "blue",
+        title: "Bottom Bouncing • Taban Zıplatma & Kontrollü Düşüş",
+        hud: "RİTİM: KALDIR • DÜŞÜR • DİP • KAMIŞ KALDIR",
+        beats: ["KALDIR", "SÜZÜL", "DİP"],
+        rhythm: "Bilek Ritmi: Kaldır (30 cm) → Dibe İndir (2–3 sn)",
+        zone: "Katman: Dip (3 m+)",
+        fish: "Hedef: Kaya Balığı, Eşkina, Mırmır, İskorpit",
+        cycleSec: 3.0,
+        sample(u) {
+          if (u < 0.35) {
+            const p = u / 0.35;
+            return { y: 0.88 - Math.sin(p * Math.PI * 0.5) * 0.38, rod: 0.62 * p, beat: 0, cue: "↑ VUR / KALDIR" };
+          }
+          if (u < 0.82) {
+            const p = (u - 0.35) / 0.47;
+            return { y: 0.50 + p * 0.38, rod: 0.62 * (1 - p), beat: 1, cue: "↓ DİBE SÜZÜL" };
+          }
+          return { y: 0.88, rod: 0.0, beat: 2, cue: "• DİPTE BEKLE" };
+        }
+      },
+      deadstick: {
+        theme: "blue",
+        title: "Deadstick • Sıfır Sarım, Akıntıda Ölü Balık Bekleyişi",
+        hud: "RİTİM: SIFIR SARIM • AKINTI SÜZÜLÜŞÜ • SABIRLI BEKLEYİŞ",
+        beats: ["BEKLE", "SÜZÜL", "BEKLE"],
+        rhythm: "Bilek Ritmi: Hareket Yok — 5–10 sn Akıntıya Bırak",
+        zone: "Katman: Dip / Askıda (Kış & Soğuk Su)",
+        fish: "Hedef: Mırmır, Karagöz, Pasif Eşkina, İskorpit",
+        cycleSec: 3.8,
+        sample(u) {
+          return {
+            y: 0.80 + Math.sin(u * Math.PI * 2) * 0.025,
+            rod: Math.sin(u * Math.PI * 2) * 0.03,
+            beat: u < 0.33 ? 0 : u < 0.66 ? 1 : 2,
+            cue: "≈ SIFIR HAREKET"
+          };
+        }
+      },
+      shaking: {
+        theme: "blue",
+        title: "Shaking • Sahteyi Oynatmadan Yerinde Mikro Titreşim",
+        hud: "RİTİM: MİKRO TİTREŞİM • YERİNDE KAL • SABIRLA BEKLE",
+        beats: ["TİTRET", "TİTRET", "DUR"],
+        rhythm: "Bilek Ritmi: Gevşek İple Hızlı Mikro Uç Titretme",
+        zone: "Katman: Dip / Kayalık Çatlak Önü",
+        fish: "Hedef: İskorpit, Eşkina, Karagöz, Kaya Balığı",
+        cycleSec: 2.4,
+        sample(u) {
+          const isShake = u < 0.72;
+          const vib = isShake ? Math.sin(u * Math.PI * 22) * 0.045 : 0;
+          return {
+            y: 0.76 + vib,
+            rod: isShake ? 0.14 + Math.sin(u * Math.PI * 22) * 0.11 : 0.05,
+            beat: u < 0.36 ? 0 : u < 0.72 ? 1 : 2,
+            cue: isShake ? "〰 MİKRO TİTREŞİM" : "• KISA DURUŞ",
+            shake: isShake ? 1 : 0
+          };
+        }
+      }
+    };
+
+    let currentMode = "darting";
+    let speedMult = 1.0;
+    let isPaused = false;
+    let rafId = null;
+    let lastTs = 0;
+    let simTime = 1.25;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function syncUI() {
+      const cfg = MODES[currentMode];
+      const pal = THEME_COLORS[cfg.theme];
+      box.style.setProperty("--lrf-action-accent", pal.accent);
+      if (statusEl) statusEl.textContent = cfg.title;
+      if (metaRhythm) metaRhythm.textContent = cfg.rhythm;
+      if (metaZone) metaZone.textContent = cfg.zone;
+      if (metaFish) metaFish.textContent = cfg.fish;
+
+      if (speedValEl) {
+        const lbl = speedMult < 0.85 ? "Yavaş" : speedMult <= 1.15 ? "Normal" : "Seri";
+        speedValEl.textContent = `${lbl} • ${speedMult.toFixed(1)}x`;
+      }
+      if (speedSlider) {
+        const pct = ((speedMult - 0.5) / 1.1) * 100;
+        speedSlider.style.background = `linear-gradient(90deg, ${pal.accent} 0%, ${pal.accent} ${pct}%, #dbe6ee ${pct}%, #dbe6ee 100%)`;
+      }
+      if (toggleBtn) {
+        toggleBtn.setAttribute("aria-pressed", isPaused ? "true" : "false");
+        const span = toggleBtn.querySelector("span");
+        if (span) span.textContent = isPaused ? "Devam Et" : "Duraklat";
+      }
+
+      tabs.forEach((btn) => {
+        const active = btn.dataset.actionMode === currentMode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawFrame(dt) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 720;
+      const h = canvas.clientHeight || 255;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      if (!isPaused && !prefersReduced) {
+        simTime += dt * speedMult;
+      }
+
+      const cfg = MODES[currentMode];
+      const pal = THEME_COLORS[cfg.theme];
+      const cycleU = (simTime / cfg.cycleSec) % 1;
+      const cur = cfg.sample(cycleU);
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const showLeftPanel = w >= 720;
+      const panelW = showLeftPanel ? Math.round(Math.min(250, w * 0.23)) : 0;
+      const sceneX = panelW;
+      const sceneW = w - panelW;
+
+      // Deep ocean backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#061526");
+      bg.addColorStop(0.55, "#092136");
+      bg.addColorStop(1, "#051220");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Left Rod Tip & Rhythm Panel (Desktop)
+      if (showLeftPanel) {
+        ctx.fillStyle = "rgba(7, 23, 39, 0.85)";
+        ctx.fillRect(0, 0, panelW, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(panelW, 0);
+        ctx.lineTo(panelW, h);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
+        ctx.font = "800 10px Inter, system-ui, sans-serif";
+        ctx.fillText("KAMIŞ UCU & BİLEK RİTMİ", 14, 24);
+
+        // Rod visual
+        const buttX = 20;
+        const buttY = h * 0.56;
+        const tipX = panelW - 28;
+        const tipY = buttY - cur.rod * 76;
+
+        // Handle grip
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(buttX - 6, buttY + 2);
+        ctx.lineTo(buttX + 14, buttY);
+        ctx.stroke();
+
+        // Blank curve
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(buttX + 12, buttY);
+        ctx.quadraticCurveTo(
+          buttX + (tipX - buttX) * 0.55,
+          buttY - cur.rod * 26,
+          tipX,
+          tipY
+        );
+        ctx.stroke();
+
+        // Glowing tip dot
+        ctx.fillStyle = pal.glow;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.bright;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cue text near tip
+        if (cur.cue) {
+          ctx.fillStyle = pal.bright;
+          ctx.font = "800 9.5px Inter, system-ui, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(cur.cue, panelW - 14, Math.max(44, tipY - 14));
+          ctx.textAlign = "left";
+        }
+
+        // 3 beat pills at bottom
+        const pillGap = 6;
+        const pillW = (panelW - 28 - pillGap * 2) / 3;
+        cfg.beats.forEach((bText, idx) => {
+          const bx = 14 + idx * (pillW + pillGap);
+          const by = h - 38;
+          const active = cur.beat === idx;
+          drawRoundedRect(bx, by, pillW, 24, 12);
+          ctx.fillStyle = active ? pal.accent : "rgba(30, 41, 59, 0.72)";
+          ctx.fill();
+          ctx.strokeStyle = active ? pal.bright : "rgba(148, 163, 184, 0.22)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = active ? "#ffffff" : "#94a3b8";
+          ctx.font = "800 9px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(bText, bx + pillW / 2, by + 15.5);
+        });
+        ctx.textAlign = "left";
+      }
+
+      // Right Underwater Trajectory Scene
+      const waterY = 50;
+      const bedY = h - 22;
+      const playH = bedY - waterY - 8;
+
+      // Water surface wave
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const px = sceneX + (i / 40) * sceneW;
+        const py = waterY + Math.sin(i * 0.55 + simTime * 2.2) * 2.2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Seabed silhouette
+      ctx.fillStyle = "#0a192a";
+      ctx.fillRect(sceneX, bedY, sceneW, h - bedY);
+
+      // Dashed full guide trajectory (3 cycles across width, right to left)
+      const padX = 24;
+      const usableW = sceneW - padX * 2;
+      const numCycles = currentMode === "deadstick" || currentMode === "shaking" ? 2 : 3;
+      const steps = 160;
+
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps; // 0 = right, 1 = left
+        const u = (frac * numCycles) % 1;
+        const pt = cfg.sample(u);
+        const px = sceneX + sceneW - padX - frac * usableW;
+        const py = waterY + 6 + pt.y * playH;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.34)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Active lure position (sweeps smoothly right -> left over numCycles)
+      const sweepFrac = ((simTime / (cfg.cycleSec * numCycles)) % 1);
+      const lureX = sceneX + sceneW - padX - sweepFrac * usableW;
+      const lureU = (sweepFrac * numCycles) % 1;
+      const lurePt = cfg.sample(lureU);
+      const lureY = waterY + 6 + lurePt.y * playH;
+
+      // Soft fading wake behind lure (unmistakably a swimming trail, never a stiff line)
+      const trailSpan = 0.16;
+      const trailStart = Math.max(0, sweepFrac - trailSpan);
+      const trailSteps = 32;
+      let prevX = null, prevY = null;
+      for (let i = 0; i <= trailSteps; i++) {
+        const ratio = i / trailSteps; // 0 = oldest tail, 1 = right behind lure
+        const f = trailStart + ratio * (sweepFrac - trailStart);
+        const u = (f * numCycles) % 1;
+        const pt = cfg.sample(u);
+        const px = sceneX + sceneW - padX - f * usableW;
+        const py = waterY + 6 + pt.y * playH;
+        if (prevX !== null) {
+          ctx.save();
+          ctx.globalAlpha = ratio * ratio * 0.42;
+          ctx.strokeStyle = pal.bright;
+          ctx.lineWidth = 1.2 + ratio * 2.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(prevX, prevY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          ctx.restore();
+        }
+        prevX = px;
+        prevY = py;
+      }
+
+      // Subtle leader line from lure's NOSE up-left toward the angler's rod
+      const rodSurfaceX = Math.max(sceneX + 8, lureX - 115);
+      ctx.save();
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.26)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(lureX - 8, lureY);
+      ctx.quadraticCurveTo(
+        (lureX - 8 + rodSurfaceX) * 0.5,
+        Math.min(lureY, waterY + (lureY - waterY) * 0.58),
+        rodSurfaceX,
+        waterY
+      );
+      ctx.stroke();
+      ctx.restore();
+
+      // Special effects per mode
+      if (currentMode === "popping" && lurePt.splash > 0.2) {
+        // White surface foam droplets
+        for (let k = -2; k <= 2; k++) {
+          const dx = k * 7;
+          const dy = -10 - Math.abs(k) * 3 - lurePt.splash * 12;
+          ctx.fillStyle = `rgba(241, 245, 249, ${(0.85 * lurePt.splash).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(lureX + dx, waterY + dy * 0.5, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      if (currentMode === "microjig" && lurePt.flutter) {
+        // Shimmer sparkles on flutter fall
+        ctx.fillStyle = "rgba(253, 224, 71, 0.78)";
+        ctx.beginPath();
+        ctx.arc(lureX + 10, lureY - 8, 2.2, 0, Math.PI * 2);
+        ctx.arc(lureX - 10, lureY + 6, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (currentMode === "shaking" && lurePt.shake) {
+        // Micro-vibration rings
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(lureX, lureY, 16 + Math.sin(simTime * 20) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Lure halo + mini orange fish/lure icon
+      ctx.fillStyle = pal.glow;
+      ctx.beginPath();
+      ctx.arc(lureX, lureY, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fb923c";
+      ctx.beginPath();
+      ctx.ellipse(lureX, lureY, 8.5, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(lureX + 7, lureY);
+      ctx.lineTo(lureX + 13, lureY - 3.6);
+      ctx.lineTo(lureX + 13, lureY + 3.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#061526";
+      ctx.beginPath();
+      ctx.arc(lureX - 4.5, lureY - 0.8, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top-left HUD pill
+      let hudText = cfg.hud;
+      ctx.font = "800 10px Inter, system-ui, sans-serif";
+      const maxHudW = sceneW - 24;
+      if (ctx.measureText(hudText).width + 20 > maxHudW) {
+        hudText = `${cfg.beats.join(" • ")} • ${cur.cue || ""}`.trim();
+      }
+      const hudW = Math.min(maxHudW, ctx.measureText(hudText).width + 20);
+      drawRoundedRect(sceneX + 12, 12, hudW, 24, 12);
+      ctx.fillStyle = "rgba(5, 18, 32, 0.84)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText(hudText, sceneX + 22, 27.5);
+
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      drawFrame(dt);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (prefersReduced || rafId !== null) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = btn.dataset.actionMode;
+        if (!MODES[m]) return;
+        currentMode = m;
+        simTime = 0.85;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    if (speedSlider) {
+      speedSlider.addEventListener("input", () => {
+        speedMult = Number(speedSlider.value);
+        syncUI();
+      });
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        isPaused = !isPaused;
+        syncUI();
+        if (!isPaused) drawFrame(0.016);
+      });
+    }
+
+    syncUI();
+    drawFrame(0.016);
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px" }
+      );
+      obs.observe(box);
+    } else {
+      startLoop();
+    }
+
+    window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
+  /* ==========================================================================
+     🔦 İNTERAKTİF KAFA LAMBASI & UV GLOW ŞARJ SİMÜLATÖRÜ (aksesuarlar.html)
+     ========================================================================== */
+  (function initLrfLightSim() {
+    const box = document.getElementById("lrfLightSimBox");
+    const canvas = document.getElementById("lrfLightSimCanvas");
+    if (!box || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const tabs = Array.from(box.querySelectorAll(".lrf-light-sim__tab"));
+    const statusEl = document.getElementById("lrfLightSimStatus");
+    const slider = document.getElementById("lrfLightPowerSlider");
+    const sliderTitleEl = document.getElementById("lrfLightSliderTitle");
+    const sliderValueEl = document.getElementById("lrfLightSliderValue");
+    const triggerBtn = document.getElementById("lrfLightTriggerBtn");
+    const triggerLabel = document.getElementById("lrfLightTriggerLabel");
+    const meta1 = document.getElementById("lrfLightMeta1");
+    const meta2 = document.getElementById("lrfLightMeta2");
+    const meta3 = document.getElementById("lrfLightMeta3");
+
+    const MODES = {
+      uv: {
+        title: "UV 365 nm • Glow Silikon & Jig Şarjı",
+        accent: "#7c3aed",
+        accentBright: "#c084fc",
+        sliderTitle: "UV Şarj Süresi",
+        min: 2,
+        max: 15,
+        step: 1,
+        defaultVal: 6,
+        btnLabel: "UV Şarj Et",
+        meta1: "Şarj Süresi: 5–8 sn (Yakın Mesafe 10–15 cm)",
+        meta2: "Su Tepkisi: Avcı Balığı Çeker • Ürkütmez",
+        meta3: "İpucu: Suya Değil Kıyıya Dönüp Şarj Et"
+      },
+      red: {
+        title: "Kırmızı LED • Gece Gizliliği & Düğüm",
+        accent: "#b91c1c",
+        accentBright: "#f87171",
+        sliderTitle: "Kırmızı LED Gücü",
+        min: 20,
+        max: 150,
+        step: 10,
+        defaultVal: 50,
+        btnLabel: "Işığı Test Et",
+        meta1: "Kullanım: Klips Değişimi, Silikon Takma, Düğüm",
+        meta2: "Su Tepkisi: Kırmızı Dalga Boyu Suda Hızla Emilir",
+        meta3: "Avantaj: Göz Bebeğin Karanlığa Alışık Kalır"
+      },
+      white: {
+        title: "Beyaz LED • Kayalık Yürüyüş & Acil Durum",
+        accent: "#086778",
+        accentBright: "#38bdf8",
+        sliderTitle: "Beyaz LED Gücü",
+        min: 50,
+        max: 400,
+        step: 25,
+        defaultVal: 225,
+        btnLabel: "Işığı Suya Tut (Test)",
+        meta1: "Kullanım: Sadece Kayalık Yürüyüşü & Kıyı Güvenliği",
+        meta2: "Su Tepkisi: Direkt Suya Tutulursa Balık Anında Dağılır",
+        meta3: "Kural: Suya Sırtını Dönerek Aç, İşi Bitince Kapat"
+      }
+    };
+
+    let currentMode = "uv";
+    let sliderVal = MODES.uv.defaultVal;
+    let rafId = null;
+    let lastTs = 0;
+    let t = 0;
+    let actionAge = 0.65; // seconds since trigger/mode switch
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function getUvEffectiveMins(sec) {
+      // Diminishing return saturation curve: 2s -> 2.8m, 6s -> 6.0m, 15s -> 8.6m
+      return +(1.5 + 7.5 * (1 - Math.exp(-sec / 6.2))).toFixed(1);
+    }
+
+    function getSpookRisk(mode, val) {
+      if (mode === "uv") return 12;
+      if (mode === "red") return Math.round(6 + ((val - 20) / 130) * 14); // 6% - 20%
+      return Math.round(58 + ((val - 50) / 350) * 38); // 58% - 96%
+    }
+
+    function formatSliderText() {
+      if (currentMode === "uv") {
+        const mins = getUvEffectiveMins(sliderVal);
+        const tag = sliderVal < 4 ? "Hızlı" : sliderVal <= 9 ? "İdeal Şarj" : "Tam Doyum";
+        return `${sliderVal} sn • ${tag} (~${mins} dk)`;
+      }
+      if (currentMode === "red") {
+        const tag = sliderVal <= 60 ? "Maks. Gizlilik" : "Geniş Düğüm Işığı";
+        return `${sliderVal} lm • ${tag}`;
+      }
+      const tag = sliderVal < 150 ? "Yürüyüş" : sliderVal <= 275 ? "Sert Yansıma" : "Projektör • Yüksek Risk";
+      return `${sliderVal} lm • ${tag}`;
+    }
+
+    function syncUI() {
+      const cfg = MODES[currentMode];
+      box.style.setProperty("--lrf-light-accent", cfg.accent);
+      if (statusEl) statusEl.textContent = cfg.title;
+      if (sliderTitleEl) sliderTitleEl.textContent = cfg.sliderTitle;
+      if (sliderValueEl) sliderValueEl.textContent = formatSliderText();
+      if (triggerLabel) triggerLabel.textContent = cfg.btnLabel;
+      if (meta1) meta1.textContent = cfg.meta1;
+      if (meta2) meta2.textContent = cfg.meta2;
+      if (meta3) meta3.textContent = cfg.meta3;
+
+      if (slider) {
+        const pct = ((sliderVal - cfg.min) / (cfg.max - cfg.min)) * 100;
+        slider.style.background = `linear-gradient(90deg, ${cfg.accent} 0%, ${cfg.accent} ${pct}%, #dbe6ee ${pct}%, #dbe6ee 100%)`;
+      }
+
+      tabs.forEach((btn) => {
+        const active = btn.dataset.lightMode === currentMode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    function switchMode(mode) {
+      if (!MODES[mode]) return;
+      currentMode = mode;
+      const cfg = MODES[mode];
+      sliderVal = cfg.defaultVal;
+      actionAge = mode === "uv" ? 0.55 : 0.9;
+      if (slider) {
+        slider.min = String(cfg.min);
+        slider.max = String(cfg.max);
+        slider.step = String(cfg.step);
+        slider.value = String(cfg.defaultVal);
+      }
+      syncUI();
+      drawFrame(0.016);
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawFish(x, y, scale, facingLeft, color, alpha, tailPhase) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (!facingLeft) ctx.scale(-1, 1);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      // Body
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14 * scale, 5.4 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Tail
+      const wag = Math.sin(tailPhase) * 2.6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(12 * scale, 0);
+      ctx.lineTo(21 * scale, -5.5 * scale + wag);
+      ctx.lineTo(19.5 * scale, wag * 0.4);
+      ctx.lineTo(21 * scale, 5.5 * scale + wag);
+      ctx.closePath();
+      ctx.fill();
+      // Eye
+      ctx.fillStyle = "#041220";
+      ctx.beginPath();
+      ctx.arc(-8 * scale, -1 * scale, 1.4 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFrame(dt) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 720;
+      const h = canvas.clientHeight || 255;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!prefersReduced) {
+        t += dt;
+        actionAge += dt;
+      }
+
+      const showLeftPanel = w >= 720;
+      const panelW = showLeftPanel ? Math.round(Math.min(250, w * 0.23)) : 0;
+      const sceneX = panelW;
+      const sceneW = w - panelW;
+
+      // Background midnight ocean
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#040c18");
+      bg.addColorStop(0.32, "#061829");
+      bg.addColorStop(1, "#030c17");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Left telemetry panel (Desktop)
+      if (showLeftPanel) {
+        ctx.fillStyle = "rgba(7, 22, 38, 0.85)";
+        ctx.fillRect(0, 0, panelW, h);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(panelW, 0);
+        ctx.lineTo(panelW, h);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
+        ctx.font = "800 10px Inter, system-ui, sans-serif";
+        ctx.textAlign = "left";
+        const leftTitle = currentMode === "uv" ? "GLOW PARLAKLIK EĞRİSİ" : "SU ALTI GİZLİLİK METRESİ";
+        ctx.fillText(leftTitle, 16, 24);
+
+        if (currentMode === "uv") {
+          const effMins = getUvEffectiveMins(sliderVal);
+          const chargeNorm = Math.min(1, 0.35 + (sliderVal / 15) * 0.65);
+          // Simulated live glow level after 1.6s charge pulse
+          const decayElapsed = Math.max(0, actionAge - 1.6);
+          const liveGlow =
+            actionAge < 1.6
+              ? Math.min(1, 0.25 + (actionAge / 1.6) * 0.75) * chargeNorm
+              : Math.max(0.28, chargeNorm * Math.exp(-decayElapsed / 14));
+          const livePct = Math.round(liveGlow * 100);
+
+          // Decay curve chart
+          const gx = 18;
+          const gy = 48;
+          const gw = panelW - 36;
+          const gh = 112;
+
+          // Subtle grid
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= 3; i++) {
+            const yy = gy + (gh / 3) * i;
+            ctx.beginPath();
+            ctx.moveTo(gx, yy);
+            ctx.lineTo(gx + gw, yy);
+            ctx.stroke();
+          }
+
+          // Curve fill + stroke
+          ctx.beginPath();
+          for (let i = 0; i <= 32; i++) {
+            const u = i / 32;
+            const mins = u * 10;
+            const val = chargeNorm * Math.exp(-mins / (effMins * 0.85));
+            const px = gx + u * gw;
+            const py = gy + gh - val * (gh - 8) - 4;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = "#4ade80";
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          ctx.lineTo(gx + gw, gy + gh);
+          ctx.lineTo(gx, gy + gh);
+          ctx.closePath();
+          const areaGrad = ctx.createLinearGradient(0, gy, 0, gy + gh);
+          areaGrad.addColorStop(0, "rgba(74, 222, 128, 0.32)");
+          areaGrad.addColorStop(1, "rgba(74, 222, 128, 0.02)");
+          ctx.fillStyle = areaGrad;
+          ctx.fill();
+
+          // Effective threshold marker
+          const effX = gx + Math.min(0.95, effMins / 10) * gw;
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.7)";
+          ctx.beginPath();
+          ctx.moveTo(effX, gy);
+          ctx.lineTo(effX, gy + gh);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "600 9.5px Inter, system-ui, sans-serif";
+          ctx.fillText("0 dk", gx, gy + gh + 14);
+          ctx.textAlign = "right";
+          ctx.fillText("10 dk", gx + gw, gy + gh + 14);
+          ctx.textAlign = "left";
+
+          // Bottom KPI chips inside left panel
+          drawRoundedRect(14, h - 62, panelW - 28, 46, 10);
+          ctx.fillStyle = "rgba(15, 36, 56, 0.9)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(168, 85, 247, 0.35)";
+          ctx.stroke();
+
+          ctx.fillStyle = "#4ade80";
+          ctx.font = "800 16px Inter, system-ui, sans-serif";
+          ctx.fillText(`%${livePct}`, 24, h - 34);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+          ctx.fillText(`Etkin: ~${effMins} dk`, 82, h - 41);
+          ctx.fillStyle = "#c084fc";
+          ctx.font = "700 9.5px Inter, system-ui, sans-serif";
+          ctx.fillText(actionAge < 1.6 ? "UV ŞARJ AKTİF" : "GLOW PARLIYOR", 82, h - 26);
+        } else {
+          // Red or White stealth gauge
+          const risk = getSpookRisk(currentMode, sliderVal);
+          const isRed = currentMode === "red";
+          const riskColor = isRed ? "#4ade80" : "#f87171";
+
+          // Risk bar
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "700 11px Inter, system-ui, sans-serif";
+          ctx.fillText("Balık Ürkme Riski", 16, 58);
+          ctx.textAlign = "right";
+          ctx.fillStyle = riskColor;
+          ctx.font = "800 13px Inter, system-ui, sans-serif";
+          ctx.fillText(`%${risk}`, panelW - 16, 58);
+          ctx.textAlign = "left";
+
+          drawRoundedRect(16, 68, panelW - 32, 12, 6);
+          ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+          ctx.fill();
+          drawRoundedRect(16, 68, Math.max(12, ((panelW - 32) * risk) / 100), 12, 6);
+          ctx.fillStyle = riskColor;
+          ctx.fill();
+
+          // Night vision preservation bar
+          const nvKeep = isRed ? Math.round(98 - ((sliderVal - 20) / 130) * 12) : Math.round(28 - ((sliderVal - 50) / 350) * 20);
+          const nvColor = isRed ? "#38bdf8" : "#fbbf24";
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "700 11px Inter, system-ui, sans-serif";
+          ctx.fillText("Gece Görüşü Koruma", 16, 112);
+          ctx.textAlign = "right";
+          ctx.fillStyle = nvColor;
+          ctx.font = "800 13px Inter, system-ui, sans-serif";
+          ctx.fillText(`%${nvKeep}`, panelW - 16, 112);
+          ctx.textAlign = "left";
+
+          drawRoundedRect(16, 122, panelW - 32, 12, 6);
+          ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+          ctx.fill();
+          drawRoundedRect(16, 122, Math.max(12, ((panelW - 32) * nvKeep) / 100), 12, 6);
+          ctx.fillStyle = nvColor;
+          ctx.fill();
+
+          // Verdict pill
+          drawRoundedRect(14, h - 66, panelW - 28, 50, 10);
+          ctx.fillStyle = isRed ? "rgba(20, 83, 45, 0.35)" : "rgba(127, 29, 29, 0.42)";
+          ctx.fill();
+          ctx.strokeStyle = isRed ? "rgba(74, 222, 128, 0.4)" : "rgba(248, 113, 113, 0.45)";
+          ctx.stroke();
+
+          ctx.fillStyle = isRed ? "#86efac" : "#fca5a5";
+          ctx.font = "800 11px Inter, system-ui, sans-serif";
+          ctx.fillText(isRed ? "GÜVENLİ GİZLİLİK" : "MERAYI ÜRKÜTÜR!", 24, h - 44);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "600 10px Inter, system-ui, sans-serif";
+          ctx.fillText(isRed ? "Kıyı düğüm & silikon için ideal" : "Sadece kayalık yürüyüşünde aç", 24, h - 27);
+        }
+      }
+
+      // ------------------------------------------------------------------
+      // Main Night Ocean Scene (sceneX .. sceneX + sceneW)
+      // ------------------------------------------------------------------
+      const waterY = Math.round(h * 0.34);
+
+      // Subtle stars in night sky
+      const stars = [
+        [0.14, 0.10], [0.28, 0.18], [0.46, 0.08], [0.62, 0.15],
+        [0.78, 0.11], [0.89, 0.21], [0.36, 0.23], [0.71, 0.24]
+      ];
+      stars.forEach(([sx, sy], idx) => {
+        const twinkle = 0.28 + 0.3 * Math.sin(t * 1.8 + idx * 1.3);
+        ctx.fillStyle = `rgba(226, 232, 240, ${twinkle.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(sceneX + sx * sceneW, sy * h, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Water column fill
+      const seaGrad = ctx.createLinearGradient(0, waterY, 0, h);
+      seaGrad.addColorStop(0, "rgba(10, 42, 68, 0.65)");
+      seaGrad.addColorStop(1, "rgba(3, 14, 26, 0.96)");
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(sceneX, waterY, sceneW, h - waterY);
+
+      // Wavy water surface line
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const px = sceneX + (i / 40) * sceneW;
+        const py = waterY + Math.sin(i * 0.55 + t * 2.1) * 2.2;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Rocky seabed silhouette
+      ctx.beginPath();
+      ctx.moveTo(sceneX, h);
+      const rockPts = [0, 0.12, 0.26, 0.42, 0.58, 0.74, 0.88, 1];
+      const rockH = [20, 28, 18, 26, 22, 30, 19, 24];
+      rockPts.forEach((rx, i) => {
+        ctx.lineTo(sceneX + rx * sceneW, h - rockH[i]);
+      });
+      ctx.lineTo(sceneX + sceneW, h);
+      ctx.closePath();
+      ctx.fillStyle = "#081423";
+      ctx.fill();
+
+      // Headlamp / Torch emitter at top-left of scene (below HUD pill)
+      const lampX = sceneX + Math.max(36, sceneW * 0.08);
+      const lampY = Math.round(waterY - 18);
+
+      // Draw torch housing
+      ctx.save();
+      ctx.translate(lampX, lampY);
+      ctx.rotate(currentMode === "uv" ? 0.36 : currentMode === "red" ? 0.42 : 0.32);
+      drawRoundedRect(-14, -7, 24, 14, 4);
+      ctx.fillStyle = "#334155";
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle =
+        currentMode === "uv" ? "#c084fc" : currentMode === "red" ? "#ef4444" : "#f8fafc";
+      ctx.fillRect(9, -5.5, 4, 11);
+      ctx.restore();
+
+      if (currentMode === "uv") {
+        // UV Mode: Beam charges glow silicone suspended in mid-water
+        const lureX = sceneX + sceneW * 0.44;
+        const lureY = waterY + (h - waterY) * 0.44;
+        const chargeNorm = Math.min(1, 0.35 + (sliderVal / 15) * 0.65);
+        const isCharging = actionAge < 1.8;
+        const beamAlpha = isCharging ? 0.52 + 0.14 * Math.sin(t * 14) : 0.16;
+
+        // UV Beam cone
+        const coneGrad = ctx.createLinearGradient(lampX, lampY, lureX, lureY);
+        coneGrad.addColorStop(0, `rgba(168, 85, 247, ${(beamAlpha * 1.1).toFixed(2)})`);
+        coneGrad.addColorStop(0.75, `rgba(139, 92, 246, ${(beamAlpha * 0.55).toFixed(2)})`);
+        coneGrad.addColorStop(1, "rgba(139, 92, 246, 0.02)");
+        ctx.beginPath();
+        ctx.moveTo(lampX + 10, lampY + 2);
+        ctx.lineTo(lureX + 36, lureY - 22);
+        ctx.lineTo(lureX - 18, lureY + 34);
+        ctx.closePath();
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+
+        // Phosphorescent glow aura around lure
+        const decayElapsed = Math.max(0, actionAge - 1.8);
+        const glowStrength =
+          isCharging
+            ? Math.min(1, 0.3 + (actionAge / 1.8) * 0.7) * chargeNorm
+            : Math.max(0.32, chargeNorm * Math.exp(-decayElapsed / 14));
+        const haloR = 26 + glowStrength * 44;
+        const halo = ctx.createRadialGradient(lureX, lureY, 4, lureX, lureY, haloR);
+        halo.addColorStop(0, `rgba(74, 222, 128, ${(0.72 * glowStrength).toFixed(2)})`);
+        halo.addColorStop(0.45, `rgba(34, 211, 238, ${(0.32 * glowStrength).toFixed(2)})`);
+        halo.addColorStop(1, "rgba(34, 211, 238, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(lureX, lureY, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Leader line down to lure
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(lureX - 16, waterY);
+        ctx.lineTo(lureX - 12, lureY);
+        ctx.stroke();
+
+        // Glow silicone worm + jighead
+        const bobY = lureY + Math.sin(t * 2.6) * 3;
+        // Jighead
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.arc(lureX - 12, bobY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Glowing silicone tail
+        ctx.strokeStyle = "#86efac";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(lureX - 8, bobY);
+        ctx.quadraticCurveTo(
+          lureX + 8,
+          bobY + Math.sin(t * 5) * 6,
+          lureX + 26,
+          bobY - Math.sin(t * 5) * 4
+        );
+        ctx.stroke();
+        ctx.strokeStyle = "#ecfdf5";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Label near lure
+        ctx.fillStyle = "#86efac";
+        ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(isCharging ? "GLOW ŞARJ OLUYOR..." : "GLOW AKTİF", lureX + 6, bobY + 34);
+        ctx.textAlign = "left";
+
+        // 2 curious fish approaching from right
+        const approach = Math.min(1, actionAge / 2.2);
+        const f1x = sceneX + sceneW * (0.86 - approach * 0.16) + Math.sin(t * 1.4) * 5;
+        const f1y = bobY - 12 + Math.cos(t * 1.6) * 4;
+        const f2x = sceneX + sceneW * (0.91 - approach * 0.14) + Math.cos(t * 1.2) * 5;
+        const f2y = bobY + 18 + Math.sin(t * 1.5) * 4;
+        drawFish(f1x, f1y, 1.0, true, "#38bdf8", 0.85, t * 7);
+        drawFish(f2x, f2y, 0.85, true, "#22d3ee", 0.72, t * 7.5 + 1);
+      } else if (currentMode === "red") {
+        // Red LED: soft red cone mostly above/at surface, minimal water penetration
+        const pwrNorm = (sliderVal - 20) / 130;
+        const reachY = waterY + 34 + pwrNorm * 32;
+        const coneGrad = ctx.createLinearGradient(lampX, lampY, lampX + sceneW * 0.35, reachY);
+        coneGrad.addColorStop(0, `rgba(239, 68, 68, ${(0.42 + pwrNorm * 0.18).toFixed(2)})`);
+        coneGrad.addColorStop(0.55, `rgba(220, 38, 38, ${(0.22 + pwrNorm * 0.1).toFixed(2)})`);
+        coneGrad.addColorStop(1, "rgba(220, 38, 38, 0)");
+
+        ctx.beginPath();
+        ctx.moveTo(lampX + 10, lampY + 2);
+        ctx.lineTo(lampX + sceneW * 0.38, reachY - 12);
+        ctx.lineTo(lampX + sceneW * 0.08, reachY + 16);
+        ctx.closePath();
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+
+        // Calm swimming fish in mid-water & bottom
+        const fishList = [
+          { bx: 0.42, by: 0.62, sc: 1.05, ph: 0 },
+          { bx: 0.62, by: 0.54, sc: 0.92, ph: 1.4 },
+          { bx: 0.76, by: 0.72, sc: 0.88, ph: 2.8 }
+        ];
+        fishList.forEach((f) => {
+          const fx = sceneX + sceneW * f.bx + Math.sin(t * 1.1 + f.ph) * 10;
+          const fy = waterY + (h - waterY) * (f.by - 0.15) + Math.cos(t * 1.3 + f.ph) * 3;
+          drawFish(fx, fy, f.sc, true, "#38bdf8", 0.85, t * 5 + f.ph);
+        });
+
+        // Calm status badge bottom-right
+        const badgeText = "BALIKLAR SAKİN • ÜRKME YOK";
+        ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+        const bw = ctx.measureText(badgeText).width + 22;
+        drawRoundedRect(sceneX + sceneW - bw - 14, h - 38, bw, 24, 12);
+        ctx.fillStyle = "rgba(20, 83, 45, 0.75)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.5)";
+        ctx.stroke();
+        ctx.fillStyle = "#86efac";
+        ctx.fillText(badgeText, sceneX + sceneW - bw - 3, h - 22.5);
+      } else {
+        // White LED: intense beam penetrates to seabed -> fish bolt away!
+        const pwrNorm = (sliderVal - 50) / 350;
+        const coneGrad = ctx.createLinearGradient(lampX, lampY, sceneX + sceneW * 0.68, h);
+        coneGrad.addColorStop(0, `rgba(248, 250, 252, ${(0.56 + pwrNorm * 0.24).toFixed(2)})`);
+        coneGrad.addColorStop(0.5, `rgba(186, 230, 253, ${(0.28 + pwrNorm * 0.18).toFixed(2)})`);
+        coneGrad.addColorStop(1, "rgba(186, 230, 253, 0.04)");
+
+        ctx.beginPath();
+        ctx.moveTo(lampX + 10, lampY + 2);
+        ctx.lineTo(sceneX + sceneW * 0.86, h - 10);
+        ctx.lineTo(sceneX + sceneW * 0.14, h - 10);
+        ctx.closePath();
+        ctx.fillStyle = coneGrad;
+        ctx.fill();
+
+        // Glare reflection on surface
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(sceneX + sceneW * 0.14, waterY);
+        ctx.lineTo(sceneX + sceneW * 0.44, waterY);
+        ctx.stroke();
+
+        // Fish darting away to the right with panic ripples
+        const fleeProgress = Math.min(1, actionAge / 1.4);
+        const fleeFish = [
+          { sx: 0.36, sy: 0.50, sc: 1.0, ph: 0 },
+          { sx: 0.48, sy: 0.68, sc: 0.9, ph: 1.1 },
+          { sx: 0.55, sy: 0.42, sc: 0.84, ph: 2.3 }
+        ];
+        fleeFish.forEach((f) => {
+          const fx = sceneX + sceneW * (f.sx + fleeProgress * 0.34);
+          const fy = waterY + (h - waterY) * (f.sy - 0.12) + Math.sin(t * 14 + f.ph) * 2.5;
+          // Panic motion lines behind fish
+          ctx.strokeStyle = "rgba(248, 113, 113, 0.55)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(fx - 20, fy - 2);
+          ctx.lineTo(fx - 38, fy - 2);
+          ctx.moveTo(fx - 18, fy + 3);
+          ctx.lineTo(fx - 32, fy + 3);
+          ctx.stroke();
+          // Fish facing right (fleeing away)
+          drawFish(fx, fy, f.sc, false, "#fca5a5", 0.92, t * 18 + f.ph);
+        });
+
+        // Warning pill bottom-right
+        const warnText = "SUYA TUTMA • BALIK ÜRKTÜ!";
+        ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+        const ww = ctx.measureText(warnText).width + 22;
+        drawRoundedRect(sceneX + sceneW - ww - 14, h - 38, ww, 24, 12);
+        ctx.fillStyle = "rgba(127, 29, 29, 0.84)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(248, 113, 113, 0.65)";
+        ctx.stroke();
+        ctx.fillStyle = "#fecaca";
+        ctx.fillText(warnText, sceneX + sceneW - ww - 3, h - 22.5);
+      }
+
+      // Top-left HUD pill inside scene
+      let hudText = "";
+      if (currentMode === "uv") {
+        hudText = `UV 365 NM • ${sliderVal} SN ŞARJ → ~${getUvEffectiveMins(sliderVal)} DK GLOW`;
+      } else if (currentMode === "red") {
+        hudText = `KIRMIZI LED • ${sliderVal} LM • GECE GÖRÜŞÜ KORUNUR`;
+      } else {
+        hudText = `BEYAZ LED • ${sliderVal} LM • SUYA TUTMA — MERAYI BOŞALTIR`;
+      }
+      ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+      const maxHudW = sceneW - 24;
+      if (ctx.measureText(hudText).width + 22 > maxHudW) {
+        if (currentMode === "uv") hudText = `UV 365 NM • ${sliderVal} SN → ~${getUvEffectiveMins(sliderVal)} DK`;
+        else if (currentMode === "red") hudText = `KIRMIZI LED • ${sliderVal} LM • GİZLİ`;
+        else hudText = `BEYAZ LED • ${sliderVal} LM • ÜRKME RİSKİ`;
+      }
+      const hudW = Math.min(maxHudW, ctx.measureText(hudText).width + 20);
+      drawRoundedRect(sceneX + 12, 12, hudW, 24, 12);
+      ctx.fillStyle = "rgba(4, 15, 28, 0.82)";
+      ctx.fill();
+      ctx.strokeStyle =
+        currentMode === "uv"
+          ? "rgba(192, 132, 252, 0.45)"
+          : currentMode === "red"
+          ? "rgba(248, 113, 113, 0.45)"
+          : "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillText(hudText, sceneX + 22, 27.5);
+
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      drawFrame(dt);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (prefersReduced || rafId !== null) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => switchMode(btn.dataset.lightMode));
+    });
+
+    if (slider) {
+      slider.addEventListener("input", () => {
+        sliderVal = Number(slider.value);
+        if (currentMode === "uv") actionAge = 0.35;
+        syncUI();
+        drawFrame(0.016);
+      });
+    }
+
+    if (triggerBtn) {
+      triggerBtn.addEventListener("click", () => {
+        actionAge = 0;
+        drawFrame(0.016);
+      });
+    }
+
+    switchMode("uv");
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px" }
+      );
+      obs.observe(box);
+    } else {
+      startLoop();
+    }
+
+    window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
+  /* ==========================================================================
+     🎯 İNTERAKTİF ATIŞ YÖRÜNGESİ & RÜZGAR / FEATHERING SİMÜLATÖRÜ (akademi.html)
+     ========================================================================== */
+  (function initLrfCastSim() {
+    const box = document.getElementById("lrfCastSimBox");
+    const canvas = document.getElementById("lrfCastSimCanvas");
+    if (!box || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const tabs = Array.from(box.querySelectorAll(".lrf-cast-sim__tab"));
+    const statusEl = document.getElementById("lrfCastSimStatus");
+    const windSlider = document.getElementById("lrfCastWindSlider");
+    const windValEl = document.getElementById("lrfCastWindValue");
+    const triggerBtn = document.getElementById("lrfCastTriggerBtn");
+    const meta1 = document.getElementById("lrfCastMeta1");
+    const meta2 = document.getElementById("lrfCastMeta2");
+    const meta3 = document.getElementById("lrfCastMeta3");
+
+    const MODES = {
+      pendulum: {
+        title: "Sarkaç (Pendulum) • Dar Alan & Nokta Atışı",
+        accent: "#097386",
+        bright: "#22d3ee",
+        angleDeg: 14,
+        baseDist: 15.5,
+        windPenalty: 0.14,
+        arcHeight: 0.16,
+        bellyFactor: 0.12,
+        feathering: false,
+        use: "Kullanım: İskele Altı, Ağaç Altı, Mikro Silikon (0.5–2 gr)"
+      },
+      sidearm: {
+        title: "Yandan (Sidearm) • Rüzgar Altından Düz Uçuş",
+        accent: "#00669c",
+        bright: "#38bdf8",
+        angleDeg: 20,
+        baseDist: 28.5,
+        windPenalty: 0.28,
+        arcHeight: 0.25,
+        bellyFactor: 0.30,
+        feathering: false,
+        use: "Kullanım: Yan & Karşı Rüzgarlı Kıyı, Maket & 2–4 gr"
+      },
+      overhead: {
+        title: "Tepeden (Overhead) • Maksimum Mesafe Atışı",
+        accent: "#7c3aed",
+        bright: "#a78bfa",
+        angleDeg: 38,
+        baseDist: 40.5,
+        windPenalty: 0.56,
+        arcHeight: 0.54,
+        bellyFactor: 0.92,
+        feathering: false,
+        use: "Kullanım: Durgun Açık Kıyı & Maksimum Erişim (3–10 gr)"
+      },
+      feathering: {
+        title: "Düşük Açı + Feathering • Parmak Freni & Sıfır Balon",
+        accent: "#c2410c",
+        bright: "#fb923c",
+        angleDeg: 18,
+        baseDist: 33.0,
+        windPenalty: 0.24,
+        arcHeight: 0.24,
+        bellyFactor: 0.08,
+        feathering: true,
+        use: "Kullanım: Rüzgarlı Açık Kıyı & 2–8 gr Mikro Metal Jig"
+      }
+    };
+
+    let currentMode = "feathering";
+    let windKmh = 12;
+    let rafId = null;
+    let lastTs = 0;
+    let t = 0;
+    let castTime = 1.65; // seconds since cast launch
+    const FLIGHT_DUR = 1.45;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function getMetrics() {
+      const cfg = MODES[currentMode];
+      const dist = Math.max(6.5, +(cfg.baseDist - windKmh * cfg.windPenalty).toFixed(1));
+      const rawBelly = Math.round(cfg.bellyFactor * (windKmh / 25) * 100);
+      return { cfg, dist, rawBelly };
+    }
+
+    function syncUI() {
+      const { cfg, dist, rawBelly } = getMetrics();
+      box.style.setProperty("--lrf-cast-accent", cfg.accent);
+      if (statusEl) statusEl.textContent = cfg.title;
+
+      if (windValEl) {
+        const wLbl = windKmh <= 5 ? "Durgun" : windKmh <= 14 ? "Orta Rüzgar" : "Sert Karşı Rüzgar";
+        windValEl.textContent = `${windKmh} km/s • ${wLbl}`;
+      }
+      if (windSlider) {
+        const pct = (windKmh / 25) * 100;
+        windSlider.style.background = `linear-gradient(90deg, ${cfg.accent} 0%, ${cfg.accent} ${pct}%, #dbe6ee ${pct}%, #dbe6ee 100%)`;
+      }
+
+      if (meta1) meta1.textContent = `Çıkış Açısı: ~${cfg.angleDeg}° • Mesafe: ~${dist} m`;
+      if (meta2) {
+        if (cfg.feathering) {
+          meta2.textContent = "İp Balonu: Parmak Freniyle Sıfırlanır";
+        } else if (rawBelly >= 40) {
+          meta2.textContent = `İp Balonu: Yüksek (%${rawBelly}) — Düşüşte İpi Topla`;
+        } else if (rawBelly >= 18) {
+          meta2.textContent = `İp Balonu: Orta (%${rawBelly}) — Kontrollü`;
+        } else {
+          meta2.textContent = "İp Balonu: Çok Düşük — Temiz Düşüş";
+        }
+      }
+      if (meta3) meta3.textContent = cfg.use;
+
+      tabs.forEach((btn) => {
+        const active = btn.dataset.castMode === currentMode;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawFrame(dt) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 720;
+      const h = canvas.clientHeight || 255;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+
+      if (!prefersReduced) {
+        t += dt;
+        castTime += dt;
+      }
+
+      const { cfg, dist, rawBelly } = getMetrics();
+      const prog = Math.min(1, castTime / FLIGHT_DUR);
+      const postAge = Math.max(0, castTime - FLIGHT_DUR);
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky gradient
+      const waterY = Math.round(h * 0.72);
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+      skyGrad.addColorStop(0, "#051222");
+      skyGrad.addColorStop(1, "#0a253d");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, waterY);
+
+      // Sea fill
+      const seaGrad = ctx.createLinearGradient(0, waterY, 0, h);
+      seaGrad.addColorStop(0, "#0a3452");
+      seaGrad.addColorStop(1, "#041322");
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, waterY, w, h - waterY);
+
+      // Headwind streaks in sky (right -> left)
+      if (windKmh > 0) {
+        const streakCount = Math.max(3, Math.round(windKmh / 2.6));
+        const speedPx = 38 + windKmh * 6.5;
+        ctx.strokeStyle = `rgba(186, 230, 253, ${(0.08 + (windKmh / 25) * 0.22).toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < streakCount; i++) {
+          const sy = 44 + ((i * 29) % Math.max(40, waterY - 56));
+          const len = 24 + (i % 3) * 18 + windKmh * 1.1;
+          const sx = w - (((t * speedPx + i * 137) % (w + len + 40)) - 20);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx - len, sy);
+          ctx.stroke();
+        }
+      }
+
+      // Pier / rock ledge on far left
+      const pierW = Math.min(58, Math.round(w * 0.08));
+      ctx.fillStyle = "#162638";
+      ctx.beginPath();
+      ctx.moveTo(0, waterY - 14);
+      ctx.lineTo(pierW, waterY - 14);
+      ctx.lineTo(pierW + 10, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, waterY - 14);
+      ctx.lineTo(pierW, waterY - 14);
+      ctx.stroke();
+
+      // Low obstacle overhang visual in Pendulum mode
+      if (currentMode === "pendulum") {
+        ctx.fillStyle = "rgba(30, 41, 59, 0.72)";
+        ctx.fillRect(0, 40, pierW + 52, 16);
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.45)";
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(0, 56);
+        ctx.lineTo(pierW + 52, 56);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#67e8f9";
+        ctx.font = "800 9px Inter, system-ui, sans-serif";
+        ctx.fillText("ALÇAK TAVAN / AĞAÇ", 8, 51);
+      }
+
+      // Angler rod on pier
+      const rodButtX = pierW - 14;
+      const rodButtY = waterY - 26;
+      const rodAngle = currentMode === "pendulum" ? -0.15 : currentMode === "overhead" ? -0.82 : -0.35;
+      const rodLen = 40;
+      const tipX = rodButtX + Math.cos(rodAngle) * rodLen;
+      const tipY = rodButtY + Math.sin(rodAngle) * rodLen;
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(rodButtX, rodButtY);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+      ctx.fillStyle = cfg.bright;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Water surface wave
+      ctx.beginPath();
+      for (let i = 0; i <= 44; i++) {
+        const px = pierW + (i / 44) * (w - pierW);
+        const py = waterY + Math.sin(i * 0.55 + t * 2.2) * 2.0;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Distance scale ticks along water (10m .. 40m) — drawn AFTER sea fill!
+      const castOriginX = tipX;
+      const maxMeters = 44;
+      const usableW = w - castOriginX - 28;
+      function meterToX(m) {
+        return castOriginX + (m / maxMeters) * usableW;
+      }
+
+      ctx.font = "700 10px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      [10, 20, 30, 40].forEach((m) => {
+        const mx = meterToX(m);
+        if (mx > w - 16) return;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mx, waterY + 2);
+        ctx.lineTo(mx, waterY + 10);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(203, 213, 225, 0.72)";
+        ctx.fillText(`${m} m`, mx, waterY + 24);
+      });
+      ctx.textAlign = "left";
+
+      // Trajectory parabola calculation
+      const landX = meterToX(dist);
+      const peakH = Math.min(waterY - 46, (waterY - 38) * cfg.arcHeight + 18);
+
+      function getArcPoint(u) {
+        const px = tipX + (landX - tipX) * u;
+        const baseLineY = tipY + (waterY - tipY) * u;
+        const lift = Math.sin(u * Math.PI) * peakH;
+        return { x: px, y: baseLineY - lift };
+      }
+
+      // Dashed full trajectory preview
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const pt = getArcPoint(i / 48);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.25)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Active flight trail up to prog
+      ctx.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const pt = getArcPoint((i / 36) * prog);
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = cfg.bright;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Current lure position
+      const curPt = getArcPoint(prog);
+
+      // PE Line from rod tip to lure (showing wind belly vs. Feathering taut snap!)
+      const isFeatherSnap = cfg.feathering && prog >= 0.76;
+      const bellyLift = isFeatherSnap
+        ? 4
+        : Math.max(4, (rawBelly / 100) * 62 * Math.sin(Math.min(1, prog) * Math.PI * 0.5 + 0.35));
+      const midX = (tipX + curPt.x) * 0.5 - (isFeatherSnap ? 0 : (rawBelly / 100) * 18);
+      const midY = (tipY + curPt.y) * 0.5 - bellyLift;
+
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.quadraticCurveTo(midX, midY, curPt.x, curPt.y);
+      ctx.strokeStyle =
+        !isFeatherSnap && rawBelly >= 40
+          ? "rgba(248, 113, 113, 0.82)"
+          : isFeatherSnap
+          ? "rgba(74, 222, 128, 0.85)"
+          : "rgba(226, 232, 240, 0.6)";
+      ctx.lineWidth = !isFeatherSnap && rawBelly >= 40 ? 1.8 : 1.3;
+      ctx.stroke();
+
+      // Label wind belly or feathering on the line
+      if (prog >= 0.55) {
+        ctx.font = "800 9.5px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        if (isFeatherSnap) {
+          ctx.fillStyle = "#86efac";
+          const lbl = w < 520 ? "✓ GERGİN İP" : "✓ PARMAK FRENİ • GERGİN İP";
+          ctx.fillText(lbl, midX - (w < 520 ? 12 : 0), Math.max(48, midY + (w < 520 ? 16 : -8)));
+        } else if (rawBelly >= 40) {
+          ctx.fillStyle = "#fca5a5";
+          const lbl = w < 520 ? "⚠ İP BALONU!" : "⚠ RÜZGARDA İP BALONU!";
+          ctx.fillText(lbl, midX, Math.max(48, midY - 8));
+        }
+        ctx.textAlign = "left";
+      }
+
+      // Lure dot / splashdown ripple
+      if (prog < 1) {
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath();
+        ctx.arc(curPt.x, curPt.y, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      } else {
+        // Splashdown rings
+        const ringR = 6 + (postAge % 1.4) * 22;
+        const ringA = Math.max(0, 1 - (postAge % 1.4) / 1.4);
+        ctx.strokeStyle = `rgba(186, 230, 253, ${(ringA * 0.75).toFixed(2)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(landX, waterY, ringR, ringR * 0.34, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Lure sitting at splashdown
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath();
+        ctx.arc(landX, waterY + 3, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Distance callout pill above splashdown
+        const tag = `${dist} m`;
+        ctx.font = "800 10.5px Inter, system-ui, sans-serif";
+        const tw = ctx.measureText(tag).width + 16;
+        const tx = Math.min(w - tw - 8, Math.max(pierW + 8, landX - tw / 2));
+        const ty = waterY - 30;
+        drawRoundedRect(tx, ty, tw, 20, 10);
+        ctx.fillStyle = "rgba(5, 18, 32, 0.86)";
+        ctx.fill();
+        ctx.strokeStyle = cfg.bright;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = "#f8fafc";
+        ctx.textAlign = "center";
+        ctx.fillText(tag, tx + tw / 2, ty + 13.5);
+        ctx.textAlign = "left";
+      }
+
+      // Top-left HUD pill
+      let hudText = cfg.feathering
+        ? `AÇI: ${cfg.angleDeg}° • MESAFE: ${dist} M • FEATHERING: SIFIR BALON`
+        : `AÇI: ${cfg.angleDeg}° • MESAFE: ${dist} M • İP BALONU: %${rawBelly}`;
+      ctx.font = "800 10px Inter, system-ui, sans-serif";
+      const maxHudW = w - 24;
+      if (ctx.measureText(hudText).width + 20 > maxHudW) {
+        hudText = cfg.feathering
+          ? `${cfg.angleDeg}° • ${dist} M • SIFIR BALON`
+          : `${cfg.angleDeg}° • ${dist} M • BALON %${rawBelly}`;
+      }
+      const hudW = Math.min(maxHudW, ctx.measureText(hudText).width + 20);
+      drawRoundedRect(12, 12, hudW, 24, 12);
+      ctx.fillStyle = "rgba(5, 18, 32, 0.84)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillText(hudText, 22, 27.5);
+
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      drawFrame(dt);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (prefersReduced || rafId !== null) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const m = btn.dataset.castMode;
+        if (!MODES[m]) return;
+        currentMode = m;
+        castTime = 0;
+        syncUI();
+        drawFrame(0.016);
+      });
+    });
+
+    if (windSlider) {
+      windSlider.addEventListener("input", () => {
+        windKmh = Number(windSlider.value);
+        syncUI();
+        drawFrame(0.016);
+      });
+    }
+
+    if (triggerBtn) {
+      triggerBtn.addEventListener("click", () => {
+        castTime = 0;
+        drawFrame(0.016);
+      });
+    }
+
+    syncUI();
+    drawFrame(0.016);
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          if (entries[0] && entries[0].isIntersecting) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px" }
+      );
+      obs.observe(box);
+    } else {
+      startLoop();
+    }
+
+    window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
 });

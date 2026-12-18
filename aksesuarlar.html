@@ -402,6 +402,45 @@
             <div class="lrf-tab-system-card__tech-line"><strong>Hatırlatma:</strong> Deniz suyu değen micro jigleri kutuya koymadan durula; yoksa tek paslı iğne tüm gözü paslandırır.</div>
           </li>
         </ul>
+
+        <!-- İnteraktif Kafa Lambası & UV Glow Şarj Simülatörü -->
+        <div id="lrfLightSimBox" class="lrf-light-sim-card">
+          <div class="lrf-light-sim__head">
+            <div class="lrf-light-sim__title-group">
+              <span class="lrf-light-sim__eyebrow">İnteraktif Simülatör</span>
+              <strong id="lrfLightSimStatus" class="lrf-light-sim__title">UV 365 nm • Glow Silikon &amp; Jig Şarjı</strong>
+            </div>
+            <div class="lrf-light-sim__tabs" role="tablist" aria-label="Gece ışık modu seçimi">
+              <button type="button" class="lrf-light-sim__tab is-active" data-light-mode="uv" role="tab" aria-selected="true">UV 365 nm</button>
+              <button type="button" class="lrf-light-sim__tab" data-light-mode="red" role="tab" aria-selected="false">Kırmızı LED</button>
+              <button type="button" class="lrf-light-sim__tab" data-light-mode="white" role="tab" aria-selected="false">Beyaz LED</button>
+            </div>
+          </div>
+
+          <div class="lrf-light-sim__canvas-wrap">
+            <canvas id="lrfLightSimCanvas" class="lrf-light-sim__canvas" role="img" aria-label="Kafa lambası ışık modları ve UV 365 nm glow şarj etkisi simülasyonu"></canvas>
+          </div>
+
+          <div class="lrf-light-sim__controls">
+            <label class="lrf-light-sim__slider-wrap" for="lrfLightPowerSlider">
+              <span class="lrf-light-sim__slider-label">
+                <span id="lrfLightSliderTitle">UV Şarj Süresi</span>
+                <strong id="lrfLightSliderValue">6 sn • İdeal Şarj</strong>
+              </span>
+              <input id="lrfLightPowerSlider" class="lrf-light-sim__slider" type="range" min="2" max="15" step="1" value="6" aria-label="Işık gücü veya UV şarj süresi">
+            </label>
+            <button type="button" id="lrfLightTriggerBtn" class="lrf-light-sim__btn">
+              <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+              <span id="lrfLightTriggerLabel">UV Şarj Et</span>
+            </button>
+          </div>
+
+          <div class="lrf-light-sim__meta" aria-live="polite">
+            <span class="lrf-light-sim__pill"><i class="lrf-light-sim__dot lrf-light-sim__dot--1" aria-hidden="true"></i><span id="lrfLightMeta1">Şarj Süresi: 5–8 sn (10–15 cm mesafe)</span></span>
+            <span class="lrf-light-sim__pill"><i class="lrf-light-sim__dot lrf-light-sim__dot--2" aria-hidden="true"></i><span id="lrfLightMeta2">Su Tepkisi: Avcı Balığı Çeker • Ürkütmez</span></span>
+            <span class="lrf-light-sim__pill"><i class="lrf-light-sim__dot lrf-light-sim__dot--3" aria-hidden="true"></i><span id="lrfLightMeta3">İpucu: Suya Değil Kıyıya Dönüp Şarj Et</span></span>
+          </div>
+        </div>
       </section>
 
       <!-- ==========================================================================

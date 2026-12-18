@@ -657,6 +657,46 @@
             <div class="lrf-tab-system-card__tech-line"><strong>Saha Tüyosu:</strong> Karşı ve yan rüzgarlı açık kıyılarda 2-8 gr mikro metal jig ve ağır jig head atışlarında kuşgözünü önler.</div>
           </li>
         </ul>
+
+        <!-- İnteraktif Atış Yörüngesi & Rüzgar / Feathering Simülatörü -->
+        <div id="lrfCastSimBox" class="lrf-cast-sim-card">
+          <div class="lrf-cast-sim__head">
+            <div class="lrf-cast-sim__title-group">
+              <span class="lrf-cast-sim__eyebrow">İnteraktif Simülatör</span>
+              <strong id="lrfCastSimStatus" class="lrf-cast-sim__title">Düşük Açı + Feathering • Parmak Freni &amp; Sıfır Balon</strong>
+            </div>
+            <div class="lrf-cast-sim__tabs" role="tablist" aria-label="LRF atış tekniği seçimi">
+              <button type="button" class="lrf-cast-sim__tab" data-cast-mode="pendulum" role="tab" aria-selected="false">Sarkaç</button>
+              <button type="button" class="lrf-cast-sim__tab" data-cast-mode="sidearm" role="tab" aria-selected="false">Yandan</button>
+              <button type="button" class="lrf-cast-sim__tab" data-cast-mode="overhead" role="tab" aria-selected="false">Tepeden</button>
+              <button type="button" class="lrf-cast-sim__tab is-active" data-cast-mode="feathering" role="tab" aria-selected="true">Feathering</button>
+            </div>
+          </div>
+
+          <div class="lrf-cast-sim__canvas-wrap">
+            <canvas id="lrfCastSimCanvas" class="lrf-cast-sim__canvas" role="img" aria-label="LRF atış yörüngesi, karşı rüzgar ip balonu ve feathering frenleme simülasyonu"></canvas>
+          </div>
+
+          <div class="lrf-cast-sim__controls">
+            <label class="lrf-cast-sim__slider-wrap" for="lrfCastWindSlider">
+              <span class="lrf-cast-sim__slider-label">
+                <span>Karşı Rüzgar</span>
+                <strong id="lrfCastWindValue">12 km/s • Orta Rüzgar</strong>
+              </span>
+              <input id="lrfCastWindSlider" class="lrf-cast-sim__slider" type="range" min="0" max="25" step="1" value="12" aria-label="Karşı rüzgar hızı km/saat" />
+            </label>
+            <button type="button" id="lrfCastTriggerBtn" class="lrf-cast-sim__btn">
+              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+              <span>Atış Yap</span>
+            </button>
+          </div>
+
+          <div class="lrf-cast-sim__meta" aria-live="polite">
+            <span class="lrf-cast-sim__pill"><i class="lrf-cast-sim__dot lrf-cast-sim__dot--1" aria-hidden="true"></i><span id="lrfCastMeta1">Çıkış Açısı: ~18° • Mesafe: ~28.6 m</span></span>
+            <span class="lrf-cast-sim__pill"><i class="lrf-cast-sim__dot lrf-cast-sim__dot--2" aria-hidden="true"></i><span id="lrfCastMeta2">İp Balonu: Parmak Freniyle Sıfırlanır</span></span>
+            <span class="lrf-cast-sim__pill"><i class="lrf-cast-sim__dot lrf-cast-sim__dot--3" aria-hidden="true"></i><span id="lrfCastMeta3">Kullanım: Rüzgarlı Açık Kıyı &amp; 2–8 gr Jig</span></span>
+          </div>
+        </div>
       </section>
 
       <!-- ==========================================================================
@@ -1367,6 +1407,54 @@
             </div>
           </div>
         </div>
+
+        <!-- 🎬 İNTERAKTİF KAMIŞ UCU × SAHTE AKSİYON RİTİM SİMÜLATÖRÜ -->
+        <div id="lrfActionSimBox" class="lrf-action-sim-card">
+          <div class="lrf-action-sim__head">
+            <div class="lrf-action-sim__title-group">
+              <span class="lrf-action-sim__eyebrow">İnteraktif Simülatör • 12 Aksiyon</span>
+              <strong id="lrfActionSimStatus" class="lrf-action-sim__title">Darting • Çift Bilek Vuruşu + Kısa Bekleme</strong>
+            </div>
+            <div class="lrf-action-sim__tabs" role="tablist" aria-label="LRF çekiş aksiyonu seçimi">
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="steady" data-action-theme="cyan" role="tab" aria-selected="false">Düz Sarım</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="stopgo" data-action-theme="orange" role="tab" aria-selected="false">Dur-Kalk</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="liftfall" data-action-theme="blue" role="tab" aria-selected="false">Kaldır &amp; Bırak</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="twitching" data-action-theme="orange" role="tab" aria-selected="false">Twitching</button>
+              <button type="button" class="lrf-action-sim__tab is-active" data-action-mode="darting" data-action-theme="cyan" role="tab" aria-selected="true">Darting</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="wtd" data-action-theme="purple" role="tab" aria-selected="false">WTD</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="popping" data-action-theme="purple" role="tab" aria-selected="false">Popping</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="countdown" data-action-theme="cyan" role="tab" aria-selected="false">Count-Down</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="microjig" data-action-theme="orange" role="tab" aria-selected="false">Micro Jigging</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="bouncing" data-action-theme="blue" role="tab" aria-selected="false">Bottom Bouncing</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="deadstick" data-action-theme="blue" role="tab" aria-selected="false">Deadstick</button>
+              <button type="button" class="lrf-action-sim__tab" data-action-mode="shaking" data-action-theme="blue" role="tab" aria-selected="false">Shaking</button>
+            </div>
+          </div>
+
+          <div class="lrf-action-sim__canvas-wrap">
+            <canvas id="lrfActionSimCanvas" class="lrf-action-sim__canvas" role="img" aria-label="Kamış ucu bilek ritmi ve su içi sahte aksiyon izi senkronize simülasyonu"></canvas>
+          </div>
+
+          <div class="lrf-action-sim__controls">
+            <label class="lrf-action-sim__slider-wrap" for="lrfActionSpeedSlider">
+              <span class="lrf-action-sim__slider-label">
+                <span>Aksiyon Temposu</span>
+                <strong id="lrfActionSpeedValue">Normal • 1.0x</strong>
+              </span>
+              <input id="lrfActionSpeedSlider" class="lrf-action-sim__slider" type="range" min="0.5" max="1.6" step="0.1" value="1.0" aria-label="Aksiyon hızı çarpanı" />
+            </label>
+            <button type="button" id="lrfActionToggleBtn" class="lrf-action-sim__toggle-btn" aria-pressed="false">
+              <i data-lucide="pause" aria-hidden="true"></i>
+              <span>Duraklat</span>
+            </button>
+          </div>
+
+          <div id="lrfActionSimLegend" class="lrf-action-sim__legend" aria-live="polite">
+            <span class="lrf-action-sim__pill"><i class="lrf-action-sim__dot lrf-action-sim__dot--accent" aria-hidden="true"></i><span data-action-meta="rhythm">Bilek Ritmi: 2 Keskin Vuruş → 1 sn Bekle</span></span>
+            <span class="lrf-action-sim__pill"><i class="lrf-action-sim__dot lrf-action-sim__dot--orange" aria-hidden="true"></i><span data-action-meta="zone">Katman: Orta Su / Sığ Kıyı</span></span>
+            <span class="lrf-action-sim__pill"><i class="lrf-action-sim__dot lrf-action-sim__dot--teal" aria-hidden="true"></i><span data-action-meta="fish">Hedef: İstavrit, Levrek, Tral, Çinekop</span></span>
+          </div>
+        </div>
       </section>
 
       <!-- ==========================================================================
@@ -1493,12 +1581,20 @@
           </div>
           <div class="lrf-premium-info-card__content">
             <h3 class="lrf-premium-info-card__title">Alternatif Montaj Tüyosu: Drop Shot &amp; Split Shot</h3>
-            <div class="lrf-premium-info-card__desc">
-              <p>
-                Klasik jig head'in sürekli takıldığı ilişkenli kayalıklarda veya balıkların son derece seçici olduğu durgun sularda iki pratik alternatif montaj avı kurtarır: <strong>Drop Shot</strong> montajında 2-5 gr kurşun liderin en ucunda, silikon yem ise kurşunun 20-40 cm yukarısında Palomar
-                düğümüyle dik konumda bağlanır; böylece kurşun dipte sabit kalırken silikon yemi tek noktada askıda titreterek pasif eşkina, mırmır ve karagözü kışkırtabilirsin. <strong>Split Shot (Kıstırma Kurşun)</strong> montajında ise ağırlıksız mikro iğnenin 15-25 cm önüne 0.5-1.5 gr kıstırma
-                kurşun takılarak kokulu silikon yeme berrak ve sakin sularda ağırlıksız, ultra doğal bir süzülüş kazandırılır.
+            <div class="lrf-premium-info-card__desc lrf-premium-info-card__desc--split">
+              <p class="lrf-premium-info-card__lead">
+                Klasik jig head'in sürekli takıldığı ilişkenli kayalıklarda veya balıkların son derece seçici olduğu durgun sularda iki pratik alternatif montaj avı kurtarır:
               </p>
+              <div class="lrf-premium-info-card__split">
+                <div class="lrf-premium-info-card__split-item">
+                  <strong>Drop Shot</strong>
+                  <p>2-5 gr kurşun liderin en ucunda, silikon yem ise kurşunun 20-40 cm yukarısında Palomar düğümüyle dik konumda bağlanır; böylece kurşun dipte sabit kalırken silikon yemi tek noktada askıda titreterek pasif eşkina, mırmır ve karagözü kışkırtabilirsin.</p>
+                </div>
+                <div class="lrf-premium-info-card__split-item">
+                  <strong>Split Shot (Kıstırma Kurşun)</strong>
+                  <p>Ağırlıksız mikro iğnenin 15-25 cm önüne 0.5-1.5 gr kıstırma kurşun takılarak kokulu silikon yeme berrak ve sakin sularda ağırlıksız, ultra doğal bir süzülüş kazandırılır.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>

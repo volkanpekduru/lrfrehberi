@@ -397,6 +397,45 @@
             <p class="lrf-grid-card__desc">PE 0.2–0.4 gibi saç telinden ince iplerle avlanırken <strong>dolaşma önleyici K-tipi (tangle-free)</strong> halkalar rüzgarda ipin uç halkaya dolanmasını engeller. Fuji Alconite, Fazlite veya SiC yüzükler hem sürtünmeyi azaltır hem tuzlu suda uzun ömür sunar.</p>
           </li>
         </ul>
+
+        <!-- 🎣 İNTERAKTİF KAMIŞ AKSİYON & UÇ ESNEME SİMÜLATÖRÜ -->
+        <div id="lrfRodFlexBox" class="lrf-rod-sim-card">
+          <div class="lrf-rod-sim__head">
+            <div class="lrf-rod-sim__title-group">
+              <span class="lrf-rod-sim__eyebrow">İnteraktif Simülatör</span>
+              <strong id="lrfRodFlexStatus" class="lrf-rod-sim__title">Extra Fast • İlk %20 Uç Aksiyonu (Ajing &amp; Keskin Tasma)</strong>
+            </div>
+            <div class="lrf-rod-sim__tabs" role="tablist" aria-label="Kamış aksiyon tipi seçimi">
+              <button type="button" class="lrf-rod-sim__tab is-active" data-rod-action="extra-fast" role="tab" aria-selected="true">Extra Fast</button>
+              <button type="button" class="lrf-rod-sim__tab" data-rod-action="fast" role="tab" aria-selected="false">Fast</button>
+              <button type="button" class="lrf-rod-sim__tab" data-rod-action="regular" role="tab" aria-selected="false">Regular-Fast</button>
+            </div>
+          </div>
+
+          <div class="lrf-rod-sim__canvas-wrap">
+            <canvas id="lrfRodFlexCanvas" class="lrf-rod-sim__canvas" role="img" aria-label="Extra Fast, Fast ve Regular-Fast LRF kamış uç esneme eğrisi simülasyonu"></canvas>
+          </div>
+
+          <div class="lrf-rod-sim__controls">
+            <label class="lrf-rod-sim__slider-wrap" for="lrfRodLoadSlider">
+              <span class="lrf-rod-sim__slider-label">
+                <span>Yük / Balık Çekişi</span>
+                <strong id="lrfRodLoadValue">Orta Balık • 250 gr</strong>
+              </span>
+              <input id="lrfRodLoadSlider" class="lrf-rod-sim__slider" type="range" min="0" max="100" value="58" aria-label="Kamış üzerindeki yük miktarı" />
+            </label>
+            <button type="button" id="lrfRodStrikeBtn" class="lrf-rod-sim__strike-btn">
+              <i data-lucide="zap" aria-hidden="true"></i>
+              <span>Vuruş Testi</span>
+            </button>
+          </div>
+
+          <div id="lrfRodFlexLegend" class="lrf-rod-sim__legend" aria-live="polite">
+            <span class="lrf-rod-sim__pill"><i class="lrf-rod-sim__dot lrf-rod-sim__dot--accent" aria-hidden="true"></i><span data-rod-meta="zone">Esneme Bölgesi: İlk %20 (Uç Aksiyon)</span></span>
+            <span class="lrf-rod-sim__pill"><i class="lrf-rod-sim__dot lrf-rod-sim__dot--orange" aria-hidden="true"></i><span data-rod-meta="lure">İdeal Sahte: 0.5–3 gr Mikro Silikon &amp; Jig Head</span></span>
+            <span class="lrf-rod-sim__pill"><i class="lrf-rod-sim__dot lrf-rod-sim__dot--teal" aria-hidden="true"></i><span data-rod-meta="feel">Karakter: En Yüksek Vuruş Hissi &amp; Hızlı Tasma</span></span>
+          </div>
+        </div>
       </section>
 
       <!-- ==========================================================================
