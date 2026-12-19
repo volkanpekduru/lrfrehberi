@@ -1026,7 +1026,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    const updateMoonLureColorUI = (lat, lon, label, cloudCover, isDay) => {
+    const updateMoonLureColorUI = (lat, lon, label, cloudCover, isDay, waveHeight = null, extraMurky = false) => {
       const emojiEl = document.getElementById("lrfMoonEmoji");
       const dateEl = document.getElementById("lrfMoonDate");
       const phaseNameEl = document.getElementById("lrfMoonPhaseName");
@@ -1099,7 +1099,19 @@ document.addEventListener("DOMContentLoaded", () => {
         { label: "UV Chartreuse", cls: "lrf-badge--uv-chartreuse" },
       ];
 
-      if (!lunar.isAboveHorizon || effectiveLight <= 25) {
+      const isMurkyNight = Boolean(extraMurky) || (typeof waveHeight === "number" && !Number.isNaN(waveHeight) && waveHeight >= 0.65);
+
+      if (isMurkyNight) {
+        strategyBadge = "Bulanık / Dalgalı Gece • Yüksek Kontrast & Koku";
+        colorTitle = "Solid Beyaz, Glow (Fosforlu) ve Chartreuse + Kokulu Silikon";
+        colorDesc = `Dalga veya kıyı kabarması (Lodos/swell) gece su altı görüşünü ciddi düşürür (Efektif Gece Işığı %${effectiveLight}). Şeffaf veya doğal simli yemler bulanık suda kaybolur; Solid Beyaz, UV fenerle şarj edilmiş Glow, Chartreuse ve güçlü koku/titreşim yayan silikonlarla yavaş ve dipte sunum yapın.`;
+        tags = [
+          { label: "Solid Beyaz / Glow", cls: "lrf-badge--glow" },
+          { label: "UV Chartreuse", cls: "lrf-badge--uv-chartreuse" },
+          { label: "UV Pembe", cls: "lrf-badge--uv-pink" },
+          { label: "Kokulu / Titreşimli", cls: "lrf-badge--orange" },
+        ];
+      } else if (!lunar.isAboveHorizon || effectiveLight <= 25) {
         strategyBadge = !lunar.isAboveHorizon ? "Ay Ufuk Altında • Glow & UV Öncelikli" : "Düşük Efektif Işık • Glow & UV Öncelikli";
         colorTitle = "Glow (Fosforlu) ve Parlak UV Renkler";
         colorDesc = !lunar.isAboveHorizon
@@ -1326,33 +1338,48 @@ document.addEventListener("DOMContentLoaded", () => {
       return null;
     };
 
-    const computeLrfConditionScore = (windSpeed, waveHeight, pressureDiff, currentPressure, temp, currentVelocity) => {
+    const computeLrfConditionScore = (windSpeed, waveHeight, pressureDiff, currentPressure, temp, currentVelocity, extra = {}) => {
       const hasWind = typeof windSpeed === "number" && !Number.isNaN(windSpeed);
       const hasWave = typeof waveHeight === "number" && !Number.isNaN(waveHeight);
       if (!hasWind && !hasWave) return null;
 
+      const effWind = hasWind ? computeEffectiveWind(windSpeed, extra.windGusts) : null;
+      const wavePeriod = typeof extra.wavePeriod === "number" && !Number.isNaN(extra.wavePeriod) ? extra.wavePeriod : null;
+      const swellHeight = typeof extra.swellHeight === "number" && !Number.isNaN(extra.swellHeight) ? extra.swellHeight : null;
+      const windProf = extra.windProfile || null;
+
       let score = 96;
 
-      // 1. Rüzgar Hızı (Sürekli eğri: 6–10 km/s LRF için altın aralık)
-      if (typeof windSpeed === "number" && !Number.isNaN(windSpeed)) {
-        if (windSpeed < 6) {
-          // Aşırı çarşaf su: balık daha seçici olabilir (maks ~4.5 puan kırar)
-          score -= (6 - windSpeed) * 0.75;
-        } else if (windSpeed > 10) {
-          // 10 km/s üstünde kademeli ve artan direnç (ip karnı & hissiyat kaybı)
-          const excess = windSpeed - 10;
-          score -= excess * 1.45 + Math.pow(Math.max(0, windSpeed - 18), 1.35) * 0.65;
+      // 1. Efektif Rüzgar Hızı (Ortalama + Hamle farkının %45'i; 6–10 km/s altın aralık)
+      if (effWind !== null) {
+        if (effWind < 6) {
+          score -= (6 - effWind) * 0.75;
+        } else if (effWind > 10) {
+          const excess = effWind - 10;
+          score -= excess * 1.45 + Math.pow(Math.max(0, effWind - 18), 1.35) * 0.65;
         }
       }
 
-      // 2. Dalga Yüksekliği (Sürekli eğri: 0.15–0.25 m ideal çırpıntı)
-      if (typeof waveHeight === "number" && !Number.isNaN(waveHeight)) {
+      // 2. Dalga Yüksekliği + Uzun Periyotlu Kıyı Kabarması / Lodos Etkisi
+      if (hasWave) {
         if (waveHeight < 0.08) {
           score -= (0.08 - waveHeight) * 25;
         } else if (waveHeight > 0.25) {
           const waveExcess = waveHeight - 0.25;
           score -= waveExcess * 24 + Math.pow(Math.max(0, waveHeight - 0.7), 1.4) * 14;
         }
+        // Uzun dalga periyodu (>=5.2 sn) veya ölü dalga kıyıda patlama & bulanıklık yaratır
+        if (wavePeriod !== null && wavePeriod >= 5.2 && waveHeight >= 0.3) {
+          score -= Math.min(12, (wavePeriod - 4.8) * 3.8);
+        }
+      }
+      if (swellHeight !== null && swellHeight >= 0.45) {
+        score -= Math.min(10, (swellHeight - 0.4) * 12);
+      }
+      if (windProf && windProf.onshoreSwell && effWind !== null && effWind >= 16) {
+        // Kıyıya vuran Lodos / Poyraz / Karayel kabarma & hamle cezası
+        const coastalPenalty = windProf.key === "lodos" ? 7 : 4.5;
+        score -= Math.min(12, coastalPenalty + Math.max(0, effWind - 18) * 0.45);
       }
 
       // 3. Deniz Akıntısı Direnci (>0.65 m/s üstünde ultra hafif LRF hassasiyeti düşer)
@@ -1395,6 +1422,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
+      // 7. Yağış / Yıldırım Güvenliği & Altın Av Penceresi
+      const wSafety = extra.weatherSafety || null;
+      if (wSafety && wSafety.penalty) {
+        score -= wSafety.penalty;
+      }
+      if (wSafety && wSafety.level === "lightning") {
+        score = Math.min(score, 22);
+      } else if (extra.isGoldenNow && score >= 52) {
+        score += 3;
+      }
+
       return Math.max(8, Math.min(99, Math.round(score)));
     };
 
@@ -1403,6 +1441,241 @@ document.addEventListener("DOMContentLoaded", () => {
       const dirs = ["Kuzey (K)", "Kuzeydoğu (KD)", "Doğu (D)", "Güneydoğu (GD)", "Güney (G)", "Güneybatı (GB)", "Batı (B)", "Kuzeybatı (KB)"];
       const normalizedDeg = ((deg % 360) + 360) % 360;
       return dirs[Math.round(normalizedDeg / 45) % 8];
+    };
+
+    const getTurkishWindProfile = (deg, lat = null, lon = null) => {
+      if (typeof deg !== "number" || Number.isNaN(deg)) return null;
+      const profiles = [
+        { key: "yildiz", name: "Yıldız", short: "K", gusty: false, murkyRisk: false },
+        { key: "poyraz", name: "Poyraz", short: "KD", gusty: true, murkyRisk: false },
+        { key: "gundogusu", name: "Gündoğusu", short: "D", gusty: false, murkyRisk: false },
+        { key: "kesisleme", name: "Keşişleme", short: "GD", gusty: false, murkyRisk: false },
+        { key: "kible", name: "Kıble", short: "G", gusty: true, murkyRisk: true },
+        { key: "lodos", name: "Lodos", short: "GB", gusty: true, murkyRisk: true },
+        { key: "gunbatisi", name: "Günbatısı", short: "B", gusty: false, murkyRisk: false },
+        { key: "karayel", name: "Karayel", short: "KB", gusty: true, murkyRisk: true },
+      ];
+      const normalizedDeg = ((deg % 360) + 360) % 360;
+      const base = profiles[Math.round(normalizedDeg / 45) % 8];
+      const nLat = Number(lat);
+      const nLon = Number(lon);
+      let onshoreSwell = false;
+      if (Number.isFinite(nLat) && Number.isFinite(nLon)) {
+        if (nLat >= 41.08 && nLon >= 27.6) {
+          // Karadeniz: kuzeyli rüzgarlar açık denizden kıyıya patlar
+          onshoreSwell = ["yildiz", "poyraz", "karayel"].includes(base.key);
+        } else if (nLat >= 40.0 && nLat < 41.08 && nLon >= 26.2 && nLon <= 30.2) {
+          // Marmara: Lodos ve Kıble uzun fetch ile kabarma/bulanıklık basar; Poyraz kuzeyden hamleli
+          onshoreSwell = ["lodos", "kible", "poyraz"].includes(base.key);
+        } else if (nLat >= 36.5 && nLat < 40.2 && nLon < 28.5) {
+          // Ege: Lodos, Günbatısı ve Karayel açık denizden kıyıya basar
+          onshoreSwell = ["lodos", "gunbatisi", "karayel"].includes(base.key);
+        } else if (nLat < 37.2 && nLon >= 28.5) {
+          // Akdeniz: Lodos, Kıble ve Keşişleme güneyden açık deniz kabarması getirir
+          onshoreSwell = ["lodos", "kible", "kesisleme"].includes(base.key);
+        }
+      }
+      return { ...base, onshoreSwell };
+    };
+
+    const computeEffectiveWind = (windSpeed, windGusts) => {
+      if (typeof windSpeed !== "number" || Number.isNaN(windSpeed)) return null;
+      if (typeof windGusts === "number" && !Number.isNaN(windGusts) && windGusts > windSpeed) {
+        return Number((windSpeed + (windGusts - windSpeed) * 0.45).toFixed(1));
+      }
+      return windSpeed;
+    };
+
+    const evaluateWeatherSafety = (weatherCode) => {
+      const code = typeof weatherCode === "number" && !Number.isNaN(weatherCode) ? weatherCode : 0;
+      if (code >= 95) {
+        return {
+          level: "lightning",
+          label: "Gök Gürültülü Fırtına",
+          penalty: 40,
+          note: "Yıldırım / gök gürültüsü riski: Karbon LRF kamışı paratoner etkisi yaratır; açık kıyı ve kayalıklardan derhal uzaklaşın!",
+        };
+      }
+      if (code === 65 || code === 67 || code === 81 || code === 82) {
+        return {
+          level: "heavy-rain",
+          label: "Kuvvetli Sağanak",
+          penalty: 14,
+          note: "Kuvvetli sağanak kıyıda çamurlanma ve bulanıklık yaratır; yüksek kontrastlı (Chartreuse/Glow) sahtelerle korunaklı nokta seçin.",
+        };
+      }
+      if ((code >= 51 && code <= 63) || code === 80) {
+        return {
+          level: "light-rain",
+          label: "Hafif Yağış",
+          penalty: 0,
+          note: "Hafif yağış su yüzeyini kırarak balığın ürkekliğini azaltır; çoğu zaman LRF için verimli bir beslenme penceresi açar.",
+        };
+      }
+      return { level: "clear", label: "", penalty: 0, note: "" };
+    };
+
+    const parseLocalIsoMinutes = (isoStr) => {
+      if (!isoStr || typeof isoStr !== "string") return null;
+      const m = isoStr.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return null;
+      const utcMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+      return Math.round(utcMs / 60000);
+    };
+
+    const computeGoldenWindow = (daily, currentTimeStr) => {
+      if (!daily || !Array.isArray(daily.sunrise) || !Array.isArray(daily.sunset) || !currentTimeStr) return null;
+      const nowMin = parseLocalIsoMinutes(currentTimeStr);
+      if (nowMin === null) return null;
+
+      const todayPrefix = String(currentTimeStr).slice(0, 10);
+      let todayIdx = daily.sunrise.findIndex((s) => String(s).startsWith(todayPrefix));
+      if (todayIdx < 0) todayIdx = daily.sunrise.length > 1 ? 1 : 0;
+
+      const todaySr = daily.sunrise[todayIdx] || null;
+      const todaySs = daily.sunset[todayIdx] || null;
+      const nextSr = daily.sunrise[todayIdx + 1] || null;
+
+      const srHHMM = todaySr ? String(todaySr).slice(11, 16) : "--:--";
+      const ssHHMM = todaySs ? String(todaySs).slice(11, 16) : "--:--";
+
+      const events = [];
+      if (todaySr) events.push({ kind: "sunrise", label: "Şafak", hhmm: srHHMM, min: parseLocalIsoMinutes(todaySr) });
+      if (todaySs) events.push({ kind: "sunset", label: "Günbatımı", hhmm: ssHHMM, min: parseLocalIsoMinutes(todaySs) });
+      if (nextSr) events.push({ kind: "sunrise", label: "Yarın Şafak", hhmm: String(nextSr).slice(11, 16), min: parseLocalIsoMinutes(nextSr) });
+
+      for (const ev of events) {
+        if (ev.min !== null && Math.abs(nowMin - ev.min) <= 45) {
+          return {
+            isGoldenNow: true,
+            kind: ev.kind,
+            srHHMM,
+            ssHHMM,
+            badge: ev.kind === "sunrise" ? "Şafak Altın Pencere" : "Akşam Suyu Aktif",
+            badgeCls: "lrf-badge lrf-badge--orange lrf-badge--xs",
+            val: `${srHHMM} / ${ssHHMM}`,
+            desc: ev.kind === "sunrise"
+              ? "Şafak geçişi (±45 dk) aktif: İstavrit, levrek ve kıyı avcıları en yüksek beslenme penceresinde."
+              : "Günbatımı geçişi (±45 dk) aktif: Akşam suyunda pembe/glow-şeffaf hibrit silikonlar pik yapar.",
+          };
+        }
+      }
+
+      const upcoming = events.filter((ev) => ev.min !== null && ev.min > nowMin).sort((a, b) => a.min - b.min)[0];
+      let desc = `Gündoğumu ${srHHMM} • Günbatımı ${ssHHMM}.`;
+      let badge = "Normal Işık Saati";
+      if (upcoming) {
+        const diffMin = upcoming.min - nowMin;
+        const hrs = Math.floor(diffMin / 60);
+        const mins = diffMin % 60;
+        const waitTxt = hrs > 0 ? `${hrs} sa ${mins} dk` : `${mins} dk`;
+        badge = `${upcoming.label} • ${waitTxt}`;
+        desc = `Bir sonraki altın pencere (${upcoming.label} ${upcoming.hhmm}) için ${waitTxt} var (±45 dk geçiş en verimli saattir).`;
+      }
+
+      return {
+        isGoldenNow: false,
+        kind: upcoming ? upcoming.kind : "none",
+        srHHMM,
+        ssHHMM,
+        badge,
+        badgeCls: "lrf-badge lrf-badge--cyan lrf-badge--xs",
+        val: `${srHHMM} / ${ssHHMM}`,
+        desc,
+      };
+    };
+
+    const computeWindTrend = (hourly, currentTimeStr, currentEffWind) => {
+      if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(hourly.wind_speed_10m) || currentEffWind === null) return null;
+      const curPrefix = String(currentTimeStr || "").slice(0, 13);
+      const curIdx = curPrefix ? hourly.time.findIndex((t) => String(t).startsWith(curPrefix)) : -1;
+      if (curIdx < 0) return null;
+
+      const futureEffs = [];
+      for (let k = curIdx + 1; k <= Math.min(hourly.time.length - 1, curIdx + 6); k++) {
+        const w = Number(hourly.wind_speed_10m[k]);
+        const g = Array.isArray(hourly.wind_gusts_10m) ? Number(hourly.wind_gusts_10m[k]) : NaN;
+        if (!Number.isNaN(w)) {
+          const eff = computeEffectiveWind(w, !Number.isNaN(g) ? g : null);
+          if (eff !== null) futureEffs.push(eff);
+        }
+      }
+      if (futureEffs.length < 2) return null;
+
+      const avgFuture = futureEffs.reduce((a, b) => a + b, 0) / futureEffs.length;
+      const peakFuture = Math.max(...futureEffs);
+      const minFuture = Math.min(...futureEffs);
+      const diff = avgFuture - currentEffWind;
+
+      if (diff <= -4 || (currentEffWind >= 18 && minFuture <= currentEffWind - 6)) {
+        return {
+          dir: "easing",
+          badge: "↘ Yatışıyor",
+          badgeCls: "lrf-badge lrf-badge--teal lrf-badge--xs",
+          val: `${Math.round(currentEffWind)} → ~${Math.round(avgFuture)} km/s`,
+          desc: `Önümüzdeki 3–6 saatte efektif rüzgar ~${Math.round(avgFuture)} km/s bandına iniyor; av koşulları giderek rahatlayacak.`,
+        };
+      }
+      if (diff >= 4 || (peakFuture >= 24 && peakFuture - currentEffWind >= 5)) {
+        return {
+          dir: "rising",
+          badge: "↗ Sertleşiyor",
+          badgeCls: "lrf-badge lrf-badge--red lrf-badge--xs",
+          val: `${Math.round(currentEffWind)} → ~${Math.round(peakFuture)} km/s`,
+          desc: `Önümüzdeki 3–6 saatte rüzgar ~${Math.round(peakFuture)} km/s pikine yükseliyor; açık kıyıda avı kısa tutup erken dönün.`,
+        };
+      }
+      return {
+        dir: "steady",
+        badge: "→ Stabil",
+        badgeCls: "lrf-badge lrf-badge--cyan lrf-badge--xs",
+        val: `~${Math.round(avgFuture)} km/s civarı`,
+        desc: `Önümüzdeki 3–6 saatte rüzgar ~${Math.round(avgFuture)} km/s bandında dengeli seyrediyor; ani hava kırılması beklenmiyor.`,
+      };
+    };
+
+    const computeTargetSpeciesByTemp = (seaTemp, isDay, isMurky, isGoldenNow) => {
+      if (seaTemp === null || Number.isNaN(seaTemp)) {
+        return {
+          tempBadge: "Su -- °C",
+          tags: ["İstavrit", "İskorpit", "Karagöz"],
+          desc: "Bu noktada anlık deniz suyu sıcaklığı alınamadı; genel kıyı LRF türleri gösteriliyor.",
+          hot: false,
+        };
+      }
+      const tStr = `Su ${seaTemp.toFixed(1)} °C`;
+      if (seaTemp < 12) {
+        return {
+          tempBadge: `${tStr} • Soğuk`,
+          tags: isDay ? (isMurky ? ["Levrek (Köpük)", "İskorpit", "Kaya Balığı"] : ["İskorpit", "İstavrit (Derin)", "Kaya Balığı"]) : ["İskorpit (Dip)", "İstavrit (Yavaş)", "Mırmır (Derin)"],
+          desc: "Soğuk kış suyu: balık metabolizması yavaştır, dip teması ve uzun duraklatmalı ağır çekim şart.",
+          hot: false,
+        };
+      }
+      if (seaTemp < 18) {
+        return {
+          tempBadge: `${tStr} • Serin`,
+          tags: isDay ? (isMurky ? ["Levrek (Lodos)", "Karagöz", "İstavrit"] : ["İstavrit", "Karagöz", "İsparoz"]) : ["Eşkina", "İstavrit", "İskorpit"],
+          desc: isGoldenNow
+            ? "Serin geçiş suyu + altın pencere: kıyı hareketi yüksek, orta su ve kayalık kenarları çok verimli."
+            : "Serin geçiş suyu: kayalık kenarlarda ve köpüklü/akıntılı kıyılarda beslenme hareketi güçlüdür.",
+          hot: true,
+        };
+      }
+      if (seaTemp <= 24.5) {
+        return {
+          tempBadge: `${tStr} • Altın`,
+          tags: isDay ? ["İstavrit", "Karagöz", "Zargana", "Mırmır"] : ["Eşkina", "Mırmır", "İstavrit", "Karagöz"],
+          desc: "Altın sezon su sıcaklığı: Türkiye kıyılarında tüm hedef LRF türleri aktif beslenme bandında.",
+          hot: true,
+        };
+      }
+      return {
+        tempBadge: `${tStr} • Sıcak`,
+        tags: isDay && !isGoldenNow ? ["Derin İstavrit", "Zargana", "Gölge Karagöz"] : ["Mırmır", "Eşkina", "Gece İstavrit"],
+        desc: "Sıcak yaz suyu: gündüz balık derine ve akıntılı gölgelere çekilir; asıl verim gece ve şafaktadır.",
+        hot: !isDay || isGoldenNow,
+      };
     };
 
     const buildLrfTackleAdvice = (windSpeed, waveHeight, opts = {}) => {
@@ -1418,17 +1691,67 @@ document.addEventListener("DOMContentLoaded", () => {
         };
       }
 
-      const wind = hasWindData ? windSpeed : 0;
+      const rawWind = hasWindData ? windSpeed : 0;
+      const windGusts = typeof opts.windGusts === "number" && !Number.isNaN(opts.windGusts) ? opts.windGusts : null;
+      const wind = hasWindData ? computeEffectiveWind(rawWind, windGusts) : 0;
       const wave = hasWaveData ? waveHeight : 0;
+      const wavePeriod = typeof opts.wavePeriod === "number" && !Number.isNaN(opts.wavePeriod) ? opts.wavePeriod : null;
+      const swellHeight = typeof opts.swellHeight === "number" && !Number.isNaN(opts.swellHeight) ? opts.swellHeight : null;
+      const condScore = typeof opts.condScore === "number" && !Number.isNaN(opts.condScore) ? opts.condScore : null;
+      const windProf = opts.windProfile || null;
       const curMs = typeof opts.currentVelocity === "number" && !Number.isNaN(opts.currentVelocity) ? opts.currentVelocity : 0;
       const depthKey = opts.depth || "mid";
+      const terrainKey = opts.terrain || "balanced";
       const pressureDiff = typeof opts.pressureDiff === "number" && !Number.isNaN(opts.pressureDiff) ? opts.pressureDiff : null;
       const seaTemp = typeof opts.seaTemp === "number" && !Number.isNaN(opts.seaTemp) ? opts.seaTemp : null;
+      const wSafety = opts.weatherSafety || null;
+      const isGoldenNow = Boolean(opts.isGoldenNow);
 
-      // 4 Boyutlu Fiziksel Direnç Gramajı: Rüzgar + Dalga + Akıntı + Mera Derinliği
-      const depthAdd = depthKey === "shallow" ? -0.45 : depthKey === "deep" ? 0.75 : depthKey === "xdeep" ? 1.55 : 0;
+      if (wSafety && wSafety.level === "lightning") {
+        return {
+          badge: "⚡ Gök Gürültülü Fırtına • Karbon Kamış Riski",
+          badgeClass: "lrf-badge lrf-badge--red lrf-badge--sm",
+          title: "Yıldırım Riski — Açık Kıyıda Avlanmayın!",
+          desc: "Bölgede gök gürültülü sağanak / şimşek aktivitesi tespit edildi. Karbon fiber LRF kamışları yüksek iletkendir ve paratoner riski taşır; fırtına tamamen uzaklaşana kadar kıyıdan ve açık kayalıklardan uzak durun.",
+        };
+      }
+
+      // 4 Boyutlu Fiziksel Direnç Gramajı: Efektif Rüzgar (Hamle Dahil) + Dalga + Akıntı + Mera Derinliği
+      const depthBase = depthKey === "shallow" ? 0.9 : depthKey === "deep" ? 2.3 : depthKey === "xdeep" ? 3.3 : 1.5;
       const depthText = depthKey === "shallow" ? "sığ (0–2 m)" : depthKey === "deep" ? "derin (5–10 m)" : depthKey === "xdeep" ? "çok derin (10 m+)" : "orta (2–5 m)";
-      const curAdd = curMs >= 1.1 ? 1.35 : curMs >= 0.7 ? 0.85 : curMs >= 0.4 ? 0.45 : curMs >= 0.2 ? 0.15 : 0;
+      const terrainText = terrainKey === "rocky" ? "kayalık/midyeli" : terrainKey === "finesse" ? "kumluk/açık" : "karma kıyı";
+      const leaderRec = terrainKey === "rocky" ? "0.18–0.20 mm FC lider (95–120 cm)" : terrainKey === "finesse" ? "0.12–0.14 mm ince FC lider" : "0.16–0.18 mm FC lider";
+      const headRec = terrainKey === "rocky" ? "Stand-up / Cheburashka veya ofset jig head" : terrainKey === "finesse" ? "Round Head veya Carolina/sürtme" : "Round veya Dart Head";
+      const terrainNote =
+        terrainKey === "rocky"
+          ? " Kayalık/midyeli zeminde sürtünme ve takılma riskine karşı 0.18–0.20 mm kalın FC lider ve Stand-up/Cheburashka kurulumu seçin."
+          : terrainKey === "finesse"
+            ? " Kumluk/açık zeminde takılma riski düşüktür; 0.12–0.14 mm ince liderle zemini sürterek tarama yüksek verim verir."
+            : "";
+
+      let windTypeNote = "";
+      const hasStrongGust = windGusts !== null && windGusts >= 26 && windGusts - rawWind >= 7;
+      const hasLongPeriod = wavePeriod !== null && wavePeriod >= 5.2 && wave >= 0.3;
+      const hasHeavySwell = swellHeight !== null && swellHeight >= 0.65;
+      const isOnshoreImpact = Boolean(windProf && windProf.onshoreSwell && (wind >= 15 || hasStrongGust || hasLongPeriod));
+      const isSevereOnshore = Boolean(
+        windProf && windProf.onshoreSwell && (wind >= 20 || (wind >= 17 && (hasStrongGust || hasLongPeriod || wave >= 0.5)))
+      );
+      const windLabel = windProf ? windProf.name : "Rüzgar";
+      if (isOnshoreImpact) {
+        const gustTxt = hasStrongGust ? ` (${Math.round(windGusts)} km/s hamle)` : "";
+        const perTxt = hasLongPeriod ? ` ve ${wavePeriod.toFixed(1)} sn dalga periyodu` : "";
+        if (windProf.key === "lodos" || windProf.key === "kible") {
+          windTypeNote = ` ${windProf.name} (${windProf.short})${gustTxt}${perTxt} kıyıda kabarma ve bulanıklık yaratır; açık kıyı yerine korunaklı mendirek içi veya fluo/titreşimli sahte seçin.`;
+        } else {
+          windTypeNote = ` ${windProf.name} (${windProf.short})${gustTxt}${perTxt} kıyıya dik dalga ve ip karnı basar; düşük kamış açısı ve rüzgar altı noktalar avantaj sağlar.`;
+        }
+      } else if (hasStrongGust) {
+        windTypeNote = ` Rüzgar hamleli (ort. ${rawWind.toFixed(0)} / hamle ${Math.round(windGusts)} km/s): ani rüzgar patlamalarında ip karnı oluşmaması için kamış ucunu suya yakın tutun.`;
+      }
+      const windAdd = Math.min(2.2, wind * 0.075);
+      const waveAdd = Math.min(1.4, wave * 1.05);
+      const curAdd = Math.min(1.5, curMs * 1.15);
 
       // Biyolojik Katman (Basınç Trendi + Deniz Suyu Sıcaklığı -> Gramajı değil, aksiyonu ve su katmanını etkiler)
       const bioParts = [];
@@ -1448,40 +1771,76 @@ document.addEventListener("DOMContentLoaded", () => {
           bioParts.push(`Su ılık (${seaTemp.toFixed(1)} °C): balık aktiftir, daha tempolu sarım ve seri bilek vuruşları çalışır.`);
         }
       }
+      if (wSafety && wSafety.note) {
+        bioParts.push(wSafety.note);
+      }
+      if (isGoldenNow) {
+        bioParts.push("Altın av penceresi (şafak/günbatımı ±45 dk) aktif: geçiş saatinde pembe/glow-şeffaf hibrit silikonlar yüksek verim verir.");
+      }
       const bioNote = bioParts.length ? " " + bioParts.join(" ") : "";
       const curNote = curMs >= 0.6 ? ` Akıntı (${(curMs * 3.6).toFixed(1)} km/s${opts.isChannel ? ", boğaz kanalı" : ""}) nedeniyle akıntıya 45° çapraz atış yapın.` : "";
       const waveNote = hasWaveData ? "" : " (Not: Bu noktada açık deniz dalga verisi alınamadığı için hesaplama rüzgar, akıntı ve derinlik üzerinden yapıldı.)";
 
-      if (wind >= 34 || wave >= 1.6) {
+      if (wind >= 34 || wave >= 1.6 || (isSevereOnshore && wind >= 29 && wave >= 1.1)) {
+        const stormBadge =
+          windProf && wind >= 28
+            ? `Fırtına / Sert ${windLabel} • Açık Kıyıda LRF Önerilmez`
+            : "Fırtına / Çok Sert Hava • Açık Kıyıda LRF Önerilmez";
         return {
-          badge: "Fırtına / Çok Sert Hava • Açık Kıyıda LRF Önerilmez",
+          badge: stormBadge,
           badgeClass: "lrf-badge lrf-badge--red lrf-badge--sm",
           title: "Açık Kayalıklardan Uzak Durun • Yalnızca Tam Korunaklı Liman İçi",
           desc: "Bu rüzgar ve dalga şiddeti ultra hafif LRF disiplini ve kıyı güvenliği için risklidir. Açık kıyılarda avı erteleyin; yalnızca rüzgarı tamamen kesen sakin liman içlerinde 2.5–3.5 gr jig head veya 5–7 gr mikro jig ile kontrollü deneyin." + bioNote + waveNote,
         };
       }
 
-      let baseJh = 0.85 + Math.min(2.6, wind * 0.085) + Math.min(1.6, wave * 1.15) + curAdd + depthAdd;
+      const baseJh = depthBase + windAdd + waveAdd + curAdd;
       const jhMin = Math.max(0.6, Math.min(5.5, Number((baseJh - 0.35).toFixed(1))));
-      const jhMax = Math.max(Number((jhMin + 0.6).toFixed(1)), Math.min(7.0, Number((baseJh + 0.55).toFixed(1))));
+      const jhMax = Math.max(Number((jhMin + 0.5).toFixed(1)), Math.min(7.0, Number((baseJh + 0.45).toFixed(1))));
       const mjMin = Math.max(2.5, Math.min(7.0, Math.round((jhMin + 1.6) * 2) / 2));
       const mjMax = Math.max(mjMin + 1.5, Math.min(10.0, Math.round((jhMax + 2.4) * 2) / 2));
 
-      if (wind >= 24 || wave >= 1.0 || curMs >= 1.25) {
+      if (wind >= 24 || wave >= 1.0 || curMs >= 1.25 || isSevereOnshore || (condScore !== null && condScore < 52)) {
+        let hardBadge = "Sert Koşul • Üst Sınır LRF / İnce İp";
+        if (isSevereOnshore) {
+          hardBadge = `Sert ${windLabel} / Kıyı Kabarması • Korunaklı Mera`;
+        } else if (wave >= 1.0 || hasHeavySwell) {
+          hardBadge = "Yüksek Dalga / Kabarma • Korunaklı Mera";
+        } else if (curMs >= 1.25) {
+          hardBadge = "Çok Güçlü Akıntı • Üst Sınır LRF / İnce İp";
+        } else if (hasStrongGust) {
+          hardBadge = `Hamleli Sert ${windLabel} • Korunaklı Mera`;
+        } else if (windProf && wind >= 20) {
+          hardBadge = `Sert ${windLabel} • Üst Sınır LRF / İnce İp`;
+        }
         return {
-          badge: "Sert Koşul • Üst Sınır LRF / İnce İp Şart",
+          badge: hardBadge,
           badgeClass: "lrf-badge lrf-badge--red lrf-badge--sm",
           title: `${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr Mikro Metal Jig veya ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Kompakt Jig Head`,
-          desc: `Seçili ${depthText} merada sert direnç misina karnı (bowing) yaratır. İnce PE #0.2–#0.3 (0.06–0.08 mm) ip, kompakt Round/Dart head (${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr) veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr mikro metal jig ile suya paralel düşük atış yapın.${curNote}${bioNote}${waveNote}`,
+          desc: `Seçili ${depthText}, ${terrainText} merada sert direnç misina karnı (bowing) yaratır. İnce PE #0.2–#0.3 (0.07–0.09 mm) ip, ${leaderRec}, ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr ${headRec} veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr mikro metal jig ile suya paralel düşük atış yapın.${windTypeNote}${terrainNote}${curNote}${bioNote}${waveNote}`,
         };
       }
 
-      if (wind >= 14 || wave >= 0.5 || curMs >= 0.65) {
+      if (wind >= 14 || wave >= 0.5 || curMs >= 0.65 || isOnshoreImpact || hasLongPeriod || hasStrongGust || (condScore !== null && condScore < 70)) {
+        let midBadge = "Orta Saha Koşulu • Kontrollü LRF";
+        if (isOnshoreImpact) {
+          midBadge = `Orta ${windLabel} / Dalgalı • Kontrollü LRF`;
+        } else if (hasStrongGust) {
+          midBadge = `Hamleli ${windLabel} • Kontrollü LRF`;
+        } else if (curMs >= 0.65 && wind < 14 && wave < 0.5) {
+          midBadge = "Güçlü Akıntı • Kontrollü LRF";
+        } else if ((wave >= 0.5 || hasLongPeriod) && wind < 14) {
+          midBadge = "Dalgalı / Kabarmalı Deniz • Kontrollü LRF";
+        } else if (wind >= 14 && curMs >= 0.65) {
+          midBadge = `Orta ${windLabel} / Akıntı • Kontrollü LRF`;
+        } else if (wind >= 14) {
+          midBadge = `Orta ${windLabel} • Kontrollü LRF`;
+        }
         return {
-          badge: "Orta Rüzgar / Akıntı • Aktif LRF Koşulu",
+          badge: midBadge,
           badgeClass: "lrf-badge lrf-badge--orange lrf-badge--sm",
           title: `${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Jig Head (+ Silikon) veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr Mikro Jig`,
-          desc: `Seçili ${depthText} merada dibi hissetmek ve misina karnını kesmek için ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Round/Dart jig head veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr mikro jig kullanın; kamış ucunu suya yakın tutarak boşluğu hızlı alın.${curNote}${bioNote}${waveNote}`,
+          desc: `Seçili ${depthText}, ${terrainText} merada dibi hissetmek ve misina karnını kesmek için ${leaderRec} ile ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr ${headRec} veya ${mjMin.toFixed(1)}–${mjMax.toFixed(1)} gr mikro jig kullanın; kamış ucunu suya yakın tutarak boşluğu hızlı alın.${windTypeNote}${terrainNote}${curNote}${bioNote}${waveNote}`,
         };
       }
 
@@ -1490,7 +1849,7 @@ document.addEventListener("DOMContentLoaded", () => {
           badge: "İdeal LRF Koşulu • Altın Denge",
           badgeClass: "lrf-badge lrf-badge--teal lrf-badge--sm",
           title: `${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Jig Head + 4–5 cm Kokulu Silikon`,
-          desc: `Hafif meltem ve dengeli akıntı ${depthText} mera için en verimli koşuldur. PE #0.2–#0.4 ip, 0.14–0.16 mm florokarbon lider ve ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Round veya Dart Head ile yüksek hissiyat yakalarsınız.${curNote}${bioNote}${waveNote}`,
+          desc: `Hafif meltem ve dengeli akıntı ${depthText}, ${terrainText} mera için en verimli koşuldur. PE #0.2–#0.4 ip, ${leaderRec} ve ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr ${headRec} ile yüksek hissiyat yakalarsınız.${windTypeNote}${terrainNote}${curNote}${bioNote}${waveNote}`,
         };
       }
 
@@ -1498,7 +1857,7 @@ document.addEventListener("DOMContentLoaded", () => {
         badge: "Sakin Deniz • Ultra Hafif Finesse",
         badgeClass: "lrf-badge lrf-badge--cyan lrf-badge--sm",
         title: `${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr Mikro Jig Head + İnce Silikon`,
-        desc: `Deniz çarşaf gibi sakin. Seçili ${depthText} merada 0.12–0.14 mm ince florokarbon lider, ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr ultra hafif jig head ve sessiz sunumla seçici balıkları kandırabilirsiniz.${bioNote}${waveNote}`,
+        desc: `Deniz çarşaf gibi sakin. Seçili ${depthText}, ${terrainText} merada ${leaderRec}, ${jhMin.toFixed(1)}–${jhMax.toFixed(1)} gr ${headRec} ve sessiz sunumla seçici balıkları kandırabilirsiniz.${windTypeNote}${terrainNote}${bioNote}${waveNote}`,
       };
     };
 
@@ -1532,7 +1891,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    const updateDayLureColorUI = (label, cloudCover, weatherCode, isDay, waveHeight, uvIndex) => {
+    const updateDayLureColorUI = (label, cloudCover, weatherCode, isDay, waveHeight, uvIndex, extraMurky = false) => {
       const emojiEl = document.getElementById("lrfDayEmoji");
       const spotLabelEl = document.getElementById("lrfDaySpotLabel");
       const skyNameEl = document.getElementById("lrfDaySkyName");
@@ -1547,7 +1906,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const cloud = hasCloud ? Math.max(0, Math.min(100, Math.round(cloudCover))) : 50;
       const wCode = typeof weatherCode === "number" && !Number.isNaN(weatherCode) ? weatherCode : 0;
       const isRainOrStorm = wCode >= 51;
-      const isMurkyWave = typeof waveHeight === "number" && !Number.isNaN(waveHeight) && waveHeight >= 0.65;
+      const isMurkyWave = Boolean(extraMurky) || (typeof waveHeight === "number" && !Number.isNaN(waveHeight) && waveHeight >= 0.65);
       const isNightNow = isDay === 0;
 
       const hasUv = typeof uvIndex === "number" && !Number.isNaN(uvIndex);
@@ -1660,7 +2019,87 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
+    const resetFieldIntelUI = () => {
+      const goldenCell = document.getElementById("lrfGoldenWindowCell");
+      const goldenBadge = document.getElementById("lrfGoldenBadge");
+      const goldenTimes = document.getElementById("lrfGoldenTimes");
+      const goldenDesc = document.getElementById("lrfGoldenDesc");
+      const trendCell = document.getElementById("lrfWindTrendCell");
+      const trendBadge = document.getElementById("lrfWindTrendBadge");
+      const trendVal = document.getElementById("lrfWindTrendVal");
+      const trendDesc = document.getElementById("lrfWindTrendDesc");
+      const spCell = document.getElementById("lrfSpeciesCell");
+      const spBadge = document.getElementById("lrfSpeciesTempBadge");
+      const spTags = document.getElementById("lrfSpeciesTags");
+      const spDesc = document.getElementById("lrfSpeciesDesc");
+
+      if (goldenCell) goldenCell.classList.remove("lrf-field-intel__cell--golden");
+      if (goldenBadge) { goldenBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--xs"; goldenBadge.textContent = "Veri Bekleniyor"; }
+      if (goldenTimes) goldenTimes.textContent = "--:-- / --:--";
+      if (goldenDesc) goldenDesc.textContent = "Mera seçildiğinde gündoğumu, günbatımı ve altın av penceresi geri sayımı görünür.";
+
+      if (trendCell) trendCell.classList.remove("lrf-field-intel__cell--warn", "lrf-field-intel__cell--good");
+      if (trendBadge) { trendBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--xs"; trendBadge.textContent = "Veri Bekleniyor"; }
+      if (trendVal) trendVal.textContent = "--";
+      if (trendDesc) trendDesc.textContent = "Önümüzdeki saatlerde rüzgarın yatışma veya sertleşme eğilimi burada hesaplanır.";
+
+      if (spCell) spCell.classList.remove("lrf-field-intel__cell--good");
+      if (spBadge) { spBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--xs"; spBadge.textContent = "Su -- °C"; }
+      if (spTags) spTags.innerHTML = '<span class="lrf-field-intel__tag">Mera bekleniyor</span>';
+      if (spDesc) spDesc.textContent = "Deniz suyu sıcaklığı, gün/gece ve su berraklığına göre kıyıdaki aktif türler.";
+    };
+
+    const updateFieldIntelUI = (golden, trend, species) => {
+      const goldenCell = document.getElementById("lrfGoldenWindowCell");
+      const goldenBadge = document.getElementById("lrfGoldenBadge");
+      const goldenTimes = document.getElementById("lrfGoldenTimes");
+      const goldenDesc = document.getElementById("lrfGoldenDesc");
+      if (golden) {
+        if (goldenCell) goldenCell.classList.toggle("lrf-field-intel__cell--golden", Boolean(golden.isGoldenNow));
+        if (goldenBadge) { goldenBadge.className = golden.badgeCls; goldenBadge.textContent = golden.badge; }
+        if (goldenTimes) goldenTimes.textContent = golden.val;
+        if (goldenDesc) goldenDesc.textContent = golden.desc;
+      }
+
+      const trendCell = document.getElementById("lrfWindTrendCell");
+      const trendBadge = document.getElementById("lrfWindTrendBadge");
+      const trendVal = document.getElementById("lrfWindTrendVal");
+      const trendDesc = document.getElementById("lrfWindTrendDesc");
+      if (trend) {
+        if (trendCell) {
+          trendCell.classList.toggle("lrf-field-intel__cell--warn", trend.dir === "rising");
+          trendCell.classList.toggle("lrf-field-intel__cell--good", trend.dir === "easing");
+        }
+        if (trendBadge) { trendBadge.className = trend.badgeCls; trendBadge.textContent = trend.badge; }
+        if (trendVal) trendVal.textContent = trend.val;
+        if (trendDesc) trendDesc.textContent = trend.desc;
+      }
+
+      const spCell = document.getElementById("lrfSpeciesCell");
+      const spBadge = document.getElementById("lrfSpeciesTempBadge");
+      const spTags = document.getElementById("lrfSpeciesTags");
+      const spDesc = document.getElementById("lrfSpeciesDesc");
+      if (species) {
+        if (spCell) spCell.classList.toggle("lrf-field-intel__cell--good", Boolean(species.hot));
+        if (spBadge) {
+          spBadge.className = species.hot ? "lrf-badge lrf-badge--teal lrf-badge--xs" : "lrf-badge lrf-badge--cyan lrf-badge--xs";
+          spBadge.textContent = species.tempBadge;
+        }
+        if (spTags) {
+          lrfClearNode(spTags);
+          species.tags.forEach((t) => {
+            const el = document.createElement("span");
+            el.className = species.hot ? "lrf-field-intel__tag lrf-field-intel__tag--hot" : "lrf-field-intel__tag";
+            el.textContent = t;
+            spTags.appendChild(el);
+          });
+        }
+        if (spDesc) spDesc.textContent = species.desc;
+      }
+    };
+
     const resetSpotMetricsUI = () => {
+      resetFieldIntelUI();
       if (windSpeedEl) windSpeedEl.textContent = "-- km/s";
       if (windDirEl) windDirEl.textContent = "--";
       if (tempEl) tempEl.textContent = "-- °C";
@@ -1763,8 +2202,8 @@ document.addEventListener("DOMContentLoaded", () => {
       spotStatusEl.classList.remove("lrf-tool-status--error");
       spotStatusEl.textContent = `${label} için Open-Meteo hava ve deniz verileri çekiliyor...`;
 
-      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m,pressure_msl,cloud_cover,weather_code,is_day,uv_index&hourly=pressure_msl&past_days=1&forecast_days=1&wind_speed_unit=kmh&timezone=auto`;
-      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,sea_surface_temperature,ocean_current_velocity,ocean_current_direction&timezone=auto`;
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,cloud_cover,weather_code,is_day,uv_index&hourly=pressure_msl,wind_speed_10m,wind_gusts_10m&daily=sunrise,sunset&past_days=1&forecast_days=2&wind_speed_unit=kmh&timezone=auto`;
+      const marineUrl = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,wave_period,swell_wave_height,wave_direction,sea_surface_temperature,ocean_current_velocity,ocean_current_direction&timezone=auto`;
 
       const fetchController = typeof AbortController !== "undefined" ? new AbortController() : null;
       const marineController = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -1824,15 +2263,23 @@ document.addEventListener("DOMContentLoaded", () => {
           return Number.isFinite(n) ? n : Number.NaN;
         };
         const windSpeed = toFiniteNum(currentWeather.wind_speed_10m);
+        const parsedGusts = toFiniteNum(currentWeather.wind_gusts_10m);
+        const windGusts = !Number.isNaN(parsedGusts) ? parsedGusts : null;
         const windDir = toFiniteNum(currentWeather.wind_direction_10m);
+        const windProfile = !Number.isNaN(windDir) ? getTurkishWindProfile(windDir, lat, lon) : null;
+        const effectiveWind = !Number.isNaN(windSpeed) ? computeEffectiveWind(windSpeed, windGusts) : null;
         const temp = toFiniteNum(currentWeather.temperature_2m);
         const cloudCover = toFiniteNum(currentWeather.cloud_cover);
         const weatherCode = toFiniteNum(currentWeather.weather_code);
         const isDayFlag = toFiniteNum(currentWeather.is_day);
         const uvIndex = toFiniteNum(currentWeather.uv_index);
         const parsedWave = toFiniteNum(marineData && marineData.current ? marineData.current.wave_height : null);
+        const parsedWavePeriod = toFiniteNum(marineData && marineData.current ? marineData.current.wave_period : null);
+        const parsedSwell = toFiniteNum(marineData && marineData.current ? marineData.current.swell_wave_height : null);
+        const wavePeriod = !Number.isNaN(parsedWavePeriod) ? parsedWavePeriod : null;
+        const swellHeight = !Number.isNaN(parsedSwell) ? parsedSwell : null;
         const apiWaveHeight = !Number.isNaN(parsedWave) ? parsedWave : null;
-        const hybridWave = resolveHybridWaveHeight(lat, lon, apiWaveHeight, windSpeed, windDir);
+        const hybridWave = resolveHybridWaveHeight(lat, lon, apiWaveHeight, effectiveWind !== null ? effectiveWind : windSpeed, windDir);
         const waveHeight = hybridWave ? hybridWave.heightM : apiWaveHeight;
         const parsedSeaTemp = toFiniteNum(marineData && marineData.current ? marineData.current.sea_surface_temperature : null);
         const seaTemp = !Number.isNaN(parsedSeaTemp) ? parsedSeaTemp : null;
@@ -1840,17 +2287,39 @@ document.addEventListener("DOMContentLoaded", () => {
         const parsedCurrentDir = toFiniteNum(marineData && marineData.current ? marineData.current.ocean_current_direction : null);
         const rawCurUnit = String((marineData && marineData.current_units && marineData.current_units.ocean_current_velocity) || "km/h").toLowerCase();
         const apiCurrentMs = !Number.isNaN(parsedCurrent) ? (rawCurUnit.includes("m/s") ? parsedCurrent : rawCurUnit.includes("kn") ? parsedCurrent * 0.514444 : rawCurUnit.includes("mp") ? parsedCurrent * 0.44704 : parsedCurrent / 3.6) : null;
-        const hybridCurrent = resolveHybridMarineCurrent(lat, lon, apiCurrentMs, !Number.isNaN(parsedCurrentDir) ? parsedCurrentDir : null, windSpeed, windDir, waveHeight);
+        const hybridCurrent = resolveHybridMarineCurrent(lat, lon, apiCurrentMs, !Number.isNaN(parsedCurrentDir) ? parsedCurrentDir : null, effectiveWind !== null ? effectiveWind : windSpeed, windDir, waveHeight);
         const currentVelocity = hybridCurrent ? hybridCurrent.velocityMs : null;
 
-        if (windSpeedEl) windSpeedEl.textContent = !Number.isNaN(windSpeed) ? `${windSpeed.toFixed(1)} km/s` : "--";
-        if (windDirEl) windDirEl.textContent = !Number.isNaN(windDir) ? `${getCompassDirection(windDir)} (${Math.round(windDir)}°)` : "--";
+        if (windSpeedEl) {
+          if (!Number.isNaN(windSpeed)) {
+            const gustSuffix = windGusts !== null && windGusts >= windSpeed + 3 ? ` (Hamle ${Math.round(windGusts)})` : "";
+            windSpeedEl.textContent = `${windSpeed.toFixed(1)} km/s${gustSuffix}`;
+          } else {
+            windSpeedEl.textContent = "--";
+          }
+        }
+        if (windDirEl) {
+          if (!Number.isNaN(windDir)) {
+            windDirEl.textContent = windProfile
+              ? `${windProfile.name} • ${windProfile.short} (${Math.round(windDir)}°)`
+              : `${getCompassDirection(windDir)} (${Math.round(windDir)}°)`;
+          } else {
+            windDirEl.textContent = "--";
+          }
+        }
         if (tempEl) {
           const airTxt = !Number.isNaN(temp) ? `${temp.toFixed(1)} °C` : "--";
           const seaTxt = seaTemp !== null && !Number.isNaN(seaTemp) ? ` • Su ${seaTemp.toFixed(1)} °C` : "";
           tempEl.textContent = `${airTxt}${seaTxt}`;
         }
-        if (waveEl) waveEl.textContent = waveHeight !== null && !Number.isNaN(waveHeight) ? `${waveHeight.toFixed(2)} m` : "Kıyı dışı / Veri yok";
+        if (waveEl) {
+          if (waveHeight !== null && !Number.isNaN(waveHeight)) {
+            const perTxt = wavePeriod !== null && wavePeriod > 0 ? ` (${wavePeriod.toFixed(1)} sn)` : "";
+            waveEl.textContent = `${waveHeight.toFixed(2)} m${perTxt}`;
+          } else {
+            waveEl.textContent = "Kıyı dışı / Veri yok";
+          }
+        }
         if (waveSourceEl) {
           waveSourceEl.textContent = hybridWave ? hybridWave.sourceLabel : "Veri alınamadı";
           waveSourceEl.className = `lrf-spec-card__source ${hybridWave ? (hybridWave.source === "live" ? "lrf-spec-card__source--live" : "lrf-spec-card__source--estimated") : ""}`.trim();
@@ -1865,8 +2334,23 @@ document.addEventListener("DOMContentLoaded", () => {
         if (currentDirEl) {
           currentDirEl.textContent = hybridCurrent && hybridCurrent.directionDeg !== null ? `${getCompassDirection(hybridCurrent.directionDeg)} (${Math.round(hybridCurrent.directionDeg)}°)` : "--";
         }
-        updateDayLureColorUI(label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(weatherCode) ? weatherCode : null, !Number.isNaN(isDayFlag) ? isDayFlag : 1, waveHeight, !Number.isNaN(uvIndex) ? uvIndex : null);
-        updateMoonLureColorUI(lat, lon, label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(isDayFlag) ? isDayFlag : 0);
+        const weatherSafety = evaluateWeatherSafety(weatherCode);
+        const goldenWindow = computeGoldenWindow(weatherData.daily, currentWeather.time);
+        const windTrend = computeWindTrend(weatherData.hourly, currentWeather.time, effectiveWind !== null ? effectiveWind : (!Number.isNaN(windSpeed) ? windSpeed : null));
+        const isWindSwellMurky = Boolean(
+          weatherSafety.level === "heavy-rain" ||
+          (windProfile && windProfile.onshoreSwell && windProfile.murkyRisk && effectiveWind !== null && effectiveWind >= 17) ||
+          (wavePeriod !== null && wavePeriod >= 5.5 && waveHeight !== null && waveHeight >= 0.35),
+        );
+        const speciesInfo = computeTargetSpeciesByTemp(
+          seaTemp !== null && !Number.isNaN(seaTemp) ? seaTemp : null,
+          isDayFlag !== 0,
+          isWindSwellMurky || (waveHeight !== null && waveHeight >= 0.65),
+          Boolean(goldenWindow && goldenWindow.isGoldenNow),
+        );
+        updateFieldIntelUI(goldenWindow, windTrend, speciesInfo);
+        updateDayLureColorUI(label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(weatherCode) ? weatherCode : null, !Number.isNaN(isDayFlag) ? isDayFlag : 1, waveHeight, !Number.isNaN(uvIndex) ? uvIndex : null, isWindSwellMurky);
+        updateMoonLureColorUI(lat, lon, label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(isDayFlag) ? isDayFlag : 0, waveHeight, isWindSwellMurky);
         if (typeof window.lrfRefreshChecklistPriorities === "function") window.lrfRefreshChecklistPriorities();
 
         const pressureStripEl = document.getElementById("lrfPressureStrip");
@@ -1918,6 +2402,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (typeof window.lrfDrawMetricMicros === "function") {
           window.lrfDrawMetricMicros({
             windSpeed: !Number.isNaN(windSpeed) ? windSpeed : null,
+            windGusts: windGusts !== null && !Number.isNaN(windGusts) ? windGusts : null,
+            effectiveWind: effectiveWind !== null && !Number.isNaN(effectiveWind) ? effectiveWind : null,
             windDir: !Number.isNaN(windDir) ? windDir : null,
             airTemp: !Number.isNaN(temp) ? temp : null,
             seaTemp: seaTemp !== null && !Number.isNaN(seaTemp) ? seaTemp : null,
@@ -2017,8 +2503,13 @@ document.addEventListener("DOMContentLoaded", () => {
           lon: Number(lon),
           label,
           windSpeed: !Number.isNaN(windSpeed) ? windSpeed : null,
+          windGusts,
+          effectiveWind,
           windDir: !Number.isNaN(windDir) ? windDir : null,
+          windProfile,
           waveHeight: hasWave ? waveHeight : null,
+          wavePeriod,
+          swellHeight,
           waveSource: hybridWave ? hybridWave.source : null,
           waveSourceLabel: hybridWave ? hybridWave.sourceLabel : null,
           seaTemp: seaTemp !== null && !Number.isNaN(seaTemp) ? seaTemp : null,
@@ -2031,10 +2522,20 @@ document.addEventListener("DOMContentLoaded", () => {
           isChannel: hybridCurrent ? hybridCurrent.isChannel : false,
           pressureDiff: pressureDiff !== null && !Number.isNaN(pressureDiff) ? pressureDiff : null,
           currentPressure: !Number.isNaN(currentPressure) ? currentPressure : null,
+          weatherSafety,
+          isGoldenNow: Boolean(goldenWindow && goldenWindow.isGoldenNow),
           active: true,
         };
 
-        const condScore = computeLrfConditionScore(windSpeed, hasWave ? waveHeight : null, pressureDiff, currentPressure, temp, currentVelocity);
+        const condScore = computeLrfConditionScore(windSpeed, hasWave ? waveHeight : null, pressureDiff, currentPressure, temp, currentVelocity, {
+          windGusts,
+          wavePeriod,
+          swellHeight,
+          windProfile,
+          weatherSafety,
+          isGoldenNow: Boolean(goldenWindow && goldenWindow.isGoldenNow),
+        });
+        window.lrfLiveSpotConditions.condScore = condScore;
         if (scoreStripEl && scoreValueEl && condScore === null) {
           scoreStripEl.classList.remove("lrf-score-strip--high", "lrf-score-strip--mid", "lrf-score-strip--low");
           scoreStripEl.classList.add("lrf-score-strip--neutral");
@@ -2066,9 +2567,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
           // Puanı gerçekten düşüren etkenleri dinamik tespit et (çelişkiyi önler)
           const issues = [];
+          if (weatherSafety && weatherSafety.level === "lightning") {
+            issues.push("gök gürültülü sağanak (karbon kamış yıldırım riski)");
+          } else if (weatherSafety && weatherSafety.level === "heavy-rain") {
+            issues.push("kuvvetli sağanak yağış");
+          }
           if (!Number.isNaN(windSpeed)) {
-            if (windSpeed >= 24) issues.push(`sert rüzgar (${windSpeed.toFixed(1)} km/s)`);
-            else if (windSpeed >= 14) issues.push(`orta-kuvvetli rüzgar (${windSpeed.toFixed(1)} km/s)`);
+            const wName = windProfile ? windProfile.name : "rüzgar";
+            if (windGusts !== null && windGusts >= 26 && windGusts - windSpeed >= 7) {
+              issues.push(`hamleli ${wName} (ort. ${windSpeed.toFixed(0)} / hamle ${Math.round(windGusts)} km/s)`);
+            } else if (windSpeed >= 24) {
+              issues.push(`sert ${wName} (${windSpeed.toFixed(1)} km/s)`);
+            } else if (windSpeed >= 14) {
+              issues.push(`orta-kuvvetli ${wName} (${windSpeed.toFixed(1)} km/s)`);
+            }
+          }
+          if (wavePeriod !== null && wavePeriod >= 5.2 && hasWave && waveHeight >= 0.3) {
+            issues.push(`uzun periyotlu kıyı kabarması (${wavePeriod.toFixed(1)} sn)`);
           }
           if (hasWave) {
             if (waveHeight >= 0.9) issues.push(`yüksek dalga (${waveHeight.toFixed(2)} m)`);
@@ -2163,11 +2678,21 @@ document.addEventListener("DOMContentLoaded", () => {
           const lc = window.lrfLiveSpotConditions;
           if (!lc || !lc.active) return;
           const activeDepth = spotDepthSelectEl ? spotDepthSelectEl.value : "mid";
+          const terrainEl = document.getElementById("lrfCalcTerrain");
+          const activeTerrain = terrainEl ? terrainEl.value : "balanced";
           const advice = buildLrfTackleAdvice(lc.windSpeed, lc.waveHeight, {
             currentVelocity: lc.currentVelocity,
             currentSourceLabel: lc.currentSourceLabel,
             isChannel: lc.isChannel,
             depth: activeDepth,
+            terrain: activeTerrain,
+            windGusts: lc.windGusts,
+            wavePeriod: lc.wavePeriod,
+            swellHeight: lc.swellHeight,
+            condScore: lc.condScore,
+            weatherSafety: lc.weatherSafety,
+            isGoldenNow: lc.isGoldenNow,
+            windProfile: lc.windProfile,
             pressureDiff: lc.pressureDiff,
             seaTemp: lc.seaTemp,
             windDir: lc.windDir,
@@ -3951,18 +4476,45 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    // misina-ve-lider.html (PE_META & FC_KG_TABLE & KNOT_META) ile kalibreli tek fizik tablosu
     const RIG_TABLE = {
-      0.2: { baseLeader: 0.14, clip: "#000 (2–3 kg)", knot: "Albright / Mahin Düğümü", breakKg: 2.2 },
-      0.3: { baseLeader: 0.16, clip: "#00 (3–5 kg)", knot: "FG veya Albright Düğümü", breakKg: 3.3 },
-      0.4: { baseLeader: 0.18, clip: "#00 – #0 (4–6 kg)", knot: "FG Düğümü", breakKg: 4.3 },
-      0.6: { baseLeader: 0.22, clip: "#0 (6–8 kg)", knot: "FG Düğümü", breakKg: 6.0 },
-      0.8: { baseLeader: 0.25, clip: "#0 – #1 (8–10 kg)", knot: "FG Düğümü", breakKg: 7.8 },
+      0.2: { baseLeader: 0.14, clip: "#000 (2–3 kg)", clipKg: 2.5, knot: "Albright / Mahin Düğümü", knotEff: 0.78, breakKg: 2.0 },
+      0.3: { baseLeader: 0.16, clip: "#00 (3–5 kg)", clipKg: 4.5, knot: "FG veya Mahin Düğümü", knotEff: 0.85, breakKg: 2.8 },
+      0.4: { baseLeader: 0.18, clip: "#00 – #0 (4–6 kg)", clipKg: 5.5, knot: "FG Düğümü", knotEff: 0.90, breakKg: 3.8 },
+      0.6: { baseLeader: 0.22, clip: "#0 (6–8 kg)", clipKg: 7.0, knot: "FG Düğümü", knotEff: 0.90, breakKg: 5.2 },
+      0.8: { baseLeader: 0.25, clip: "#0 – #1 (8–10 kg)", clipKg: 9.0, knot: "FG Düğümü", knotEff: 0.90, breakKg: 6.8 },
+    };
+
+    const FC_BREAK_POINTS = [
+      [0.12, 1.1],
+      [0.14, 1.5],
+      [0.16, 1.9],
+      [0.18, 2.4],
+      [0.20, 3.0],
+      [0.22, 3.6],
+      [0.24, 4.3],
+      [0.26, 5.0],
+      [0.28, 5.8],
+      [0.30, 6.6],
+    ];
+
+    const getFcBreakKg = (mm) => {
+      if (mm <= FC_BREAK_POINTS[0][0]) return FC_BREAK_POINTS[0][1];
+      for (let i = 1; i < FC_BREAK_POINTS.length; i += 1) {
+        const [x0, y0] = FC_BREAK_POINTS[i - 1];
+        const [x1, y1] = FC_BREAK_POINTS[i];
+        if (mm <= x1) {
+          const t = (mm - x0) / (x1 - x0);
+          return Number((y0 + (y1 - y0) * t).toFixed(2));
+        }
+      }
+      return FC_BREAK_POINTS[FC_BREAK_POINTS.length - 1][1];
     };
 
     const DRAG_PROFILES = {
-      finesse: { pctMin: 20, pctMax: 26, pinPct: 23, shortLabel: "Hassas (%23)", color: "#0097a7" },
-      balanced: { pctMin: 26, pctMax: 33, pinPct: 30, shortLabel: "İdeal (%30)", color: "#0d9488" },
-      rocky: { pctMin: 34, pctMax: 42, pinPct: 38, shortLabel: "Sert Mera (%38)", color: "#ea580c" },
+      finesse: { pctMin: 22, pctMax: 28, pinPct: 25, shortLabel: "Hassas (%25)", color: "#0097a7" },
+      balanced: { pctMin: 27, pctMax: 33, pinPct: 30, shortLabel: "İdeal (%30)", color: "#0d9488" },
+      rocky: { pctMin: 33, pctMax: 40, pinPct: 36, shortLabel: "Sert Mera (%36)", color: "#ea580c" },
     };
 
     const LEADER_LENGTH_TABLE = {
@@ -3979,21 +4531,31 @@ document.addEventListener("DOMContentLoaded", () => {
       let rawMin = Math.max(0.12, cfg.baseLeader + offset);
       let rawMax = Math.max(0.14, cfg.baseLeader + offset + 0.02);
       if (peSelect.value === "0.2" && terrainSelect.value === "rocky") {
-        // PE #0.2 ana ip çekerini aşmamak için lider tavanını 0.15–0.16 mm ile sınırla
+        // PE #0.2 ana ip çekerini (2.0 kg) aşmamak için lider tavanını 0.15–0.16 mm ile sınırla
         rawMin = 0.15;
         rawMax = 0.16;
       }
       const lMin = rawMin.toFixed(2);
       const lMax = rawMax.toFixed(2);
 
-      const dragMinKg = ((cfg.breakKg * dragCfg.pctMin) / 100).toFixed(1);
-      const dragMaxKg = ((cfg.breakKg * dragCfg.pctMax) / 100).toFixed(1);
-      const dragText = `~${dragMinKg} – ${dragMaxKg} kg (%${dragCfg.pinPct} çeker)`;
+      // Zayıf Halka (System Limit) = min(PE, FC Lider, Düğüm Verimi × min(PE, FC), Klips)
+      const avgLeaderMm = (Number(lMin) + Number(lMax)) / 2;
+      const fcBreakKg = getFcBreakKg(avgLeaderMm);
+      const knotBreakKg = Number((Math.min(cfg.breakKg, fcBreakKg) * cfg.knotEff).toFixed(2));
+      const systemLimitKg = Number(Math.min(cfg.breakKg, fcBreakKg, knotBreakKg, cfg.clipKg).toFixed(2));
 
-      if (resLeader) resLeader.textContent = `${lMin} mm – ${lMax} mm`;
+      const dragMinRaw = (systemLimitKg * dragCfg.pctMin) / 100;
+      const dragMaxRaw = (systemLimitKg * dragCfg.pctMax) / 100;
+      const dragMinKg = dragMinRaw.toFixed(2);
+      const dragMaxKg = dragMaxRaw.toFixed(2);
+      const dragMinGr = Math.round((dragMinRaw * 1000) / 10) * 10;
+      const dragMaxGr = Math.round((dragMaxRaw * 1000) / 10) * 10;
+      const dragText = `~${dragMinKg} – ${dragMaxKg} kg (${dragMinGr}–${dragMaxGr} gr • zayıf halkanın %${dragCfg.pinPct}'i)`;
+
+      if (resLeader) resLeader.textContent = `${lMin} mm – ${lMax} mm (~${fcBreakKg.toFixed(1)} kg)`;
       if (resLeaderLen) resLeaderLen.textContent = LEADER_LENGTH_TABLE[terrainSelect.value] || LEADER_LENGTH_TABLE.balanced;
       if (resClip) resClip.textContent = cfg.clip;
-      if (resKnot) resKnot.textContent = cfg.knot;
+      if (resKnot) resKnot.textContent = `${cfg.knot} (%${Math.round(cfg.knotEff * 100)} verim)`;
       if (resDrag) resDrag.textContent = dragText;
 
       drawRigChainCanvas({
@@ -4003,25 +4565,35 @@ document.addEventListener("DOMContentLoaded", () => {
         leaderLen: LEADER_LENGTH_TABLE[terrainSelect.value] || LEADER_LENGTH_TABLE.balanced,
         clip: cfg.clip,
         knot: cfg.knot,
+        knotEffPct: Math.round(cfg.knotEff * 100),
         dragRange: `~${dragMinKg}–${dragMaxKg} kg`,
-        breakKg: cfg.breakKg,
+        breakKg: systemLimitKg,
+        peBreakKg: cfg.breakKg,
+        fcBreakKg,
         dragCfg,
         terrain: terrainSelect.value,
       });
     };
 
     let lrfLastRigState = null;
-    let lrfRigAnimId = 0;
-    let lrfPrevPinPct = 30;
+    let lrfRigRafId = 0;
+    let lrfRigLastTs = 0;
+    let lrfRigTimeAcc = 0;
+    let lrfRigCurrentPinPct = 30;
+    let lrfRigPullActive = false;
+    let lrfRigPullProgress = 0;
+    let lrfRigVisible = true;
+    const lrfRigReduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const rigPullBtn = document.getElementById("lrfRigPullBtn");
 
-    const drawRigChainCanvas = (state, immediate = false) => {
+    const drawRigTelemetryFrame = (dt) => {
+      const state = lrfLastRigState;
       const canvas = document.getElementById("lrfRigCanvas");
-      if (!canvas) return;
-      lrfLastRigState = state;
+      if (!state || !canvas) return;
 
       const stage = canvas.parentElement;
       const cssW = Math.max(240, (stage ? stage.clientWidth : canvas.clientWidth) || 320);
-      const cssH = Math.max(140, (stage ? stage.clientHeight : canvas.clientHeight) || 176);
+      const cssH = Math.max(170, (stage ? stage.clientHeight : canvas.clientHeight) || 206);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
@@ -4032,6 +4604,343 @@ document.addEventListener("DOMContentLoaded", () => {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
+      const dCfg = state.dragCfg || DRAG_PROFILES.balanced;
+      const targetPin = dCfg.pinPct;
+
+      lrfRigTimeAcc += dt;
+      lrfRigCurrentPinPct += (targetPin - lrfRigCurrentPinPct) * Math.min(1, dt * 10);
+
+      if (lrfRigPullActive && !lrfRigReduceMotion) {
+        lrfRigPullProgress += dt * 0.72;
+        if (lrfRigPullProgress >= 1.45) {
+          lrfRigPullProgress = 0;
+          lrfRigPullActive = false;
+        }
+      }
+
+      // Canlı gerilim oranı (0..1 sistem limitine göre): normalde kalama bandında nefes alır, testte kalama eşiğini zorlar
+      const idleBreath = lrfRigReduceMotion ? 0 : Math.sin(lrfRigTimeAcc * 2.5) * 0.025;
+      const dragNorm = lrfRigCurrentPinPct / 100;
+      let surgeNorm = dragNorm + idleBreath;
+      let dragEngaged = false;
+      if (lrfRigPullActive) {
+        const ramp = lrfRigPullProgress <= 0.75 ? lrfRigPullProgress / 0.75 : 1 - (lrfRigPullProgress - 0.75) / 0.7;
+        const eased = Math.max(0, Math.min(1, Math.sin(ramp * Math.PI * 0.5)));
+        surgeNorm = Math.min(0.92, dragNorm * 0.55 + eased * (Math.max(dragNorm + 0.16, 0.52)));
+        dragEngaged = surgeNorm >= dragNorm * 0.96;
+      }
+      const liveKg = state.breakKg * surgeNorm;
+      const isBalanced = state.fcBreakKg < state.peBreakKg;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const isCompact = cssW < 360;
+      const padL = isCompact ? 12 : 16;
+      const padR = isCompact ? 12 : 16;
+      const usableW = cssW - padL - padR;
+
+      // 1. Koyu okyanus telemetri arka planı
+      const bg = ctx.createLinearGradient(0, 0, 0, cssH);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.55, "#0b2436");
+      bg.addColorStop(1, "#071724");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      // İnce telemetri grid çizgileri
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 3; g += 1) {
+        const gx = padL + usableW * (g / 4);
+        ctx.beginPath();
+        ctx.setLineDash([3, 5]);
+        ctx.moveTo(gx, 34);
+        ctx.lineTo(gx, cssH - 54);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // 2. Üst HUD rozetleri (Sol: Sistem Limiti / Canlı Yük, Sağ: Denge Durumu)
+      const hudText = lrfRigPullActive
+        ? `CANLI YÜK: ${liveKg.toFixed(2)} kg${dragEngaged ? " • KALAMA AKTİF" : ""}`
+        : `LİMİT: ${state.breakKg.toFixed(2)} kg • KALAMA: ${state.dragRange}`;
+      ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
+      const hudW = Math.min(usableW * (isCompact ? 0.64 : 0.62), ctx.measureText(hudText).width + 16);
+      ctx.fillStyle = lrfRigPullActive && dragEngaged ? "rgba(13, 148, 136, 0.28)" : "rgba(7, 24, 36, 0.82)";
+      ctx.strokeStyle = lrfRigPullActive && dragEngaged ? "rgba(45, 212, 191, 0.65)" : "rgba(56, 189, 248, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(padL, 8, hudW, 20, 6);
+      else ctx.rect(padL, 8, hudW, 20);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = lrfRigPullActive && dragEngaged ? "#5eead4" : "#e0f2fe";
+      ctx.textAlign = "left";
+      ctx.fillText(hudText, padL + 8, 21, hudW - 14);
+
+      const balText = isBalanced ? "✓ İP KORUMALI" : "⚠ LİDER GÜÇLÜ";
+      const balW = ctx.measureText(balText).width + 14;
+      const balX = cssW - padR - balW;
+      ctx.fillStyle = isBalanced ? "rgba(16, 185, 129, 0.16)" : "rgba(245, 158, 11, 0.18)";
+      ctx.strokeStyle = isBalanced ? "rgba(52, 211, 153, 0.45)" : "rgba(251, 191, 36, 0.5)";
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(balX, 8, balW, 20, 6);
+      else ctx.rect(balX, 8, balW, 20);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = isBalanced ? "#6ee7b7" : "#fcd34d";
+      ctx.textAlign = "center";
+      ctx.fillText(balText, balX + balW / 2, 21);
+
+      // 3. Takım Zinciri: PE Örgü -> Düğüm -> FC Lider -> Mikro Klips
+      const chainY = isCompact ? 82 : 88;
+      const vibY = lrfRigPullActive && !lrfRigReduceMotion ? Math.sin(lrfRigTimeAcc * 42) * 1.4 : 0;
+      const leaderRatio = state.terrain === "rocky" ? 0.43 : state.terrain === "finesse" ? 0.34 : 0.39;
+      const xStart = padL;
+      const xKnot = xStart + usableW * (isCompact ? 0.33 : 0.36);
+      const xClip = Math.min(cssW - padR - (isCompact ? 30 : 28), xKnot + usableW * leaderRatio);
+
+      // Üst segment etiketleri
+      ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#22d3ee";
+      const peLabel = isCompact ? `PE #${state.peVal} (${state.peBreakKg.toFixed(1)}kg)` : `PE #${state.peVal} Örgü (${state.peBreakKg.toFixed(1)} kg)`;
+      ctx.fillText(peLabel, (xStart + xKnot) / 2, chainY - 19, Math.max(46, xKnot - xStart - 8));
+
+      ctx.fillStyle = "#38bdf8";
+      const fcLabel = isCompact
+        ? `FC ${state.lMin.toFixed(2)}–${state.lMax.toFixed(2)}`
+        : `FC Lider ${state.lMin.toFixed(2)}–${state.lMax.toFixed(2)} mm (${state.fcBreakKg.toFixed(1)} kg)`;
+      ctx.fillText(fcLabel, (xKnot + xClip) / 2, chainY - 19, Math.max(66, xClip - xKnot - 8));
+
+      // 3a. PE Örgü ip (glow + akan örgü dokusu)
+      const peThick = Math.max(2.0, Math.min(4.8, 1.6 + state.peVal * 3.8));
+      ctx.save();
+      ctx.shadowColor = "rgba(34, 211, 238, 0.55)";
+      ctx.shadowBlur = lrfRigPullActive ? 10 : 5;
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = peThick;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(xStart, chainY);
+      ctx.quadraticCurveTo((xStart + xKnot) / 2, chainY + vibY, xKnot - 8, chainY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Akan örgü çizgileri
+      ctx.strokeStyle = "rgba(7, 24, 36, 0.45)";
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 4]);
+      ctx.lineDashOffset = lrfRigReduceMotion ? 0 : -(lrfRigTimeAcc * (lrfRigPullActive ? 36 : 10));
+      ctx.beginPath();
+      ctx.moveTo(xStart + 2, chainY);
+      ctx.lineTo(xKnot - 9, chainY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
+
+      // 3b. Düğüm kapsülü (FG / Mahin / Albright) + gerilim nabzı
+      const pulseR = lrfRigPullActive && !lrfRigReduceMotion ? 9 + Math.sin(lrfRigTimeAcc * 18) * 3.5 : 0;
+      if (pulseR > 0) {
+        ctx.beginPath();
+        ctx.arc(xKnot, chainY, pulseR + 4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(251, 146, 60, 0.24)";
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.shadowColor = "rgba(251, 146, 60, 0.65)";
+      ctx.shadowBlur = lrfRigPullActive ? 12 : 6;
+      ctx.fillStyle = "#fb923c";
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(xKnot - 9, chainY - 5, 18, 10, 5);
+      else ctx.rect(xKnot - 9, chainY - 5, 18, 10);
+      ctx.fill();
+      ctx.strokeStyle = "#fef3c7";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#fdba74";
+      ctx.font = isCompact ? "700 8.2px Inter, system-ui, sans-serif" : "700 9px Inter, system-ui, sans-serif";
+      ctx.textAlign = isCompact ? "left" : "center";
+      const knotShort = `${state.knot.replace(" Düğümü", "").replace(" veya ", "/")} (%${state.knotEffPct || 85})`;
+      ctx.fillText(knotShort, isCompact ? padL : xKnot, chainY + 19, isCompact ? Math.max(72, xKnot - padL + 30) : undefined);
+
+      // 3c. Florokarbon Lider (parlak buz mavisi + iç cam parıltısı)
+      const avgLeader = (state.lMin + state.lMax) / 2;
+      const fcThick = Math.max(2.0, Math.min(5.0, 1.3 + avgLeader * 13));
+      ctx.save();
+      ctx.shadowColor = "rgba(56, 189, 248, 0.45)";
+      ctx.shadowBlur = lrfRigPullActive ? 9 : 4;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = fcThick;
+      ctx.beginPath();
+      ctx.moveTo(xKnot + 9, chainY);
+      ctx.quadraticCurveTo((xKnot + xClip) / 2, chainY - vibY, xClip - 2, chainY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Lider boyu etiketi
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = isCompact ? "600 8.2px Inter, system-ui, sans-serif" : "600 9px Inter, system-ui, sans-serif";
+      ctx.textAlign = isCompact ? "right" : "center";
+      const leaderLenX = isCompact ? xClip + 8 : (xKnot + xClip) / 2;
+      ctx.fillText(state.leaderLen, leaderLenX, chainY + 19, isCompact ? Math.max(64, xClip - xKnot + 12) : undefined);
+
+      // Gerilim testi enerji akış noktası (PE -> Klips)
+      if (lrfRigPullActive && !lrfRigReduceMotion) {
+        const waveT = (lrfRigTimeAcc * 1.8) % 1;
+        const wx = xStart + (xClip - xStart) * waveT;
+        const wg = ctx.createRadialGradient(wx, chainY, 1, wx, chainY, 10);
+        wg.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+        wg.addColorStop(0.5, "rgba(34, 211, 238, 0.55)");
+        wg.addColorStop(1, "rgba(34, 211, 238, 0)");
+        ctx.fillStyle = wg;
+        ctx.beginPath();
+        ctx.arc(wx, chainY, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3d. Mikro Klips (metalik gümüş)
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xClip - 2, chainY);
+      ctx.lineTo(xClip + 8, chainY - 5);
+      ctx.arc(xClip + 14, chainY, 5.5, -Math.PI * 0.65, Math.PI * 0.65, false);
+      ctx.lineTo(xClip + 4, chainY + 4);
+      ctx.stroke();
+
+      const clipShort = (state.clip || "#00").split(" ")[0];
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
+      ctx.textAlign = isCompact ? "right" : "center";
+      ctx.fillText(`Klips ${clipShort}`, isCompact ? cssW - padR : xClip + 10, chainY - 19);
+
+      // 4. Alt Bölüm: Dinamik Kalama Güvenlik Bandı (Telemetri Barı)
+      const barY = cssH - 42;
+      const barW = usableW;
+      const barH = 11;
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
+      ctx.textAlign = "left";
+      const dragTitle = isCompact ? `Kalama (%${dCfg.pinPct})` : `Kalama Bandı (%${dCfg.pinPct} Zayıf Halka)`;
+      ctx.fillText(dragTitle, padL, barY - 8, usableW * 0.48);
+
+      ctx.fillStyle = "#5eead4";
+      ctx.textAlign = "right";
+      const dragValText = isCompact
+        ? `${state.dragRange} (Limit ${state.breakKg.toFixed(2)})`
+        : `${state.dragRange} / Limit ~${state.breakKg.toFixed(2)} kg`;
+      ctx.fillText(dragValText, cssW - padR, barY - 8, usableW * 0.52);
+
+      // Güvenlik bölgeleri: Güvenli (%0-44), Dikkat (%44-72), Kopma Riski (%72-100)
+      const r = 5.5;
+      ctx.save();
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(padL, barY, barW, barH, r);
+      else ctx.rect(padL, barY, barW, barH);
+      ctx.clip();
+
+      ctx.fillStyle = "rgba(45, 212, 191, 0.22)";
+      ctx.fillRect(padL, barY, barW * 0.44, barH);
+      ctx.fillStyle = "rgba(251, 191, 36, 0.24)";
+      ctx.fillRect(padL + barW * 0.44, barY, barW * 0.28, barH);
+      ctx.fillStyle = "rgba(248, 113, 113, 0.28)";
+      ctx.fillRect(padL + barW * 0.72, barY, barW * 0.28, barH);
+
+      // Aktif önerilen kalama penceresi
+      const bandHalf = (dCfg.pctMax - dCfg.pctMin) / 2;
+      const bandStart = Math.max(0, (lrfRigCurrentPinPct - bandHalf) / 100);
+      const bandLen = Math.min(1 - bandStart, (bandHalf * 2) / 100);
+      ctx.fillStyle = "#14b8a6";
+      ctx.fillRect(padL + barW * bandStart, barY, barW * bandLen, barH);
+
+      // Gerilim testinde canlı yük dolum barı
+      if (lrfRigPullActive) {
+        const loadFillW = barW * Math.min(1, surgeNorm);
+        ctx.fillStyle = dragEngaged ? "rgba(94, 234, 212, 0.78)" : "rgba(56, 189, 248, 0.65)";
+        ctx.fillRect(padL, barY, loadFillW, barH);
+      }
+      ctx.restore();
+
+      // Bar kenarlığı
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.26)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(padL, barY, barW, barH, r);
+      else ctx.rect(padL, barY, barW, barH);
+      ctx.stroke();
+
+      // Dinamik işaretçi pini
+      const activePct = lrfRigPullActive ? surgeNorm * 100 : lrfRigCurrentPinPct;
+      const pinX = padL + barW * Math.min(0.98, Math.max(0.02, activePct / 100));
+      ctx.save();
+      ctx.shadowColor = lrfRigPullActive ? "rgba(94, 234, 212, 0.85)" : "rgba(34, 211, 238, 0.65)";
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(pinX, barY + barH / 2, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#071824";
+      ctx.fill();
+      ctx.strokeStyle = lrfRigPullActive && dragEngaged ? "#5eead4" : "#22d3ee";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.restore();
+
+      // Alt skala etiketleri
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 8.5px Inter, system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("0 kg", padL, barY + barH + 14);
+
+      const clampedLabelX = Math.max(padL + 48, Math.min(cssW - padR - 74, pinX));
+      ctx.textAlign = "center";
+      ctx.fillStyle = lrfRigPullActive && dragEngaged ? "#5eead4" : "#38bdf8";
+      ctx.font = "700 8.5px Inter, system-ui, sans-serif";
+      ctx.fillText(lrfRigPullActive ? `${liveKg.toFixed(2)} kg` : dCfg.shortLabel, clampedLabelX, barY + barH + 14);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "600 8.5px Inter, system-ui, sans-serif";
+      ctx.fillText(`~${state.breakKg.toFixed(2)} kg Zayıf Halka`, cssW - padR, barY + barH + 14);
+    };
+
+    const tickRigLoop = (ts) => {
+      if (!lrfRigVisible || lrfRigReduceMotion) {
+        lrfRigRafId = 0;
+        return;
+      }
+      const dt = lrfRigLastTs ? Math.min(0.05, (ts - lrfRigLastTs) / 1000) : 0.016;
+      lrfRigLastTs = ts;
+      drawRigTelemetryFrame(dt);
+      lrfRigRafId = requestAnimationFrame(tickRigLoop);
+    };
+
+    const startRigLoop = () => {
+      if (lrfRigReduceMotion) {
+        drawRigTelemetryFrame(0.016);
+        return;
+      }
+      if (!lrfRigRafId && lrfRigVisible) {
+        lrfRigLastTs = 0;
+        lrfRigRafId = requestAnimationFrame(tickRigLoop);
+      }
+    };
+
+    const stopRigLoop = () => {
+      if (lrfRigRafId) {
+        cancelAnimationFrame(lrfRigRafId);
+        lrfRigRafId = 0;
+      }
+    };
+
+    const drawRigChainCanvas = (state, immediate = false) => {
+      const canvas = document.getElementById("lrfRigCanvas");
+      if (!canvas) return;
+      lrfLastRigState = state;
+
       const badgeEl = document.getElementById("lrfRigVizBadge");
       if (badgeEl) {
         badgeEl.textContent = state.terrain === "rocky" ? "Yüksek Sürtünme" : state.terrain === "finesse" ? "Ultra Hassas" : "Dengeli Takım";
@@ -4041,219 +4950,42 @@ document.addEventListener("DOMContentLoaded", () => {
       if (legendEl) {
         const abrasion = state.terrain === "rocky" ? "Yüksek Aşınma Koruması" : state.terrain === "finesse" ? "Maks. Aksiyon Hassasiyeti" : "Karma Kıyı Dengesi";
         legendEl.innerHTML =
-          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#0097a7"></span>Lider: ${state.leaderLen}</span>` +
-          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#ea580c"></span>${state.knot}</span>` +
-          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#0077b6"></span>${abrasion}</span>`;
+          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#22d3ee"></span>Lider: ${state.leaderLen}</span>` +
+          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#fb923c"></span>${state.knot}</span>` +
+          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#38bdf8"></span>${abrasion}</span>`;
       }
 
-      if (lrfRigAnimId) {
-        cancelAnimationFrame(lrfRigAnimId);
-        lrfRigAnimId = 0;
+      if (immediate && state.dragCfg) {
+        lrfRigCurrentPinPct = state.dragCfg.pinPct;
       }
-
-      const dCfg = state.dragCfg || DRAG_PROFILES.balanced;
-
-      const renderRigFrame = (activePinPct) => {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, cssW, cssH);
-
-        const isCompact = cssW < 340;
-        const padL = isCompact ? 12 : 16;
-        const padR = isCompact ? 12 : 16;
-        const chainY = isCompact ? 54 : 56;
-        const usableW = cssW - padL - padR;
-
-        // Proportions along the chain: PE Braid (34%) -> Knot -> FC Leader -> Micro Clip
-        const leaderRatio = state.terrain === "rocky" ? 0.43 : state.terrain === "finesse" ? 0.34 : 0.39;
-        const xStart = padL;
-        const xKnot = xStart + usableW * (isCompact ? 0.33 : 0.36);
-        const xClip = Math.min(cssW - padR - (isCompact ? 30 : 26), xKnot + usableW * leaderRatio);
-
-        // Section labels above chain (responsive compact text on narrow mobile widths)
-        ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#0097a7";
-        const peLabel = isCompact ? `PE #${state.peVal}` : `PE #${state.peVal} Örgü`;
-        ctx.fillText(peLabel, (xStart + xKnot) / 2, chainY - 19, Math.max(40, xKnot - xStart - 8));
-        ctx.fillStyle = "#0077b6";
-        const fcLabel = isCompact
-          ? `FC ${state.lMin.toFixed(2)}–${state.lMax.toFixed(2)}`
-          : `FC Lider (${state.lMin.toFixed(2)}–${state.lMax.toFixed(2)} mm)`;
-        const fcLabelX = (xKnot + xClip) / 2;
-        ctx.fillText(fcLabel, fcLabelX, chainY - 19, Math.max(60, xClip - xKnot - 8));
-
-        // 1. PE Braid line (thickness scales with PE value)
-        const peThick = Math.max(1.8, Math.min(4.8, 1.5 + state.peVal * 3.8));
-        ctx.strokeStyle = "#00bcd4";
-        ctx.lineWidth = peThick;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(xStart, chainY);
-        ctx.lineTo(xKnot - 7, chainY);
-        ctx.stroke();
-
-        // Subtle braid weave dashes
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.18)";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        ctx.moveTo(xStart + 2, chainY);
-        ctx.lineTo(xKnot - 8, chainY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // 2. Knot node (FG / Albright)
-        ctx.fillStyle = "#ea580c";
-        ctx.beginPath();
-        if (typeof ctx.roundRect === "function") {
-          ctx.roundRect(xKnot - 8, chainY - 4.5, 16, 9, 4.5);
-        } else {
-          ctx.rect(xKnot - 8, chainY - 4.5, 16, 9);
-        }
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#ea580c";
-        ctx.font = isCompact ? "700 8.2px Inter, system-ui, sans-serif" : "700 9px Inter, system-ui, sans-serif";
-        ctx.textAlign = isCompact ? "left" : "center";
-        const knotShort = isCompact
-          ? state.knot.replace(" Düğümü", "").replace(" veya ", "/")
-          : state.knot.replace(" Düğümü", "");
-        ctx.fillText(knotShort, isCompact ? padL : xKnot, chainY + (isCompact ? 17 : 18), isCompact ? Math.max(64, xKnot - padL + 26) : undefined);
-
-        // 3. Fluorocarbon Leader line (thickness scales with leader mm)
-        const avgLeader = (state.lMin + state.lMax) / 2;
-        const fcThick = Math.max(2.0, Math.min(5.2, 1.2 + avgLeader * 14));
-        ctx.strokeStyle = "#0077b6";
-        ctx.lineWidth = fcThick;
-        ctx.beginPath();
-        ctx.moveTo(xKnot + 8, chainY);
-        ctx.lineTo(xClip - 2, chainY);
-        ctx.stroke();
-
-        // Leader length dimension below FC line
-        ctx.fillStyle = "#475569";
-        ctx.font = isCompact ? "600 8.2px Inter, system-ui, sans-serif" : "600 9px Inter, system-ui, sans-serif";
-        ctx.textAlign = isCompact ? "right" : "center";
-        const leaderLenX = isCompact ? xClip + 8 : (xKnot + xClip) / 2;
-        ctx.fillText(state.leaderLen, leaderLenX, chainY + (isCompact ? 17 : 18), isCompact ? Math.max(64, xClip - xKnot + 12) : undefined);
-
-        // 4. Micro Clip icon at tip
-        ctx.strokeStyle = "#334155";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(xClip - 2, chainY);
-        ctx.lineTo(xClip + 8, chainY - 5);
-        ctx.arc(xClip + 14, chainY, 5.5, -Math.PI * 0.65, Math.PI * 0.65, false);
-        ctx.lineTo(xClip + 4, chainY + 4);
-        ctx.stroke();
-
-        const clipShort = (state.clip || "#00").split(" ")[0];
-        ctx.fillStyle = "#0f172a";
-        ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = isCompact ? "right" : "center";
-        ctx.fillText(`Klips ${clipShort}`, isCompact ? cssW - padR : xClip + 10, chainY - (isCompact ? 19 : 14));
-
-        // 5. Bottom Section: Dinamik Kalama Güvenlik Bandı
-        const barY = cssH - 42;
-        const barW = usableW;
-        const barH = 10;
-
-        ctx.fillStyle = "#0f172a";
-        ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = "left";
-        const dragTitle = isCompact ? `Kalama (%${dCfg.pinPct})` : `Kalama Bandı (%${dCfg.pinPct} Çeker)`;
-        ctx.fillText(dragTitle, padL, barY - 8, usableW * 0.44);
-
-        ctx.fillStyle = dCfg.color;
-        ctx.textAlign = "right";
-        const dragValText = isCompact
-          ? `${state.dragRange} (Maks ~${state.breakKg.toFixed(1)})`
-          : `${state.dragRange} / Maks ~${state.breakKg.toFixed(1)} kg`;
-        ctx.fillText(dragValText, cssW - padR, barY - 8, usableW * 0.56);
-
-        // Segmented safety bar: Safe (0-42% teal), Caution (42-72% amber), Break Risk (72-100% red)
-        const r = 5;
-        ctx.save();
-        ctx.beginPath();
-        if (typeof ctx.roundRect === "function") {
-          ctx.roundRect(padL, barY, barW, barH, r);
-        } else {
-          ctx.rect(padL, barY, barW, barH);
-        }
-        ctx.clip();
-
-        ctx.fillStyle = "rgba(13, 148, 136, 0.22)";
-        ctx.fillRect(padL, barY, barW * 0.44, barH);
-        ctx.fillStyle = "rgba(245, 158, 11, 0.28)";
-        ctx.fillRect(padL + barW * 0.44, barY, barW * 0.28, barH);
-        ctx.fillStyle = "rgba(220, 38, 38, 0.26)";
-        ctx.fillRect(padL + barW * 0.72, barY, barW * 0.28, barH);
-
-        // Active recommended drag window
-        const bandHalf = (dCfg.pctMax - dCfg.pctMin) / 2;
-        const bandStart = Math.max(0, (activePinPct - bandHalf) / 100);
-        const bandLen = Math.min(1 - bandStart, (bandHalf * 2) / 100);
-        ctx.fillStyle = dCfg.color;
-        ctx.fillRect(padL + barW * bandStart, barY, barW * bandLen, barH);
-        ctx.restore();
-
-        // Dynamic marker pin
-        const pinX = padL + barW * (activePinPct / 100);
-        ctx.beginPath();
-        ctx.arc(pinX, barY + barH / 2, 5.4, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-        ctx.strokeStyle = dCfg.color;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-
-        // Scale ticks under drag bar
-        ctx.fillStyle = "#64748b";
-        ctx.font = "600 8.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText("0 kg", padL, barY + barH + 13);
-
-        const clampedLabelX = Math.max(padL + 46, Math.min(cssW - padR - 68, pinX));
-        ctx.textAlign = "center";
-        ctx.fillStyle = dCfg.color;
-        ctx.font = "700 8.5px Inter, system-ui, sans-serif";
-        ctx.fillText(dCfg.shortLabel, clampedLabelX, barY + barH + 13);
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = "#dc2626";
-        ctx.font = "600 8.5px Inter, system-ui, sans-serif";
-        ctx.fillText(`~${state.breakKg.toFixed(1)} kg Kopma`, cssW - padR, barY + barH + 13);
-      };
-
-      const targetPin = dCfg.pinPct;
-      const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      if (immediate || reduceMotion || Math.abs(targetPin - lrfPrevPinPct) < 0.2) {
-        lrfPrevPinPct = targetPin;
-        renderRigFrame(targetPin);
-        return;
-      }
-
-      const startPin = lrfPrevPinPct;
-      const startTs = performance.now();
-      const duration = 280;
-      const step = (now) => {
-        const t = Math.min(1, (now - startTs) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const curPin = startPin + (targetPin - startPin) * eased;
-        lrfPrevPinPct = curPin;
-        renderRigFrame(curPin);
-        if (t < 1) {
-          lrfRigAnimId = requestAnimationFrame(step);
-        } else {
-          lrfPrevPinPct = targetPin;
-          lrfRigAnimId = 0;
-        }
-      };
-      lrfRigAnimId = requestAnimationFrame(step);
+      drawRigTelemetryFrame(0.016);
+      startRigLoop();
     };
+
+    if (rigPullBtn) {
+      rigPullBtn.addEventListener("click", () => {
+        lrfRigPullActive = true;
+        lrfRigPullProgress = 0;
+        if (lrfRigReduceMotion) {
+          drawRigTelemetryFrame(0.016);
+        } else {
+          startRigLoop();
+        }
+      });
+    }
+
+    const rigCanvasEl = document.getElementById("lrfRigCanvas");
+    if (rigCanvasEl && "IntersectionObserver" in window) {
+      const rigObs = new IntersectionObserver(
+        (entries) => {
+          lrfRigVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          if (lrfRigVisible) startRigLoop();
+          else stopRigLoop();
+        },
+        { threshold: 0.08 },
+      );
+      rigObs.observe(rigCanvasEl);
+    }
 
     let lrfRigResizeTimer = 0;
     window.addEventListener("resize", () => {
@@ -4347,17 +5079,30 @@ document.addEventListener("DOMContentLoaded", () => {
       const liveCond = window.lrfLiveSpotConditions;
       const hasLiveEnv = Boolean(window.lrfUseLiveWindForSink && liveCond && liveCond.active);
 
-      // 4 Boyutlu Fiziksel Gramaj: Derinlik + Rüzgar + Canlı/Hibrit Akıntı + Hedef Balık
-      let baseW = depthSelect.value === "shallow" ? 1.3 : depthSelect.value === "mid" ? 2.1 : depthSelect.value === "deep" ? 3.2 : 4.3;
-      if (windSelect.value === "light") baseW += 0.5;
-      if (windSelect.value === "strong") baseW += 1.3;
-      if (hasLiveEnv && typeof liveCond.currentVelocity === "number" && !Number.isNaN(liveCond.currentVelocity)) {
-        if (liveCond.currentVelocity >= 1.0) baseW += 0.85;
-        else if (liveCond.currentVelocity >= 0.6) baseW += 0.5;
-        else if (liveCond.currentVelocity >= 0.35) baseW += 0.25;
+      // 4 Boyutlu Fiziksel Gramaj: Canlı Mera Üst Kartı (buildLrfTackleAdvice) ile birebir senkronize çekirdek
+      const depthBase = depthSelect.value === "shallow" ? 0.9 : depthSelect.value === "mid" ? 1.5 : depthSelect.value === "deep" ? 2.3 : 3.3;
+      let windAdd = windSelect.value === "calm" ? 0.2 : windSelect.value === "strong" ? 1.8 : 0.8;
+      let waveAdd = 0;
+      let curAdd = windSelect.value === "calm" ? 0.15 : windSelect.value === "strong" ? 0.85 : 0.45;
+      if (hasLiveEnv) {
+        const calcWind =
+          typeof liveCond.effectiveWind === "number" && !Number.isNaN(liveCond.effectiveWind)
+            ? liveCond.effectiveWind
+            : liveCond.windSpeed;
+        if (typeof calcWind === "number" && !Number.isNaN(calcWind)) {
+          windAdd = Math.min(2.2, calcWind * 0.075);
+        }
+        if (typeof liveCond.waveHeight === "number" && !Number.isNaN(liveCond.waveHeight)) {
+          waveAdd = Math.min(1.4, liveCond.waveHeight * 1.05);
+        }
+        if (typeof liveCond.currentVelocity === "number" && !Number.isNaN(liveCond.currentVelocity)) {
+          curAdd = Math.min(1.5, liveCond.currentVelocity * 1.15);
+        }
       }
-      if (fishSelect.value === "levrek") baseW += 1.2;
-      if (fishSelect.value === "lufer") baseW += 2.4;
+      // Temel Jig Head + Hedef balığın silikon ağırlığı veya maket/jig ofseti
+      let baseW = depthBase + windAdd + waveAdd + curAdd + (profile.siliconeWeight || 0);
+      if (fishSelect.value === "levrek") baseW += 1.1;
+      if (fishSelect.value === "lufer") baseW += 2.2;
 
       const capMax = Math.min(rodRange.max, profile.maxTotal);
       const effectiveMin = Math.max(rodRange.min, profile.minTotal);
@@ -4442,19 +5187,25 @@ document.addEventListener("DOMContentLoaded", () => {
         const avgWeight = (totalMin + totalMax) / 2;
         const depthMeters = depthSelect.value === "shallow" ? 1.8 : depthSelect.value === "mid" ? 3.8 : depthSelect.value === "deep" ? 7.0 : 11.5;
 
-        // Taban batış hızı (m/sn): metal jig, plastik maket (sinking minnow) ve silikon + jig head ayrı modellenir
+        // Hidrodinamik batış hızı (m/sn): sahte-secimi.html ile kalibreli non-lineer terminal hız modeli
         const sinkType = profile.sinkType || "soft";
-        const baseSpeed = sinkType === "metal" ? 0.42 + Math.min(avgWeight, 10) * 0.055 : sinkType === "hard" ? 0.22 + Math.min(avgWeight, 8) * 0.032 : 0.26 + Math.min(avgWeight, 8) * 0.052;
+        const clampedW = Math.max(0.5, Math.min(12, avgWeight));
+        const baseSpeed =
+          sinkType === "metal"
+            ? 0.28 + Math.pow(clampedW, 0.72) * 0.135
+            : sinkType === "hard"
+              ? 0.13 + Math.pow(Math.max(1, clampedW), 0.65) * 0.065
+              : 0.14 + Math.pow(clampedW, 0.78) * 0.125;
 
         // İp kalınlığı (Kart 1'deki PE seçimiyle senkronize paraşüt direnci)
         const peVal = peSelect ? Number(peSelect.value) : 0.3;
-        const peDragFactor = peVal >= 0.8 ? 1.18 : peVal >= 0.6 ? 1.12 : peVal >= 0.4 ? 1.06 : peVal === 0.2 ? 0.96 : 1.0;
+        const peDragFactor = peVal >= 0.8 ? 1.20 : peVal >= 0.6 ? 1.13 : peVal >= 0.4 ? 1.06 : peVal <= 0.2 ? 0.95 : 1.0;
 
         const depthTag = depthSelect.value === "shallow" ? "~1.8m sığ" : depthSelect.value === "mid" ? "~3.8m orta" : depthSelect.value === "deep" ? "~7m derin" : "~11.5m çok derin";
 
-        // Canlı/hibrit rüzgar, dalga ve akıntı direnci + sürüklenme mesafesi
+        // Canlı/hibrit rüzgar, dalga ve akıntı direnci + sahte tipine göre sürüklenme katsayısı
         let envDragFactor = 1.0;
-        let effectiveCurrentMs = windSelect.value === "calm" ? 0.12 : windSelect.value === "strong" ? 0.65 : 0.3;
+        let effectiveCurrentMs = windSelect.value === "calm" ? 0.14 : windSelect.value === "strong" ? 0.90 : 0.45;
         let sourceTag = depthTag;
         if (hasLiveEnv && liveCond.windSpeed !== null) {
           const wSpd = liveCond.windSpeed;
@@ -4462,16 +5213,27 @@ document.addEventListener("DOMContentLoaded", () => {
           const wHgt = hasLiveWave ? liveCond.waveHeight : 0;
           const hasLiveCur = liveCond.currentVelocity !== null && !Number.isNaN(liveCond.currentVelocity);
           if (hasLiveCur) effectiveCurrentMs = liveCond.currentVelocity;
-          envDragFactor = 1 + Math.min(0.48, wSpd * 0.008 + wHgt * 0.14 + (hasLiveCur ? effectiveCurrentMs * 0.16 : 0));
+          envDragFactor = 1 + Math.min(0.45, wSpd * 0.007 + wHgt * 0.12 + effectiveCurrentMs * 0.22);
           sourceTag = `${depthTag} • ${hasLiveCur ? (liveCond.isChannel ? "kanal akıntısı" : "canlı akıntı") : hasLiveWave ? "canlı rüzgar/dalga" : "canlı rüzgar"}`;
         } else {
-          envDragFactor = windSelect.value === "calm" ? 0.96 : windSelect.value === "strong" ? 1.24 : 1.08;
+          envDragFactor = windSelect.value === "calm" ? 1.0 : windSelect.value === "strong" ? 1.36 : 1.14;
         }
+
+        const driftCoeff =
+          sinkType === "metal"
+            ? 0.36
+            : sinkType === "hard"
+              ? 0.48
+              : clampedW <= 1.5
+                ? 0.65
+                : clampedW <= 3.5
+                  ? 0.48
+                  : 0.40;
 
         const rawSec = (depthMeters / baseSpeed) * peDragFactor * envDragFactor;
         const minSec = Math.max(2, Math.round(rawSec * 0.88));
         const maxSec = Math.max(minSec + 1, Math.round(rawSec * 1.14));
-        const driftMeters = Math.max(0.4, effectiveCurrentMs * rawSec * 0.72);
+        const driftMeters = Math.max(0.2, effectiveCurrentMs * rawSec * driftCoeff);
         resSinkTime.textContent = `~${minSec} – ${maxSec} sn • ~${driftMeters.toFixed(1)} m sürüklenme (${sourceTag})`;
 
         drawSinkProfileCanvas({
@@ -4492,17 +5254,42 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
 
-    let lrfSinkAnimId = 0;
+    let lrfSinkRafId = 0;
+    let lrfSinkLastTs = 0;
+    let lrfSinkTimeAcc = 0;
+    let lrfSinkProgress = 0.65;
+    let lrfSinkHoldTimer = 0;
+    let lrfSinkVisible = true;
     let lrfLastSinkState = null;
+    const lrfSinkReduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const sinkDropBtn = document.getElementById("lrfSinkDropBtn");
 
-    const drawSinkProfileCanvas = (state, immediate = false) => {
+    const drawSinkMiniFish = (ctx, x, y, size, dir, color, alpha) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size, size * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.82, 0);
+      ctx.lineTo(-size * 1.4, -size * 0.44);
+      ctx.lineTo(-size * 1.4, size * 0.44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawSinkTelemetryFrame = (dt) => {
+      const state = lrfLastSinkState;
       const canvas = document.getElementById("lrfSinkCanvas");
-      if (!canvas) return;
-      lrfLastSinkState = state;
+      if (!state || !canvas) return;
 
       const stage = canvas.parentElement;
       const cssW = Math.max(240, (stage ? stage.clientWidth : canvas.clientWidth) || 320);
-      const cssH = Math.max(140, (stage ? stage.clientHeight : canvas.clientHeight) || 176);
+      const cssH = Math.max(170, (stage ? stage.clientHeight : canvas.clientHeight) || 206);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
@@ -4512,6 +5299,399 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
+
+      lrfSinkTimeAcc += dt;
+
+      if (lrfSinkReduceMotion) {
+        lrfSinkProgress = 1;
+      } else {
+        const visualDuration = Math.max(1.9, Math.min(5.0, (state.rawSec || 8) * 0.34));
+        if (lrfSinkProgress < 1) {
+          lrfSinkProgress = Math.min(1, lrfSinkProgress + dt / visualDuration);
+        }
+      }
+
+      const p = Math.max(0.02, Math.min(1, lrfSinkProgress));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const isCompact = cssW < 360;
+      const padL = isCompact ? 38 : 44;
+      const padR = 14;
+      const surfaceY = 36;
+      const bedY = cssH - 26;
+      const waterH = bedY - surfaceY;
+      const plotW = cssW - padL - padR;
+
+      // 1. Koyu okyanus su kolonu gradyanı
+      const bg = ctx.createLinearGradient(0, 0, 0, cssH);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.18, "#0c2d45");
+      bg.addColorStop(0.68, "#092134");
+      bg.addColorStop(1, "#061420");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      // Üstten süzülen hafif su altı ışık huzmeleri
+      ctx.save();
+      for (let i = 0; i < 3; i += 1) {
+        const rx = padL + plotW * (0.2 + i * 0.32) + Math.sin(lrfSinkTimeAcc * 0.5 + i) * 6;
+        const rayGrad = ctx.createLinearGradient(rx, surfaceY, rx + 18, bedY);
+        rayGrad.addColorStop(0, "rgba(56, 189, 248, 0.08)");
+        rayGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = rayGrad;
+        ctx.beginPath();
+        ctx.moveTo(rx - 12, surfaceY);
+        ctx.lineTo(rx + 14, surfaceY);
+        ctx.lineTo(rx + 38, bedY);
+        ctx.lineTo(rx - 2, bedY);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. Hedef su katmanı bandı + gezinen mini balık siluetleri
+      const zLower = (state.zoneText || "").toLowerCase();
+      let zoneTopRatio = 0.32;
+      let zoneBotRatio = 0.66;
+      if (zLower.includes("tam dip") || zLower.includes("zeminde") || zLower.includes("dibe yakın")) {
+        zoneTopRatio = 0.66;
+        zoneBotRatio = 0.96;
+      } else if (zLower.includes("su üstü") || zLower.includes("yüzey") || zLower.includes("üst orta")) {
+        zoneTopRatio = 0.06;
+        zoneBotRatio = 0.38;
+      } else if (zLower.includes("alt orta") || zLower.includes("orta alt")) {
+        zoneTopRatio = 0.50;
+        zoneBotRatio = 0.84;
+      }
+      const zY1 = surfaceY + waterH * zoneTopRatio;
+      const zH = waterH * (zoneBotRatio - zoneTopRatio);
+      ctx.fillStyle = "rgba(45, 212, 191, 0.13)";
+      ctx.fillRect(padL, zY1, plotW, zH);
+      ctx.strokeStyle = "rgba(45, 212, 191, 0.25)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, zY1);
+      ctx.lineTo(cssW - padR, zY1);
+      ctx.moveTo(padL, zY1 + zH);
+      ctx.lineTo(cssW - padR, zY1 + zH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Hedef katmanda süzülen mini balık siluetleri
+      const fishCount = isCompact ? 2 : 3;
+      for (let f = 0; f < fishCount; f += 1) {
+        const span = plotW - 36;
+        const fx = padL + 18 + (((lrfSinkTimeAcc * (12 + f * 4) + f * 97) % span) + span) % span;
+        const fy = zY1 + zH * (0.32 + (f % 2) * 0.36) + Math.sin(lrfSinkTimeAcc * 2 + f) * 2.5;
+        drawSinkMiniFish(ctx, fx, fy, 6.5 + (f % 2) * 1.5, 1, "#5eead4", 0.38);
+      }
+
+      ctx.fillStyle = "rgba(94, 234, 212, 0.88)";
+      ctx.font = "600 9px Inter, system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Hedef Katman", cssW - padR - 4, zY1 + 11);
+
+      // 3. Canlı akıntı partikülleri / akış çizgileri
+      const flowSpeedPx = 18 + Math.min(95, (state.effectiveCurrentMs || 0.3) * 85);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.24)";
+      ctx.lineWidth = 1.2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 6; i += 1) {
+        const py = surfaceY + 14 + ((waterH - 26) * (i + 0.5)) / 6;
+        const px = padL + (((lrfSinkTimeAcc * flowSpeedPx + i * 71) % plotW) + plotW) % plotW;
+        const segLen = Math.min(26, 10 + (state.effectiveCurrentMs || 0.3) * 18);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(Math.min(cssW - padR, px + segLen), py);
+        ctx.stroke();
+      }
+
+      // 4. Derinlik cetveli ve ızgara
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      [0, 0.5, 1].forEach((ratio) => {
+        const y = surfaceY + waterH * ratio;
+        if (ratio > 0 && ratio < 1) {
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(cssW - padR, y);
+          ctx.stroke();
+        }
+        const mVal = (state.depthMeters * ratio).toFixed(ratio === 0 ? 0 : 1);
+        const ly = ratio === 0 ? y + 10 : ratio === 1 ? y - 5 : y + 3.5;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 9px Inter, system-ui, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`${mVal}m`, padL - 6, ly);
+      });
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(padL, surfaceY);
+      ctx.lineTo(padL, bedY);
+      ctx.stroke();
+
+      // 5. Hareketli su yüzeyi dalgası
+      ctx.beginPath();
+      ctx.moveTo(0, surfaceY);
+      const wavePhase = lrfSinkReduceMotion ? 0 : lrfSinkTimeAcc * 2.8;
+      for (let x = 0; x <= cssW; x += 10) {
+        const wy = surfaceY + Math.sin(x * 0.075 + wavePhase) * 2.0;
+        ctx.lineTo(x, wy);
+      }
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // 6. Dip profili (Kayalık / Karma / Kumluk)
+      ctx.beginPath();
+      ctx.moveTo(0, cssH);
+      ctx.lineTo(0, bedY);
+      const steps = 16;
+      for (let i = 0; i <= steps; i += 1) {
+        const rx = (cssW / steps) * i;
+        let bump = 0;
+        if (state.terrain === "rocky") {
+          bump = (i % 2 === 0 ? -5.5 : 1.5) - (i % 3 === 0 ? 3 : 0);
+        } else if (state.terrain === "balanced") {
+          bump = Math.sin(i * 1.1) * 2.4;
+        } else {
+          bump = Math.sin(i * 0.5) * 1.0;
+        }
+        ctx.lineTo(rx, bedY + bump);
+      }
+      ctx.lineTo(cssW, cssH);
+      ctx.closePath();
+      ctx.fillStyle = state.terrain === "rocky" ? "rgba(51, 65, 85, 0.82)" : state.terrain === "finesse" ? "rgba(120, 82, 42, 0.55)" : "rgba(30, 41, 59, 0.78)";
+      ctx.fill();
+      ctx.strokeStyle = state.terrain === "rocky" ? "#64748b" : state.terrain === "finesse" ? "#d97706" : "#475569";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // 7. Üst HUD (Sol: Canlı Countdown Sayacı, Sağ: Akıntı Hızı)
+      const liveSec = (state.rawSec || 8) * p;
+      const hudText = `COUNTDOWN: ${liveSec.toFixed(1)} / ${(state.rawSec || 8).toFixed(1)} sn`;
+      ctx.font = isCompact ? "700 8.5px Inter, system-ui, sans-serif" : "700 9.5px Inter, system-ui, sans-serif";
+      const hudW = ctx.measureText(hudText).width + 16;
+      ctx.fillStyle = "rgba(7, 24, 36, 0.84)";
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.32)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(padL, 7, hudW, 20, 6);
+      else ctx.rect(padL, 7, hudW, 20);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.textAlign = "left";
+      ctx.fillText(hudText, padL + 8, 20);
+
+      // Sağ üst akıntı vektör oku
+      const arrowLen = Math.min(54, Math.max(22, state.effectiveCurrentMs * 56));
+      const ax2 = cssW - padR - 2;
+      const ax1 = ax2 - arrowLen;
+      const ay = 17;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.fillStyle = "#38bdf8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(ax1, ay);
+      ctx.lineTo(ax2, ay);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ax2, ay);
+      ctx.lineTo(ax2 - 5, ay - 3);
+      ctx.lineTo(ax2 - 5, ay + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = "600 9px Inter, system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#7dd3fc";
+      ctx.fillText(`${state.effectiveCurrentMs.toFixed(2)} m/sn`, ax1 - 5, ay + 3);
+
+      // 8. Parabolik dibe iniş ve sürüklenme eğrisi
+      const x0 = padL + 14;
+      const y0 = surfaceY + 2;
+      const driftScale = Math.min(1, state.driftMeters / Math.max(4.0, state.depthMeters * 1.2));
+      const maxReachX = padL + plotW * (0.26 + driftScale * 0.64);
+      const xEnd = Math.min(cssW - padR - 20, maxReachX);
+      const yEnd = bedY - 7;
+
+      const ctrlX = x0 + (xEnd - x0) * (0.56 + (state.peVal >= 0.6 ? 0.14 : 0.04));
+      const ctrlY = y0 + (yEnd - y0) * 0.24;
+
+      // Tam rota hayalet izi
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, xEnd, yEnd);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Aktif iniş izi (tam sürekli p parametresiyle sıfır titreşimli 60/120 FPS süzülüş)
+      const evalBezier = (t) => {
+        const inv = 1 - t;
+        return {
+          x: inv * inv * x0 + 2 * inv * t * ctrlX + t * t * xEnd,
+          y: inv * inv * y0 + 2 * inv * t * ctrlY + t * t * yEnd,
+        };
+      };
+      const tipPt = evalBezier(p);
+      const curX = tipPt.x;
+      const curY = tipPt.y;
+      const traceSteps = 32;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(251, 146, 60, 0.55)";
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      for (let s = 1; s <= traceSteps; s += 1) {
+        const pt = evalBezier((s / traceSteps) * p);
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Su giriş noktası
+      ctx.beginPath();
+      ctx.arc(x0, y0, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#22d3ee";
+      ctx.fill();
+
+      // 9. Sahte ikonu (analitik Bezier teğet açısıyla pürüzsüz dönüş)
+      const tangentX = 2 * (1 - p) * (ctrlX - x0) + 2 * p * (xEnd - ctrlX);
+      const tangentY = 2 * (1 - p) * (ctrlY - y0) + 2 * p * (yEnd - ctrlY);
+      const angle = Math.atan2(tangentY, tangentX);
+      ctx.save();
+      ctx.translate(curX, curY);
+      ctx.rotate(angle);
+      ctx.shadowColor = state.sinkType === "metal" ? "rgba(56, 189, 248, 0.8)" : state.sinkType === "hard" ? "rgba(45, 212, 191, 0.8)" : "rgba(244, 114, 182, 0.85)";
+      ctx.shadowBlur = 8;
+      if (state.sinkType === "metal") {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 8.5, 2.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(-3.5, -1, 7, 1.3);
+      } else if (state.sinkType === "hard") {
+        ctx.fillStyle = "#2dd4bf";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9, 3.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(4.2, -0.5, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = "#f472b6";
+        ctx.beginPath();
+        ctx.moveTo(2, 0);
+        ctx.quadraticCurveTo(-5, -2.6, -12.5, 0.5);
+        ctx.quadraticCurveTo(-5, 2.6, 2, 0);
+        ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.arc(3.5, 0, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Dibe temas anında halka efekti
+      if (p >= 0.98 && !lrfSinkReduceMotion) {
+        const ringR = 5 + ((lrfSinkTimeAcc * 14) % 14);
+        const ringAlpha = Math.max(0, 1 - (ringR - 5) / 14);
+        ctx.beginPath();
+        ctx.arc(xEnd, yEnd + 2, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(45, 212, 191, ${ringAlpha * 0.65})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+
+      // 10. Alt sürüklenme ölçü çizgisi + anlık süre rozeti
+      const dimY = cssH - 10;
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x0, dimY);
+      ctx.lineTo(xEnd, dimY);
+      ctx.moveTo(x0, dimY - 3);
+      ctx.lineTo(x0, dimY + 3);
+      ctx.moveTo(xEnd, dimY - 3);
+      ctx.lineTo(xEnd, dimY + 3);
+      ctx.stroke();
+
+      const driftLabel = `~${state.driftMeters.toFixed(1)} m sürüklenme`;
+      const midX = (x0 + xEnd) / 2;
+      ctx.font = "700 9.5px Inter, system-ui, sans-serif";
+      const tw = ctx.measureText(driftLabel).width;
+      ctx.fillStyle = "rgba(6, 20, 32, 0.9)";
+      ctx.fillRect(midX - tw / 2 - 5, dimY - 7, tw + 10, 13);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "center";
+      ctx.fillText(driftLabel, midX, dimY + 3);
+
+      // Sahtenin yanında canlı süre etiketi (sabit minimum genişlik ile yatay titreşimsiz)
+      const timeText = p >= 0.95 ? `~${state.minSec}–${state.maxSec} sn` : `${liveSec.toFixed(1)} sn`;
+      const minPillW = ctx.measureText("00.0 sn").width + 14;
+      const bW = Math.max(minPillW, ctx.measureText(timeText).width + 14);
+      const bH = 19;
+      const bX = Math.min(cssW - padR - bW - 2, Math.max(padL + 4, curX - bW / 2));
+      const bY = Math.max(surfaceY + 6, curY - 28);
+      ctx.fillStyle = "rgba(7, 24, 36, 0.88)";
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.55)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") ctx.roundRect(bX, bY, bW, bH, 6);
+      else ctx.rect(bX, bY, bW, bH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fed7aa";
+      ctx.textAlign = "center";
+      ctx.fillText(timeText, bX + bW / 2, bY + 13);
+    };
+
+    const tickSinkLoop = (ts) => {
+      if (!lrfSinkVisible || lrfSinkReduceMotion) {
+        lrfSinkRafId = 0;
+        return;
+      }
+      const dt = lrfSinkLastTs ? Math.min(0.05, (ts - lrfSinkLastTs) / 1000) : 0.016;
+      lrfSinkLastTs = ts;
+      drawSinkTelemetryFrame(dt);
+      lrfSinkRafId = requestAnimationFrame(tickSinkLoop);
+    };
+
+    const startSinkLoop = () => {
+      if (lrfSinkReduceMotion) {
+        drawSinkTelemetryFrame(0.016);
+        return;
+      }
+      if (!lrfSinkRafId && lrfSinkVisible) {
+        lrfSinkLastTs = 0;
+        lrfSinkRafId = requestAnimationFrame(tickSinkLoop);
+      }
+    };
+
+    const stopSinkLoop = () => {
+      if (lrfSinkRafId) {
+        cancelAnimationFrame(lrfSinkRafId);
+        lrfSinkRafId = 0;
+      }
+    };
+
+    const drawSinkProfileCanvas = (state, immediate = false) => {
+      const canvas = document.getElementById("lrfSinkCanvas");
+      if (!canvas) return;
+      lrfLastSinkState = state;
 
       const badgeEl = document.getElementById("lrfSinkVizBadge");
       if (badgeEl) {
@@ -4526,311 +5706,43 @@ document.addEventListener("DOMContentLoaded", () => {
         const typeLabel = state.sinkType === "metal" ? "Metal Jig" : state.sinkType === "hard" ? "Sinking Maket" : "Jig Head + Silikon";
         const terrainLabel = state.terrain === "rocky" ? "Kayalık Dip" : state.terrain === "finesse" ? "Kumluk / Açık" : "Karma Dip";
         legendEl.innerHTML =
-          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#ea580c"></span>${typeLabel} (~${state.avgWeight.toFixed(1)} gr)</span>` +
-          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#0077b6"></span>PE ${state.peVal} • Akıntı ${state.effectiveCurrentMs.toFixed(2)} m/sn</span>` +
-          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#0d9488"></span>${terrainLabel}</span>`;
+          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#fb923c"></span>${typeLabel} (~${state.avgWeight.toFixed(1)} gr)</span>` +
+          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#38bdf8"></span>PE ${state.peVal} • Akıntı ${state.effectiveCurrentMs.toFixed(2)} m/sn</span>` +
+          `<span class="lrf-sink-viz__pill"><span class="lrf-sink-viz__dot" style="background:#2dd4bf"></span>${terrainLabel}</span>`;
       }
 
-      const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-      if (lrfSinkAnimId) {
-        cancelAnimationFrame(lrfSinkAnimId);
-        lrfSinkAnimId = 0;
+      if (!immediate) {
+        lrfSinkProgress = 0;
+        lrfSinkHoldTimer = 0;
       }
-
-      const renderFrame = (progress) => {
-        const p = Math.max(0.05, Math.min(1, progress));
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, cssW, cssH);
-
-        const padL = 42;
-        const padR = 14;
-        const surfaceY = 24;
-        const bedY = cssH - 24;
-        const waterH = bedY - surfaceY;
-        const plotW = cssW - padL - padR;
-
-        // 1. Su sütunu derinlik gradyanı
-        const waterGrad = ctx.createLinearGradient(0, surfaceY, 0, bedY);
-        waterGrad.addColorStop(0, "rgba(0, 188, 212, 0.14)");
-        waterGrad.addColorStop(0.55, "rgba(0, 119, 182, 0.16)");
-        waterGrad.addColorStop(1, "rgba(15, 23, 42, 0.18)");
-        ctx.fillStyle = waterGrad;
-        ctx.fillRect(0, surfaceY, cssW, waterH);
-
-        // 2. Hedef su katmanı bandı (balık ve basınca göre)
-        const zLower = (state.zoneText || "").toLowerCase();
-        let zoneTopRatio = 0.32;
-        let zoneBotRatio = 0.66;
-        if (zLower.includes("tam dip") || zLower.includes("zeminde") || zLower.includes("dibe yakın")) {
-          zoneTopRatio = 0.68;
-          zoneBotRatio = 0.98;
-        } else if (zLower.includes("su üstü") || zLower.includes("yüzey") || zLower.includes("üst orta")) {
-          zoneTopRatio = 0.06;
-          zoneBotRatio = 0.38;
-        } else if (zLower.includes("alt orta") || zLower.includes("orta alt")) {
-          zoneTopRatio = 0.52;
-          zoneBotRatio = 0.86;
-        }
-        const zY1 = surfaceY + waterH * zoneTopRatio;
-        const zH = waterH * (zoneBotRatio - zoneTopRatio);
-        ctx.fillStyle = "rgba(13, 148, 136, 0.14)";
-        ctx.fillRect(padL, zY1, plotW, zH);
-        ctx.fillStyle = "rgba(13, 148, 136, 0.85)";
-        ctx.font = "600 9.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText("Hedef Katman", cssW - padR - 4, zY1 + 11);
-
-        // 3. Yatay derinlik ızgarası ve sol cetvel
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 3]);
-        const ticks = [0, 0.5, 1];
-        ticks.forEach((ratio) => {
-          const y = surfaceY + waterH * ratio;
-          if (ratio > 0 && ratio < 1) {
-            ctx.beginPath();
-            ctx.moveTo(padL, y);
-            ctx.lineTo(cssW - padR, y);
-            ctx.stroke();
-          }
-          const mVal = (state.depthMeters * ratio).toFixed(ratio === 0 ? 0 : 1);
-          const lbl = `${mVal}m`;
-          const ly = ratio === 0 ? y + 11 : ratio === 1 ? y - 6 : y + 3.5;
-          ctx.font = "600 9.5px Inter, system-ui, sans-serif";
-          const tw = ctx.measureText(lbl).width;
-          ctx.fillStyle = "rgba(248, 250, 252, 0.88)";
-          if (typeof ctx.roundRect === "function") {
-            ctx.beginPath();
-            ctx.roundRect(padL - 7 - tw - 4, ly - 9, tw + 6, 12, 3);
-            ctx.fill();
-          } else {
-            ctx.fillRect(padL - 7 - tw - 4, ly - 9, tw + 6, 12);
-          }
-          ctx.fillStyle = "#334155";
-          ctx.textAlign = "right";
-          ctx.fillText(lbl, padL - 7, ly);
-        });
-        ctx.setLineDash([]);
-
-        // Sol dikey eksen
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
-        ctx.beginPath();
-        ctx.moveTo(padL, surfaceY);
-        ctx.lineTo(padL, bedY);
-        ctx.stroke();
-
-        // 4. Su yüzeyi dalga çizgisi
-        ctx.beginPath();
-        ctx.moveTo(0, surfaceY);
-        for (let x = 0; x <= cssW; x += 12) {
-          const wy = surfaceY + Math.sin(x * 0.08) * 1.8;
-          ctx.lineTo(x, wy);
-        }
-        ctx.strokeStyle = "#0097a7";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-
-        // 5. Dip profili (Kumluk / Karma / Kayalık)
-        ctx.beginPath();
-        ctx.moveTo(0, cssH);
-        ctx.lineTo(0, bedY);
-        const steps = 16;
-        for (let i = 0; i <= steps; i++) {
-          const rx = (cssW / steps) * i;
-          let bump = 0;
-          if (state.terrain === "rocky") {
-            bump = (i % 2 === 0 ? -5.5 : 1.5) - (i % 3 === 0 ? 3 : 0);
-          } else if (state.terrain === "balanced") {
-            bump = Math.sin(i * 1.1) * 2.4;
-          } else {
-            bump = Math.sin(i * 0.5) * 1.0;
-          }
-          ctx.lineTo(rx, bedY + bump);
-        }
-        ctx.lineTo(cssW, cssH);
-        ctx.closePath();
-        ctx.fillStyle = state.terrain === "rocky" ? "#475569" : state.terrain === "finesse" ? "#b45309" : "#64748b";
-        ctx.globalAlpha = 0.24;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = state.terrain === "rocky" ? "#334155" : "#64748b";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        // 6. Akıntı vektör oku (üst sağda)
-        const arrowLen = Math.min(72, Math.max(28, state.effectiveCurrentMs * 70));
-        const ax2 = cssW - padR - 4;
-        const ax1 = ax2 - arrowLen;
-        const ay = 13;
-        ctx.strokeStyle = "#0077b6";
-        ctx.fillStyle = "#0077b6";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(ax1, ay);
-        ctx.lineTo(ax2, ay);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(ax2, ay);
-        ctx.lineTo(ax2 - 5, ay - 3);
-        ctx.lineTo(ax2 - 5, ay + 3);
-        ctx.closePath();
-        ctx.fill();
-        ctx.font = "600 9.5px Inter, system-ui, sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(`Akıntı ${state.effectiveCurrentMs.toFixed(2)} m/sn`, ax1 - 5, ay + 3);
-
-        // 7. Dibe iniş parabolik sürüklenme eğrisi
-        const x0 = padL + 14;
-        const y0 = surfaceY + 2;
-        const driftScale = Math.min(1, state.driftMeters / Math.max(4.5, state.depthMeters * 1.35));
-        const maxReachX = padL + plotW * (0.28 + driftScale * 0.62);
-        const xEnd = Math.min(cssW - padR - 22, maxReachX);
-        const yEnd = bedY - 6;
-
-        // Kontrol noktası (PE ip paraşüt direnci eğriyi su yüzeyine yakın biraz daha açar)
-        const ctrlX = x0 + (xEnd - x0) * (0.58 + (state.peVal >= 0.6 ? 0.14 : 0.04));
-        const ctrlY = y0 + (yEnd - y0) * 0.24;
-
-        // Kısmi eğri çizimi (animasyon ilerlemesi p)
-        const sampleCount = 32;
-        const drawSteps = Math.max(2, Math.round(sampleCount * p));
-        let curX = x0;
-        let curY = y0;
-        let prevX = x0;
-        let prevY = y0;
-
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        for (let s = 1; s <= drawSteps; s++) {
-          const t = (s / sampleCount);
-          const inv = 1 - t;
-          prevX = curX;
-          prevY = curY;
-          curX = inv * inv * x0 + 2 * inv * t * ctrlX + t * t * xEnd;
-          curY = inv * inv * y0 + 2 * inv * t * ctrlY + t * t * yEnd;
-          ctx.lineTo(curX, curY);
-        }
-        ctx.strokeStyle = "#ea580c";
-        ctx.lineWidth = 2.2;
-        ctx.setLineDash([5, 4]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Su giriş noktası işareti
-        ctx.beginPath();
-        ctx.arc(x0, y0, 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#0097a7";
-        ctx.fill();
-
-        // 8. Sahte ikonu (eğrinin ucunda, iniş açısına göre eğimli)
-        const angle = Math.atan2(curY - prevY, curX - prevX);
-        ctx.save();
-        ctx.translate(curX, curY);
-        ctx.rotate(angle);
-        if (state.sinkType === "metal") {
-          ctx.fillStyle = "#0284c7";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 8, 2.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#e0f2fe";
-          ctx.fillRect(-3, -1, 6, 1.3);
-        } else if (state.sinkType === "hard") {
-          ctx.fillStyle = "#0f766e";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 8.5, 3.2, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath();
-          ctx.arc(4, -0.5, 1.4, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // Jig head + pembe silikon
-          ctx.fillStyle = "#ec4899";
-          ctx.beginPath();
-          ctx.moveTo(2, 0);
-          ctx.quadraticCurveTo(-5, -2.5, -12, 0.5);
-          ctx.quadraticCurveTo(-5, 2.5, 2, 0);
-          ctx.fill();
-          ctx.fillStyle = "#334155";
-          ctx.beginPath();
-          ctx.arc(3.5, 0, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        // 9. Sürüklenme mesafesi ve süre etiketleri (animasyon tamamlanınca)
-        if (p >= 0.85) {
-          const alpha = Math.min(1, (p - 0.85) / 0.15);
-          ctx.save();
-          ctx.globalAlpha = alpha;
-
-          // Sürüklenme alt çizgisi
-          const dimY = cssH - 9;
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x0, dimY);
-          ctx.lineTo(xEnd, dimY);
-          ctx.moveTo(x0, dimY - 3);
-          ctx.lineTo(x0, dimY + 3);
-          ctx.moveTo(xEnd, dimY - 3);
-          ctx.lineTo(xEnd, dimY + 3);
-          ctx.stroke();
-
-          const driftLabel = `~${state.driftMeters.toFixed(1)} m sürüklenme`;
-          const midX = (x0 + xEnd) / 2;
-          ctx.font = "700 10px Inter, system-ui, sans-serif";
-          const tw = ctx.measureText(driftLabel).width;
-          ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-          ctx.fillRect(midX - tw / 2 - 4, dimY - 7, tw + 8, 13);
-          ctx.fillStyle = "#0f172a";
-          ctx.textAlign = "center";
-          ctx.fillText(driftLabel, midX, dimY + 3);
-
-          // Dibe iniş süre rozeti
-          const timeText = `~${state.minSec}–${state.maxSec} sn`;
-          const bW = ctx.measureText(timeText).width + 14;
-          const bH = 20;
-          const bX = Math.min(cssW - padR - bW - 2, Math.max(padL + 4, curX - bW / 2));
-          const bY = Math.max(surfaceY + 6, curY - 30);
-
-          ctx.fillStyle = "#0f172a";
-          ctx.beginPath();
-          if (typeof ctx.roundRect === "function") {
-            ctx.roundRect(bX, bY, bW, bH, 6);
-          } else {
-            ctx.rect(bX, bY, bW, bH);
-          }
-          ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.textAlign = "center";
-          ctx.fillText(timeText, bX + bW / 2, bY + 13.5);
-
-          ctx.restore();
-        }
-      };
-
-      if (immediate || reduceMotion) {
-        renderFrame(1);
-        return;
-      }
-
-      const startTs = performance.now();
-      const duration = 420;
-      const step = (now) => {
-        const elapsed = now - startTs;
-        const t = Math.min(1, elapsed / duration);
-        // Ease-out cubic
-        const eased = 1 - Math.pow(1 - t, 3);
-        renderFrame(eased);
-        if (t < 1) {
-          lrfSinkAnimId = requestAnimationFrame(step);
-        } else {
-          lrfSinkAnimId = 0;
-        }
-      };
-      lrfSinkAnimId = requestAnimationFrame(step);
+      drawSinkTelemetryFrame(0.016);
+      startSinkLoop();
     };
+
+    if (sinkDropBtn) {
+      sinkDropBtn.addEventListener("click", () => {
+        lrfSinkProgress = 0;
+        lrfSinkHoldTimer = 0;
+        if (lrfSinkReduceMotion) {
+          drawSinkTelemetryFrame(0.016);
+        } else {
+          startSinkLoop();
+        }
+      });
+    }
+
+    const sinkCanvasEl = document.getElementById("lrfSinkCanvas");
+    if (sinkCanvasEl && "IntersectionObserver" in window) {
+      const sinkObs = new IntersectionObserver(
+        (entries) => {
+          lrfSinkVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          if (lrfSinkVisible) startSinkLoop();
+          else stopSinkLoop();
+        },
+        { threshold: 0.08 },
+      );
+      sinkObs.observe(sinkCanvasEl);
+    }
 
     let lrfSinkResizeTimer = 0;
     window.addEventListener("resize", () => {
@@ -4861,7 +5773,14 @@ document.addEventListener("DOMContentLoaded", () => {
         updateLureCalc();
       });
       if (peSelect) peSelect.addEventListener("change", updateLureCalc);
-      if (terrainSelect) terrainSelect.addEventListener("change", updateLureCalc);
+      if (terrainSelect) {
+        terrainSelect.addEventListener("change", () => {
+          updateLureCalc();
+          if (typeof window.lrfRefreshSpotAdvice === "function") {
+            window.lrfRefreshSpotAdvice();
+          }
+        });
+      }
       updateLureCalc();
     }
   })();
@@ -5549,9 +6468,9 @@ document.addEventListener("DOMContentLoaded", () => {
           const spotDepthEl = document.getElementById("lrfSpotDepthSelect");
           if (spotDepthEl && spotDepthEl.value !== profile.depth) {
             spotDepthEl.value = profile.depth;
-            if (typeof window.lrfRefreshSpotAdvice === "function") {
-              window.lrfRefreshSpotAdvice();
-            }
+          }
+          if (typeof window.lrfRefreshSpotAdvice === "function") {
+            window.lrfRefreshSpotAdvice();
           }
         }
         if (windSelect && windLevel) {
@@ -6198,16 +7117,24 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
 
+      // Koyu okyanus telemetri arka planı
+      const bg = ctx.createLinearGradient(0, 0, 0, cssH);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.55, "#0b2436");
+      bg.addColorStop(1, "#071724");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cssW, cssH);
+
       if (!Array.isArray(series) || series.length < 2) {
-        ctx.strokeStyle = "rgba(100, 116, 139, 0.25)";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.lineWidth = 1.4;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(18, cssH / 2);
         ctx.lineTo(cssW - 18, cssH / 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = "#64748b";
+        ctx.fillStyle = "#94a3b8";
         ctx.font = cssW < 340 ? "600 10.5px Inter, system-ui, sans-serif" : "600 11px Inter, system-ui, sans-serif";
         ctx.textAlign = "center";
         if (cssW < 340) {
@@ -6220,11 +7147,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const palette = {
-        falling: { stroke: "#0097a7", fillTop: "rgba(0, 188, 212, 0.22)", fillBot: "rgba(0, 188, 212, 0.01)" },
-        rising: { stroke: "#ea580c", fillTop: "rgba(234, 88, 12, 0.20)", fillBot: "rgba(234, 88, 12, 0.01)" },
-        storm: { stroke: "#dc2626", fillTop: "rgba(220, 38, 38, 0.22)", fillBot: "rgba(220, 38, 38, 0.01)" },
-        stable: { stroke: "#0077b6", fillTop: "rgba(0, 119, 182, 0.18)", fillBot: "rgba(0, 119, 182, 0.01)" },
-        neutral: { stroke: "#0d9488", fillTop: "rgba(13, 148, 136, 0.18)", fillBot: "rgba(13, 148, 136, 0.01)" },
+        falling: { stroke: "#22d3ee", glow: "rgba(34, 211, 238, 0.65)", fillTop: "rgba(34, 211, 238, 0.26)", fillBot: "rgba(34, 211, 238, 0.01)" },
+        rising: { stroke: "#fb923c", glow: "rgba(251, 146, 60, 0.65)", fillTop: "rgba(251, 146, 60, 0.24)", fillBot: "rgba(251, 146, 60, 0.01)" },
+        storm: { stroke: "#f87171", glow: "rgba(248, 113, 113, 0.65)", fillTop: "rgba(248, 113, 113, 0.26)", fillBot: "rgba(248, 113, 113, 0.01)" },
+        stable: { stroke: "#38bdf8", glow: "rgba(56, 189, 248, 0.65)", fillTop: "rgba(56, 189, 248, 0.22)", fillBot: "rgba(56, 189, 248, 0.01)" },
+        neutral: { stroke: "#2dd4bf", glow: "rgba(45, 212, 191, 0.65)", fillTop: "rgba(45, 212, 191, 0.22)", fillBot: "rgba(45, 212, 191, 0.01)" },
       };
       const colors = palette[trend] || palette.neutral;
 
@@ -6270,31 +7197,41 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillStyle = grad;
       ctx.fill();
 
-      // Main trend line
+      // Main trend line with telemetry glow
+      ctx.save();
+      ctx.shadowColor = colors.glow || colors.stroke;
+      ctx.shadowBlur = 7;
       ctx.beginPath();
       coords.forEach((pt, idx) => {
         if (idx === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       });
       ctx.strokeStyle = colors.stroke;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.3;
       ctx.lineJoin = "round";
       ctx.stroke();
+      ctx.restore();
 
       // Points
       coords.forEach((pt, idx) => {
         const isLast = idx === coords.length - 1;
+        ctx.save();
+        if (isLast) {
+          ctx.shadowColor = colors.glow || colors.stroke;
+          ctx.shadowBlur = 8;
+        }
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isLast ? 4 : 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = isLast ? colors.stroke : "#ffffff";
+        ctx.arc(pt.x, pt.y, isLast ? 4.2 : 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = isLast ? colors.stroke : "#071824";
         ctx.fill();
         ctx.strokeStyle = colors.stroke;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.7;
         ctx.stroke();
+        ctx.restore();
       });
 
       // Left (-6s) & Right (Şimdi) labels
-      ctx.fillStyle = "#475569";
+      ctx.fillStyle = "#cbd5e1";
       ctx.font = "600 9.5px Inter, system-ui, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(`${coords[0].val.toFixed(0)}`, padL - 6, coords[0].y + 3);
@@ -6304,7 +7241,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.fillText(`${coords[coords.length - 1].val.toFixed(0)}`, cssW - padR + 6, coords[coords.length - 1].y + 3);
 
       // Bottom time ticks
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = "#94a3b8";
       ctx.font = "600 9px Inter, system-ui, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText("-6s", padL, cssH - 4);
@@ -6325,13 +7262,26 @@ document.addEventListener("DOMContentLoaded", () => {
       if (targetDeg === null || headingDeg === null) return "";
       const rel = ((targetDeg - headingDeg) % 360 + 360) % 360;
       if (rel <= 22.5 || rel > 337.5) return "Karşıdan";
-      if (rel <= 67.5) return "Ön Sağ";
+      if (rel <= 67.5) return "Ön Sağdan";
       if (rel <= 112.5) return "Sağdan";
-      if (rel <= 157.5) return "Arka Sağ";
+      if (rel <= 157.5) return "Arka Sağdan";
       if (rel <= 202.5) return "Arkadan";
-      if (rel <= 247.5) return "Arka Sol";
+      if (rel <= 247.5) return "Arka Soldan";
       if (rel <= 292.5) return "Soldan";
-      return "Ön Sol";
+      return "Ön Soldan";
+    };
+
+    const getRelFlowText = (flowDeg, headingDeg) => {
+      if (flowDeg === null || headingDeg === null) return "";
+      const rel = ((flowDeg - headingDeg) % 360 + 360) % 360;
+      if (rel <= 22.5 || rel > 337.5) return "İleriye (Denize)";
+      if (rel <= 67.5) return "Sağ İleriye";
+      if (rel <= 112.5) return "Sağa Doğru";
+      if (rel <= 157.5) return "Sağ Geriye";
+      if (rel <= 202.5) return "Kıyıya (Sana)";
+      if (rel <= 247.5) return "Sol Geriye";
+      if (rel <= 292.5) return "Sola Doğru";
+      return "Sol İleriye";
     };
 
     const getCardinalShort = (deg) => {
@@ -6366,18 +7316,26 @@ document.addEventListener("DOMContentLoaded", () => {
       const isRotated = liveCompassActive && liveCompassHeading !== null;
       const rotRad = isRotated ? (-liveCompassHeading * Math.PI) / 180 : 0;
 
+      // Koyu okyanus telemetri radar zemini
+      const dialBg = ctx.createRadialGradient(cx, cy, 4, cx, cy, size / 2);
+      dialBg.addColorStop(0, "#0d2b40");
+      dialBg.addColorStop(0.72, "#071824");
+      dialBg.addColorStop(1, "#05111a");
+      ctx.fillStyle = dialBg;
+      ctx.fillRect(0, 0, size, size);
+
       // Concentric rings
       [1, 0.65, 0.32].forEach((scale, idx) => {
         ctx.beginPath();
         ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
-        ctx.strokeStyle = idx === 0 ? (isRotated ? "rgba(2, 132, 199, 0.42)" : "rgba(0, 119, 182, 0.25)") : "rgba(100, 116, 139, 0.14)";
+        ctx.strokeStyle = idx === 0 ? (isRotated ? "rgba(34, 211, 238, 0.58)" : "rgba(56, 189, 248, 0.32)") : "rgba(148, 163, 184, 0.16)";
         ctx.lineWidth = idx === 0 ? (isRotated ? 1.5 : 1.2) : 1;
         ctx.stroke();
       });
 
       // Fixed top heading pointer when live compass is active
       if (isRotated) {
-        ctx.fillStyle = "#dc2626";
+        ctx.fillStyle = "#f87171";
         ctx.beginPath();
         ctx.moveTo(cx, 1);
         ctx.lineTo(cx - 4.5, 8);
@@ -6393,8 +7351,20 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.translate(-cx, -cy);
       }
 
+      // 30° telemetri derece çentikleri
+      for (let d = 0; d < 360; d += 30) {
+        if (d % 90 === 0) continue;
+        const tRad = ((d - 90) * Math.PI) / 180;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(tRad) * (r - 3.5), cy + Math.sin(tRad) * (r - 3.5));
+        ctx.lineTo(cx + Math.cos(tRad) * r, cy + Math.sin(tRad) * r);
+        ctx.stroke();
+      }
+
       // Crosshairs
-      ctx.strokeStyle = "rgba(100, 116, 139, 0.14)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(cx - r, cy);
@@ -6405,10 +7375,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Cardinal letters (stay upright even when dial rotates)
       const cardinals = [
-        { txt: "K", x: cx, y: 10, col: isRotated ? "#dc2626" : "#334155" },
-        { txt: "G", x: cx, y: size - 10, col: "#334155" },
-        { txt: "D", x: size - 10, y: cy, col: "#334155" },
-        { txt: "B", x: 10, y: cy, col: "#334155" },
+        { txt: "K", x: cx, y: 10, col: isRotated ? "#f87171" : "#38bdf8" },
+        { txt: "G", x: cx, y: size - 10, col: "#cbd5e1" },
+        { txt: "D", x: size - 10, y: cy, col: "#cbd5e1" },
+        { txt: "B", x: 10, y: cy, col: "#cbd5e1" },
       ];
       ctx.font = "700 10px Inter, system-ui, sans-serif";
       ctx.textAlign = "center";
@@ -6427,7 +7397,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const curTextEl = document.getElementById("lrfCompassCurrentText");
       const insightEl = document.getElementById("lrfCompassInsight");
 
-      const drawArrow = (deg, lengthRatio, color) => {
+      // Akıntı oku: merkezden akış yönüne (TO) dışa doğru çizilir
+      const drawOutgoingArrow = (deg, lengthRatio, color) => {
         const rad = ((deg - 90) * Math.PI) / 180;
         const len = r * lengthRatio;
         const x2 = cx + Math.cos(rad) * len;
@@ -6452,6 +7423,42 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.fill();
       };
 
+      // Rüzgar oku: meteorolojik geliş yönünden (FROM) merkeze doğru eserek itme yönünü gösterir
+      const drawIncomingArrow = (fromDeg, lengthRatio, color) => {
+        const fromRad = ((fromDeg - 90) * Math.PI) / 180;
+        const len = r * lengthRatio;
+        const xStart = cx + Math.cos(fromRad) * len;
+        const yStart = cy + Math.sin(fromRad) * len;
+        const tipOffset = 6;
+        const xTip = cx + Math.cos(fromRad) * tipOffset;
+        const yTip = cy + Math.sin(fromRad) * tipOffset;
+        const pushRad = fromRad + Math.PI;
+
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(xStart, yStart);
+        ctx.lineTo(xTip, yTip);
+        ctx.stroke();
+
+        // Kuyruk noktası (rüzgarın geldiği kenar)
+        ctx.beginPath();
+        ctx.arc(xStart, yStart, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        const head = 7;
+        const a1 = pushRad + Math.PI * 0.82;
+        const a2 = pushRad - Math.PI * 0.82;
+        ctx.beginPath();
+        ctx.moveTo(xTip, yTip);
+        ctx.lineTo(xTip + Math.cos(a1) * head, yTip + Math.sin(a1) * head);
+        ctx.lineTo(xTip + Math.cos(a2) * head, yTip + Math.sin(a2) * head);
+        ctx.closePath();
+        ctx.fill();
+      };
+
       if (!data || (data.windDir === null && data.currentDir === null)) {
         ctx.restore();
         ctx.beginPath();
@@ -6467,35 +7474,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (data.windDir !== null) {
         const wRatio = Math.min(0.92, Math.max(0.45, (data.windSpeed || 8) / 30));
-        drawArrow(data.windDir, wRatio, "#ea580c");
+        ctx.save();
+        ctx.shadowColor = "rgba(251, 146, 60, 0.7)";
+        ctx.shadowBlur = 7;
+        drawIncomingArrow(data.windDir, wRatio, "#fb923c");
+        ctx.restore();
       }
       if (data.currentDir !== null) {
         const cRatio = Math.min(0.92, Math.max(0.42, (data.currentKmh || 0.8) / 3.2));
-        drawArrow(data.currentDir, cRatio, "#0077b6");
+        ctx.save();
+        ctx.shadowColor = "rgba(56, 189, 248, 0.7)";
+        ctx.shadowBlur = 7;
+        drawOutgoingArrow(data.currentDir, cRatio, "#38bdf8");
+        ctx.restore();
       }
       ctx.restore();
 
       // Center pivot
       ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#0f172a";
+      ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#e0f2fe";
       ctx.fill();
+      ctx.strokeStyle = "#071824";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
 
       if (windTextEl) {
         const wRel = isRotated && data.windDir !== null ? ` • ${getRelDirectionText(data.windDir, liveCompassHeading)}` : "";
-        windTextEl.textContent = data.windSpeed !== null ? `${data.windSpeed.toFixed(1)} km/s • ${data.windLabel}${wRel}` : "--";
+        windTextEl.textContent = data.windSpeed !== null ? `${data.windSpeed.toFixed(1)} km/s • ${data.windLabel} (geliş)${wRel}` : "--";
       }
       if (curTextEl) {
-        const cRel = isRotated && data.currentDir !== null ? ` • ${getRelDirectionText(data.currentDir, liveCompassHeading)}` : "";
-        curTextEl.textContent = data.currentKmh !== null ? `${data.currentKmh.toFixed(1)} km/s • ${data.currentLabel}${cRel}` : "Veri yok";
+        const cRel = isRotated && data.currentDir !== null ? ` • ${getRelFlowText(data.currentDir, liveCompassHeading)}` : "";
+        curTextEl.textContent = data.currentKmh !== null ? `${data.currentKmh.toFixed(1)} km/s • ${data.currentLabel} (akış)${cRel}` : "Veri yok";
       }
 
       if (data.windDir !== null && data.currentDir !== null) {
-        let diff = Math.abs(data.windDir - data.currentDir) % 360;
+        // Fiziksel itme açısı farkı: windDir geliş yönü olduğundan rüzgarın ittiği yön (windDir + 180)° ile akıntının aktığı yön karşılaştırılır
+        const windPushDir = ((data.windDir + 180) % 360 + 360) % 360;
+        let diff = Math.abs(windPushDir - data.currentDir) % 360;
         if (diff > 180) diff = 360 - diff;
         if (diff <= 45) {
           if (badgeEl) badgeEl.textContent = "Aynı Yön Vektörü";
-          if (insightEl) insightEl.textContent = "Rüzgar ve akıntı benzer yönde itiyor; silikon hızlı sürüklenir, jig head gramajını +0.5 gr artırıp açıyı kontrol et.";
+          if (insightEl) insightEl.textContent = "Rüzgar ve akıntı aynı yöne itiyor; silikon hızlı sürüklenir, jig head gramajını +0.5 gr artırıp açıyı kontrol et.";
         } else if (diff >= 135) {
           if (badgeEl) badgeEl.textContent = "Zıt Yön / Çırpıntı";
           if (insightEl) insightEl.textContent = "Rüzgar akıntıya karşı esiyor; yüzey çırpıntısı artabilir ancak sahte su içinde daha kontrollü asılı kalır.";
@@ -6529,7 +7549,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return { ctx, w: cssW, h: cssH };
     };
 
-    const drawMiniDial = (id, deg, color) => {
+    const drawMiniDial = (id, deg, color, mode = "to") => {
       const m = setupMicroCanvas(id);
       if (!m) return;
       const { ctx, w, h } = m;
@@ -6561,11 +7581,13 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const rad = ((deg - 90) * Math.PI) / 180;
+      // mode="from" (rüzgar): geliş yönünden (deg) itiş yönüne (deg + 180) doğru bakan ok
+      const arrowDeg = mode === "from" ? (deg + 180) % 360 : deg;
+      const rad = ((arrowDeg - 90) * Math.PI) / 180;
       const tipX = cx + Math.cos(rad) * (r - 3.5);
       const tipY = cy + Math.sin(rad) * (r - 3.5);
-      const tailX = cx - Math.cos(rad) * (r * 0.36);
-      const tailY = cy - Math.sin(rad) * (r * 0.36);
+      const tailX = cx - Math.cos(rad) * (r * 0.42);
+      const tailY = cy - Math.sin(rad) * (r * 0.42);
 
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
@@ -6613,9 +7635,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const spd = data && data.windSpeed !== null ? data.windSpeed : null;
         if (spd !== null) {
+          const eff = data && typeof data.effectiveWind === "number" && !Number.isNaN(data.effectiveWind) ? data.effectiveWind : spd;
+          const gust = data && typeof data.windGusts === "number" && !Number.isNaN(data.windGusts) ? data.windGusts : null;
           const ratio = Math.min(1, Math.max(0.04, spd / 35));
-          const col = spd <= 12 ? "#0d9488" : spd <= 22 ? "#f59e0b" : "#dc2626";
+          const col = eff <= 12 ? "#0d9488" : eff <= 22 ? "#f59e0b" : "#dc2626";
           const endAngle = Math.PI + Math.PI * ratio;
+
+          if (gust !== null && gust >= spd + 3) {
+            const gustRatio = Math.min(1, Math.max(ratio, gust / 35));
+            const gustAngle = Math.PI + Math.PI * gustRatio;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, endAngle, gustAngle, false);
+            ctx.strokeStyle = gust >= 28 ? "rgba(220, 38, 38, 0.42)" : "rgba(245, 158, 11, 0.45)";
+            ctx.lineWidth = 5;
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            const gx = cx + Math.cos(gustAngle) * r;
+            const gy = cy + Math.sin(gustAngle) * r;
+            ctx.beginPath();
+            ctx.arc(gx, gy, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = gust >= 28 ? "#dc2626" : "#d97706";
+            ctx.fill();
+          }
 
           ctx.beginPath();
           ctx.arc(cx, cy, r, Math.PI, endAngle, false);
@@ -6647,7 +7689,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // 2. Rüzgar Yönü: Turuncu mini yön kadranı
-      drawMiniDial("lrfMicroWindDir", data ? data.windDir : null, "#ea580c");
+      drawMiniDial("lrfMicroWindDir", data ? data.windDir : null, "#ea580c", "from");
 
       // 3. Hava & Su Sıcaklığı: Yatay ısı skalası (0°C – 35°C)
       const mt = setupMicroCanvas("lrfMicroTemp");
@@ -6797,7 +7839,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // 6. Akıntı Yönü: Mavi mini yön kadranı
-      drawMiniDial("lrfMicroCurrentDir", data ? data.currentDir : null, "#0077b6");
+      drawMiniDial("lrfMicroCurrentDir", data ? data.currentDir : null, "#0077b6", "to");
     };
 
     window.lrfDrawMetricMicros = drawMetricMicros;
@@ -6999,70 +8041,87 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, size, size);
 
+        // Koyu okyanus dairesel kokpit kadranı
+        const dialBg = ctx.createRadialGradient(cx, cy, 6, cx, cy, size / 2 - 1);
+        dialBg.addColorStop(0, "#0d2b40");
+        dialBg.addColorStop(0.75, "#071824");
+        dialBg.addColorStop(1, "#05111a");
+        ctx.beginPath();
+        ctx.arc(cx, cy, size / 2 - 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = dialBg;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.34)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
         // Outer subtle tick ring (20 ticks along 270 deg)
         const tickCount = 20;
         for (let i = 0; i <= tickCount; i++) {
           const ang = startAngle + (totalSweep * i) / tickCount;
           const isMajor = i % 5 === 0;
-          const r1 = radius + 6;
-          const r2 = radius + (isMajor ? 10 : 8.2);
+          const r1 = radius + 5.5;
+          const r2 = radius + (isMajor ? 9.2 : 7.5);
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
           ctx.lineTo(cx + Math.cos(ang) * r2, cy + Math.sin(ang) * r2);
-          ctx.strokeStyle = isMajor ? "rgba(100, 116, 139, 0.45)" : "rgba(148, 163, 184, 0.3)";
-          ctx.lineWidth = isMajor ? 1.5 : 1;
+          ctx.strokeStyle = isMajor ? "rgba(148, 163, 184, 0.55)" : "rgba(148, 163, 184, 0.25)";
+          ctx.lineWidth = isMajor ? 1.4 : 1;
           ctx.stroke();
         }
 
         // Background track arc
         ctx.beginPath();
         ctx.arc(cx, cy, radius, startAngle, startAngle + totalSweep, false);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = 8.5;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+        ctx.lineWidth = 8.2;
         ctx.lineCap = "round";
         ctx.stroke();
-
-        // Subtle inner halo
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius - 9, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
-        ctx.fill();
 
         if (targetScore === null) return;
 
         const currentSweep = totalSweep * Math.max(0.02, ratio);
         const endAngle = startAngle + currentSweep;
+        const glowColor = targetScore >= 70 ? "rgba(45, 212, 191, 0.72)" : targetScore >= 52 ? "rgba(251, 146, 60, 0.72)" : "rgba(248, 113, 113, 0.72)";
+        const tipAccent = targetScore >= 70 ? "#2dd4bf" : targetScore >= 52 ? "#fb923c" : "#f87171";
 
         const grad = ctx.createLinearGradient(0, size, size, 0);
         if (targetScore >= 70) {
-          grad.addColorStop(0, "#00bcd4");
-          grad.addColorStop(1, "#0d9488");
-        } else if (targetScore >= 45) {
-          grad.addColorStop(0, "#f59e0b");
-          grad.addColorStop(1, "#ea580c");
+          grad.addColorStop(0, "#22d3ee");
+          grad.addColorStop(1, "#2dd4bf");
+        } else if (targetScore >= 52) {
+          grad.addColorStop(0, "#fbbf24");
+          grad.addColorStop(1, "#fb923c");
         } else {
-          grad.addColorStop(0, "#f97316");
-          grad.addColorStop(1, "#dc2626");
+          grad.addColorStop(0, "#fb923c");
+          grad.addColorStop(1, "#f87171");
         }
 
-        // Progress arc
+        // Progress arc with neon glow
+        ctx.save();
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = 9;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, startAngle, endAngle, false);
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 8.5;
+        ctx.lineWidth = 8.2;
         ctx.lineCap = "round";
         ctx.stroke();
+        ctx.restore();
 
         // Glowing tip indicator dot
         const tipX = cx + Math.cos(endAngle) * radius;
         const tipY = cy + Math.sin(endAngle) * radius;
+        ctx.save();
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = 8;
         ctx.beginPath();
-        ctx.arc(tipX, tipY, 5.2, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
+        ctx.arc(tipX, tipY, 4.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#071824";
         ctx.fill();
-        ctx.strokeStyle = targetScore >= 70 ? "#0d9488" : targetScore >= 45 ? "#ea580c" : "#dc2626";
+        ctx.strokeStyle = tipAccent;
         ctx.lineWidth = 2.4;
         ctx.stroke();
+        ctx.restore();
       };
 
       const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -7513,7 +8572,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const noteInput = document.getElementById("lrfSpotNote");
     const mapStatus = document.getElementById("lrfMapStatus");
 
-    const drawMapRadar = () => {
+    let radarSweepAngle = -Math.PI * 0.35;
+    let radarRafId = 0;
+    let radarLastTs = 0;
+    let radarVisible = false;
+    const radarReduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    const drawMapRadar = (dt = 0) => {
       if (!radarCanvas) return;
       const facade = radarCanvas.parentElement;
       if (!facade || facade.classList.contains("is-hidden")) return;
@@ -7529,6 +8594,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const ctx = radarCanvas.getContext("2d");
       if (!ctx) return;
+
+      if (!radarReduceMotion && dt > 0) {
+        radarSweepAngle = (radarSweepAngle + dt * 0.55) % (Math.PI * 2);
+      }
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
 
@@ -7536,9 +8606,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const cy = cssH / 2;
       const maxR = Math.min(cssW, cssH) * 0.44;
 
-      // Subtle nautical coordinate grid
+      // Koyu okyanus sonar arka planı
+      const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.max(cssW, cssH) * 0.65);
+      bg.addColorStop(0, "#0c2b40");
+      bg.addColorStop(0.55, "#071824");
+      bg.addColorStop(1, "#040f17");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      // Nautical coordinate grid
       const gridStep = 36;
-      ctx.strokeStyle = "rgba(0, 119, 182, 0.08)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
       ctx.lineWidth = 1;
       for (let x = cx % gridStep; x < cssW; x += gridStep) {
         ctx.beginPath();
@@ -7557,26 +8635,40 @@ document.addEventListener("DOMContentLoaded", () => {
       [0.35, 0.68, 1.0].forEach((scale, idx) => {
         ctx.beginPath();
         ctx.arc(cx, cy, maxR * scale, 0, Math.PI * 2);
-        ctx.strokeStyle = idx === 2 ? "rgba(0, 188, 212, 0.28)" : "rgba(0, 119, 182, 0.16)";
+        ctx.strokeStyle = idx === 2 ? "rgba(34, 211, 238, 0.38)" : "rgba(56, 189, 248, 0.2)";
         ctx.lineWidth = idx === 2 ? 1.4 : 1;
         if (idx === 1) ctx.setLineDash([4, 4]);
         ctx.stroke();
         ctx.setLineDash([]);
       });
 
-      // Radar sweep wedge (static crisp angle)
+      // Live rotating sonar sweep wedge
+      const sweepSpan = Math.PI * 0.34;
       const sweepGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, maxR);
-      sweepGrad.addColorStop(0, "rgba(0, 188, 212, 0.16)");
-      sweepGrad.addColorStop(1, "rgba(0, 188, 212, 0.02)");
+      sweepGrad.addColorStop(0, "rgba(34, 211, 238, 0.28)");
+      sweepGrad.addColorStop(0.7, "rgba(34, 211, 238, 0.10)");
+      sweepGrad.addColorStop(1, "rgba(34, 211, 238, 0.01)");
       ctx.fillStyle = sweepGrad;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, maxR, -Math.PI * 0.42, -Math.PI * 0.12, false);
+      ctx.arc(cx, cy, maxR, radarSweepAngle - sweepSpan, radarSweepAngle, false);
       ctx.closePath();
       ctx.fill();
 
+      // Leading edge laser beam
+      ctx.save();
+      ctx.shadowColor = "rgba(34, 211, 238, 0.85)";
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = "rgba(34, 211, 238, 0.75)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(radarSweepAngle) * maxR, cy + Math.sin(radarSweepAngle) * maxR);
+      ctx.stroke();
+      ctx.restore();
+
       // Center crosshairs
-      ctx.strokeStyle = "rgba(0, 119, 182, 0.2)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(cx - maxR - 12, cy);
@@ -7603,17 +8695,21 @@ document.addEventListener("DOMContentLoaded", () => {
             const py = Math.max(20, Math.min(cssH - 20, cy - Math.max(-maxR * 0.92, Math.min(maxR * 0.92, dLat))));
 
             ctx.beginPath();
-            ctx.arc(px, py, 7, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(13, 148, 136, 0.22)";
+            ctx.arc(px, py, 8, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(45, 212, 191, 0.24)";
             ctx.fill();
 
+            ctx.save();
+            ctx.shadowColor = "rgba(45, 212, 191, 0.9)";
+            ctx.shadowBlur = 7;
             ctx.beginPath();
-            ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-            ctx.fillStyle = "#0d9488";
+            ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = "#2dd4bf";
             ctx.fill();
-            ctx.strokeStyle = "#ffffff";
+            ctx.strokeStyle = "#e0f2fe";
             ctx.lineWidth = 1.2;
             ctx.stroke();
+            ctx.restore();
           });
         }
       } catch (_err) {
@@ -7621,13 +8717,56 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // Corner coordinate telemetry tags
-      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.fillStyle = "rgba(125, 211, 252, 0.8)";
       ctx.font = "700 10px Inter, system-ui, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(`LAT ${centerLat.toFixed(4)}°`, 14, 22);
       ctx.textAlign = "right";
       ctx.fillText(`LON ${centerLon.toFixed(4)}°`, cssW - 14, 22);
     };
+
+    const tickMapRadar = (ts) => {
+      const facade = radarCanvas ? radarCanvas.parentElement : null;
+      if (!radarVisible || radarReduceMotion || !facade || facade.classList.contains("is-hidden")) {
+        radarRafId = 0;
+        return;
+      }
+      const dt = radarLastTs ? Math.min(0.05, (ts - radarLastTs) / 1000) : 0.016;
+      radarLastTs = ts;
+      drawMapRadar(dt);
+      radarRafId = requestAnimationFrame(tickMapRadar);
+    };
+
+    const startMapRadar = () => {
+      if (radarReduceMotion) {
+        drawMapRadar(0);
+        return;
+      }
+      const facade = radarCanvas ? radarCanvas.parentElement : null;
+      if (!radarRafId && radarVisible && facade && !facade.classList.contains("is-hidden")) {
+        radarLastTs = 0;
+        radarRafId = requestAnimationFrame(tickMapRadar);
+      }
+    };
+
+    const stopMapRadar = () => {
+      if (radarRafId) {
+        cancelAnimationFrame(radarRafId);
+        radarRafId = 0;
+      }
+    };
+
+    if (radarCanvas && "IntersectionObserver" in window) {
+      const radarObs = new IntersectionObserver(
+        (entries) => {
+          radarVisible = Boolean(entries[0] && entries[0].isIntersecting);
+          if (radarVisible) startMapRadar();
+          else stopMapRadar();
+        },
+        { threshold: 0.08 },
+      );
+      radarObs.observe(radarCanvas);
+    }
 
     if (radarCanvas) {
       drawMapRadar();

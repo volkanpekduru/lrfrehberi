@@ -5676,8 +5676,49 @@ div[tabindex="-1"]:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   margin-bottom: 8px;
+}
+
+.lrf-sink-viz__head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lrf-sink-viz__action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  background: linear-gradient(135deg, #071824 0%, #0b2c40 100%);
+  color: #e0f2fe;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.lrf-sink-viz__action-btn:hover {
+  border-color: #22d3ee;
+  background: linear-gradient(135deg, #0b2436 0%, #0e3a52 100%);
+  box-shadow: 0 2px 10px rgba(34, 211, 238, 0.25);
+  transform: translateY(-1px);
+}
+
+.lrf-sink-viz__action-btn:active {
+  transform: translateY(0);
+}
+
+.lrf-sink-viz__action-btn:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
 }
 
 .lrf-sink-viz__title {
@@ -5707,11 +5748,12 @@ div[tabindex="-1"]:focus {
 .lrf-sink-viz__stage {
   position: relative;
   width: 100%;
-  height: 176px;
-  border-radius: 8px;
+  height: 206px;
+  border-radius: 10px;
   overflow: hidden;
-  background: linear-gradient(180deg, #ecfeff 0%, #cffafe 48%, #e0f2fe 100%);
-  border: 1px solid rgba(0, 188, 212, 0.22);
+  background: linear-gradient(180deg, #071824 0%, #0b2436 58%, #071724 100%);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .lrf-sink-viz__canvas {
@@ -5755,7 +5797,7 @@ div[tabindex="-1"]:focus {
   }
 
   .lrf-sink-viz__stage {
-    height: 164px;
+    height: 192px;
   }
 
   .lrf-sink-viz__title {
@@ -7568,9 +7610,9 @@ div[tabindex="-1"]:focus {
   height: 144px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f0f9ff 72%, #e0f2fe 100%);
-  border: 1px solid rgba(0, 188, 212, 0.24);
-  box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.04);
+  background: radial-gradient(circle at 50% 45%, #0b2436 0%, #071824 72%, #05111a 100%);
+  border: 1.5px solid rgba(34, 211, 238, 0.36);
+  box-shadow: 0 6px 18px rgba(7, 24, 36, 0.26), inset 0 0 14px rgba(34, 211, 238, 0.08);
   overflow: hidden;
 }
 
@@ -7656,11 +7698,12 @@ div[tabindex="-1"]:focus {
 .lrf-pressure-spark {
   width: 100%;
   max-width: 560px;
-  height: 82px;
+  height: 86px;
   margin-top: 6px;
   border-radius: 10px;
-  background: var(--lrf-color-surface);
-  border: 1px solid var(--lrf-color-border);
+  background: linear-gradient(180deg, #071824 0%, #0b2436 60%, #071724 100%);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   overflow: hidden;
 }
 
@@ -7792,6 +7835,8 @@ div[tabindex="-1"]:focus {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
+  color: #f8fafc;
+  text-shadow: 0 1px 8px rgba(34, 211, 238, 0.28);
 }
 
 .lrf-score-ring--gauge .lrf-score-ring__sub {
@@ -7799,7 +7844,8 @@ div[tabindex="-1"]:focus {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.78;
+  color: #94a3b8;
+  opacity: 0.95;
 }
 
 .lrf-score-breakdown {
@@ -7882,7 +7928,7 @@ div[tabindex="-1"]:focus {
   overflow: hidden;
   flex-shrink: 0;
   position: relative;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(7, 24, 36, 0.28), 0 0 0 2px rgba(7, 24, 36, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
 }
 
 .lrf-celestial-dial--day {
@@ -7989,8 +8035,8 @@ div[tabindex="-1"]:focus {
 }
 
 .lrf-sink-viz__stage--rig {
-  background: linear-gradient(180deg, #f8fafc 0%, #f0f9ff 62%, #e0f2fe 100%);
-  border-color: rgba(0, 119, 182, 0.22);
+  background: linear-gradient(180deg, #071824 0%, #0b2436 58%, #071724 100%);
+  border-color: rgba(34, 211, 238, 0.30);
 }
 
 
@@ -8012,10 +8058,19 @@ div[tabindex="-1"]:focus {
   z-index: 1;
   padding: 20px 22px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(0, 188, 212, 0.24);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-  backdrop-filter: blur(6px);
+  background: rgba(7, 24, 36, 0.84);
+  border: 1px solid rgba(34, 211, 238, 0.34);
+  box-shadow: 0 12px 32px rgba(5, 17, 26, 0.45);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+}
+
+.lrf-map-facade__box .lrf-map-facade__title {
+  color: #f8fafc;
+}
+
+.lrf-map-facade__box .lrf-map-facade__desc {
+  color: #cbd5e1;
 }
 
 .lrf-note-label-row {
@@ -14129,5 +14184,98 @@ div[tabindex="-1"]:focus {
   .lrf-cast-sim__pill {
     font-size: 12px;
     max-width: 100%;
+  }
+}
+
+/* Compact Field Intel Strip (Golden Window + 3-6h Wind Trend + Target Species) */
+.lrf-field-intel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.lrf-field-intel__cell {
+  background: linear-gradient(180deg, #071824 0%, #0b2436 100%);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.lrf-field-intel__cell--golden {
+  border-color: rgba(251, 191, 36, 0.45);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.14), 0 0 18px rgba(251, 191, 36, 0.08);
+}
+
+.lrf-field-intel__cell--warn {
+  border-color: rgba(248, 113, 113, 0.42);
+}
+
+.lrf-field-intel__cell--good {
+  border-color: rgba(45, 212, 191, 0.4);
+}
+
+.lrf-field-intel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lrf-field-intel__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: rgba(186, 230, 253, 0.82);
+}
+
+.lrf-field-intel__val {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.lrf-field-intel__desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.42;
+  color: rgba(203, 213, 225, 0.85);
+}
+
+.lrf-field-intel__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 2px 0;
+}
+
+.lrf-field-intel__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.lrf-field-intel__tag--hot {
+  color: #ccfbf1;
+  background: rgba(45, 212, 191, 0.16);
+  border-color: rgba(45, 212, 191, 0.38);
+}
+
+@media (max-width: 820px) {
+  .lrf-field-intel {
+    grid-template-columns: 1fr;
   }
 }

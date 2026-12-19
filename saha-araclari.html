@@ -414,6 +414,35 @@
               </div>
             </div>
 
+            <div id="lrfFieldIntelStrip" class="lrf-field-intel" aria-live="polite">
+              <div class="lrf-field-intel__cell" id="lrfGoldenWindowCell">
+                <div class="lrf-field-intel__head">
+                  <span class="lrf-field-intel__label">Şafak &amp; Günbatımı</span>
+                  <span id="lrfGoldenBadge" class="lrf-badge lrf-badge--cyan lrf-badge--xs">Veri Bekleniyor</span>
+                </div>
+                <strong id="lrfGoldenTimes" class="lrf-field-intel__val">--:-- / --:--</strong>
+                <p id="lrfGoldenDesc" class="lrf-field-intel__desc">Mera seçildiğinde gündoğumu, günbatımı ve altın av penceresi geri sayımı görünür.</p>
+              </div>
+              <div class="lrf-field-intel__cell" id="lrfWindTrendCell">
+                <div class="lrf-field-intel__head">
+                  <span class="lrf-field-intel__label">3–6 Saat Rüzgar Trendi</span>
+                  <span id="lrfWindTrendBadge" class="lrf-badge lrf-badge--cyan lrf-badge--xs">Veri Bekleniyor</span>
+                </div>
+                <strong id="lrfWindTrendVal" class="lrf-field-intel__val">--</strong>
+                <p id="lrfWindTrendDesc" class="lrf-field-intel__desc">Önümüzdeki saatlerde rüzgarın yatışma veya sertleşme eğilimi burada hesaplanır.</p>
+              </div>
+              <div class="lrf-field-intel__cell" id="lrfSpeciesCell">
+                <div class="lrf-field-intel__head">
+                  <span class="lrf-field-intel__label">Aktif Hedef Türler</span>
+                  <span id="lrfSpeciesTempBadge" class="lrf-badge lrf-badge--cyan lrf-badge--xs">Su -- °C</span>
+                </div>
+                <div id="lrfSpeciesTags" class="lrf-field-intel__tags">
+                  <span class="lrf-field-intel__tag">Mera bekleniyor</span>
+                </div>
+                <p id="lrfSpeciesDesc" class="lrf-field-intel__desc">Deniz suyu sıcaklığı, gün/gece ve su berraklığına göre kıyıdaki aktif türler.</p>
+              </div>
+            </div>
+
             <div id="lrfSpotAdvice" class="lrf-tool-advice" aria-live="polite">
               <div class="lrf-spot-depth-bar">
                 <label for="lrfSpotDepthSelect" class="lrf-spot-depth-bar__label">Mera Derinliği:</label>
@@ -572,11 +601,11 @@
               <div class="lrf-calc-field">
                 <label for="lrfCalcPe">PE Örgü İp Kalınlığı</label>
                 <select id="lrfCalcPe">
-                  <option value="0.2">PE #0.2 (0.06 mm • Ultra Hafif)</option>
-                  <option value="0.3" selected>PE #0.3 (0.08 mm • Standart LRF)</option>
+                  <option value="0.2">PE #0.2 (0.07 mm • Ultra Hafif)</option>
+                  <option value="0.3" selected>PE #0.3 (0.09 mm • Standart LRF)</option>
                   <option value="0.4">PE #0.4 (0.10 mm • Genel Amaçlı)</option>
-                  <option value="0.6">PE #0.6 (0.12 mm • Ağır LRF / Light Spin)</option>
-                  <option value="0.8">PE #0.8 (0.14 mm • Trofe &amp; Sert Mera)</option>
+                  <option value="0.6">PE #0.6 (0.13 mm • Ağır LRF / Light Spin)</option>
+                  <option value="0.8">PE #0.8 (0.15 mm • Trofe &amp; Sert Mera)</option>
                 </select>
               </div>
               <div class="lrf-calc-field">
@@ -590,14 +619,19 @@
             </div>
 
             <div id="lrfRigCalcResult" class="lrf-calc-result" aria-live="polite">
-              <div class="lrf-calc-result__row"><span>Önerilen FC Lider:</span><strong id="lrfResLeader">0.16 mm – 0.18 mm</strong></div>
-              <div class="lrf-calc-result__row"><span>Mikro Klips Boyu:</span><strong id="lrfResClip">#00 (3–5 kg çeker)</strong></div>
-              <div class="lrf-calc-result__row"><span>İdeal İp–Lider Düğümü:</span><strong id="lrfResKnot">FG veya Albright Düğümü</strong></div>
-              <div class="lrf-calc-result__row"><span>Önerilen Kalama Ayarı:</span><strong id="lrfResDrag">~0.8 – 1.1 kg (%30 çeker)</strong></div>
+              <div class="lrf-calc-result__row"><span>Önerilen FC Lider:</span><strong id="lrfResLeader">0.16 mm – 0.18 mm (~2.2 kg)</strong></div>
+              <div class="lrf-calc-result__row"><span>Mikro Klips Boyu:</span><strong id="lrfResClip">#00 (3–5 kg)</strong></div>
+              <div class="lrf-calc-result__row"><span>İdeal İp–Lider Düğümü:</span><strong id="lrfResKnot">FG veya Mahin Düğümü (%85 verim)</strong></div>
+              <div class="lrf-calc-result__row"><span>Önerilen Kalama Ayarı:</span><strong id="lrfResDrag">~0.49 – 0.60 kg (490–600 gr • zayıf halkanın %30'i)</strong></div>
               <div id="lrfRigVizWrap" class="lrf-sink-viz lrf-sink-viz--cyan" aria-label="Canlı takım zinciri, ip-lider oranı ve kalama güvenlik diyagramı">
                 <div class="lrf-sink-viz__head">
                   <span class="lrf-sink-viz__title">Canlı Takım Zinciri &amp; Kalama Dengesi</span>
-                  <span id="lrfRigVizBadge" class="lrf-sink-viz__badge lrf-sink-viz__badge--live">Takım Mimarisi</span>
+                  <div class="lrf-sink-viz__head-right">
+                    <span id="lrfRigVizBadge" class="lrf-sink-viz__badge lrf-sink-viz__badge--live">Takım Mimarisi</span>
+                    <button type="button" id="lrfRigPullBtn" class="lrf-sink-viz__action-btn" aria-label="Takım gerilim ve kalama testini başlat">
+                      <span aria-hidden="true">⚡</span> Gerilim Testi
+                    </button>
+                  </div>
                 </div>
                 <div class="lrf-sink-viz__stage lrf-sink-viz__stage--rig">
                   <canvas id="lrfRigCanvas" class="lrf-sink-viz__canvas" role="img" aria-label="PE ip, düğüm, FC lider, mikro klips ve kalama ayar diyagramı"></canvas>
@@ -670,7 +704,12 @@
               <div id="lrfSinkVizWrap" class="lrf-sink-viz" aria-label="Canlı su kesiti, dibe iniş eğrisi ve akıntı sürüklenmesi görselleştirmesi">
                 <div class="lrf-sink-viz__head">
                   <span class="lrf-sink-viz__title">Canlı Su Kesiti &amp; Dibe İniş Eğrisi</span>
-                  <span id="lrfSinkVizBadge" class="lrf-sink-viz__badge">Fizik Motoru</span>
+                  <div class="lrf-sink-viz__head-right">
+                    <span id="lrfSinkVizBadge" class="lrf-sink-viz__badge">Fizik Motoru</span>
+                    <button type="button" id="lrfSinkDropBtn" class="lrf-sink-viz__action-btn" aria-label="Sahteyi su yüzeyinden tekrar bırak">
+                      <span aria-hidden="true">↻</span> Suya Bırak
+                    </button>
+                  </div>
                 </div>
                 <div class="lrf-sink-viz__stage">
                   <canvas id="lrfSinkCanvas" class="lrf-sink-viz__canvas" role="img" aria-label="Sahtenin su altındaki iniş ve akıntı sürüklenmesi grafiği"></canvas>
