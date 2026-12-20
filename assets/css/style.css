@@ -14802,3 +14802,264 @@ div[tabindex="-1"]:focus {
     transition: none;
   }
 }
+
+/* 🐟 ANLIK AKTİF HEDEF TÜRLER — TERMAL 2 SÜTUNLU KART */
+.lrf-species-card {
+  width: 100%;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background-color: var(--lrf-color-bg);
+  border: 1px solid var(--lrf-opac-cyan-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+  box-sizing: border-box;
+  transition: border-color var(--lrf-transition-fast), box-shadow var(--lrf-transition-fast);
+}
+
+.lrf-species-card[data-thermal="cold"] {
+  border-color: var(--lrf-opac-blue-border);
+}
+
+.lrf-species-card[data-thermal="ideal"] {
+  border-color: rgba(13, 148, 136, 0.32);
+}
+
+.lrf-species-card[data-thermal="warm"] {
+  border-color: rgba(234, 88, 12, 0.28);
+}
+
+.lrf-species-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lrf-color-border);
+}
+
+.lrf-species-card__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lrf-species-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--lrf-opac-cyan-soft);
+  color: var(--lrf-aa-cyan-text);
+  border: 1px solid var(--lrf-opac-cyan-border);
+}
+
+.lrf-species-card[data-thermal="cold"] .lrf-species-card__icon {
+  background-color: var(--lrf-opac-blue-soft);
+  color: var(--lrf-aa-blue);
+  border-color: var(--lrf-opac-blue-border);
+}
+
+.lrf-species-card[data-thermal="ideal"] .lrf-species-card__icon {
+  background-color: rgba(13, 148, 136, 0.11);
+  color: var(--lrf-aa-teal);
+  border-color: rgba(13, 148, 136, 0.24);
+}
+
+.lrf-species-card[data-thermal="warm"] .lrf-species-card__icon {
+  background-color: rgba(234, 88, 12, 0.1);
+  color: var(--lrf-aa-orange);
+  border-color: rgba(234, 88, 12, 0.24);
+}
+
+.lrf-species-card__icon svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.1;
+}
+
+.lrf-species-card__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.lrf-species-card__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--lrf-color-dark);
+  line-height: 1.25;
+}
+
+.lrf-species-card__sub {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--lrf-color-muted);
+  line-height: 1.3;
+}
+
+.lrf-species-card__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.lrf-species-card__thermal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lrf-thermal-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lrf-thermal-bar__track {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7 0%, #00bcd4 32%, #0d9488 55%, #f59e0b 80%, #ea580c 100%);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+
+.lrf-thermal-bar__marker {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--lrf-color-bg);
+  border: 3px solid var(--lrf-color-dark);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+  transform: translate(-50%, -50%);
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.lrf-thermal-bar__labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--lrf-color-muted);
+}
+
+.lrf-species-card__desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--lrf-color-slate-tok);
+}
+
+.lrf-species-card__chips-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 16px;
+  border-left: 1px solid var(--lrf-color-border);
+}
+
+.lrf-species-card__chips-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--lrf-color-muted);
+}
+
+.lrf-species-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.lrf-species-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.lrf-species-chip--action {
+  cursor: pointer;
+  background-color: var(--lrf-opac-cyan-soft);
+  color: var(--lrf-aa-cyan-text);
+  border-color: var(--lrf-opac-cyan-border);
+}
+
+.lrf-species-chip--action.is-primary {
+  background-color: rgba(13, 148, 136, 0.12);
+  color: var(--lrf-aa-teal);
+  border-color: rgba(13, 148, 136, 0.3);
+}
+
+.lrf-species-chip--action:hover {
+  transform: translateY(-1px);
+  background-color: rgba(0, 188, 212, 0.18);
+  border-color: var(--lrf-color-cyan);
+  box-shadow: 0 3px 10px rgba(0, 188, 212, 0.16);
+}
+
+.lrf-species-chip--action.is-primary:hover {
+  background-color: rgba(13, 148, 136, 0.2);
+  border-color: var(--lrf-color-teal);
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.18);
+}
+
+.lrf-species-chip--action:focus-visible {
+  outline: 2px solid var(--lrf-color-cyan);
+  outline-offset: 2px;
+}
+
+.lrf-species-chip__arrow {
+  font-size: 0.85em;
+  opacity: 0.75;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.lrf-species-chip--action:hover .lrf-species-chip__arrow {
+  transform: translateX(2px);
+  opacity: 1;
+}
+
+.lrf-species-chip--info {
+  background-color: var(--lrf-color-surface);
+  color: var(--lrf-color-slate-tok);
+  border-color: var(--lrf-color-border);
+}
+
+@media (max-width: 720px) {
+  .lrf-species-card {
+    padding: 16px;
+  }
+  .lrf-species-card__grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .lrf-species-card__chips-col {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--lrf-color-border);
+  }
+}

@@ -15,7 +15,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=6.3" media="all" />
+    <link rel="stylesheet" href="assets/css/style.min.css?v=6.5" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/saha-araclari.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -399,8 +399,8 @@
               </div>
               <span id="lrfScoreBadge" class="lrf-badge lrf-badge--cyan lrf-badge--sm">Veri Bekleniyor</span>
               <strong class="lrf-score-strip__title">LRF Saha Koşul Skoru</strong>
-              <p id="lrfScoreDesc" class="lrf-score-strip__desc">Konum veya kıyı şehri seçildiğinde rüzgar, dalga boyu, sıcaklık ve 6 saatlik basınç dengesine göre LRF av konforu yüzdesi hesaplanır.</p>
-              <div id="lrfScoreBreakdown" class="lrf-score-breakdown" aria-hidden="true"></div>
+              <p id="lrfScoreDesc" class="lrf-score-strip__desc">Konum veya kıyı şehri seçildiğinde rüzgar, dalga boyu, akıntı, sıcaklık ve 6 saatlik basınç dengesine göre LRF av konforu yüzdesi hesaplanır.</p>
+              <div id="lrfScoreBreakdown" class="lrf-score-breakdown" aria-live="polite"></div>
             </div>
 
             <div id="lrfPressureStrip" class="lrf-pressure-strip lrf-pressure-strip--neutral" aria-live="polite">
@@ -450,6 +450,42 @@
               <span class="lrf-badge lrf-badge--cyan lrf-badge--sm" id="lrfAdviceBadge">Takım Sihirbazı Hazır</span>
               <p id="lrfAdviceTitle" class="lrf-tool-advice__title">Mera verisi bekleniyor</p>
               <p id="lrfAdviceText" class="lrf-tool-advice__desc">Konum veya şehir analizi tamamlandığında rüzgar, dalga, akıntı ve mera derinliğine göre ideal jig head gramajı, mikro metal jig aralığı ve basınç/su sıcaklığına uygun aksiyon tavsiyesi burada görünecektir.</p>
+            </div>
+
+            <div id="lrfSpotSpeciesStrip" class="lrf-species-card" data-thermal="neutral" aria-live="polite">
+              <div class="lrf-species-card__head">
+                <div class="lrf-species-card__title-wrap">
+                  <span class="lrf-species-card__icon" aria-hidden="true">
+                    <i data-lucide="fish"></i>
+                  </span>
+                  <div class="lrf-species-card__titles">
+                    <p id="lrfSpeciesTitle" class="lrf-species-card__title">Anlık Aktif Hedef Türler</p>
+                    <span id="lrfSpeciesSub" class="lrf-species-card__sub">Deniz suyu sıcaklığı ve kıyı koşullarına göre LRF aktivitesi</span>
+                  </div>
+                </div>
+                <span class="lrf-badge lrf-badge--cyan lrf-badge--sm" id="lrfSpeciesTempBadge">Su -- °C • Veri Bekleniyor</span>
+              </div>
+
+              <div class="lrf-species-card__grid">
+                <div class="lrf-species-card__thermal">
+                  <div class="lrf-thermal-bar" aria-hidden="true">
+                    <div class="lrf-thermal-bar__track">
+                      <span id="lrfSpeciesThermalMarker" class="lrf-thermal-bar__marker" style="left: 50%; opacity: 0"></span>
+                    </div>
+                    <div class="lrf-thermal-bar__labels">
+                      <span>8 °C Soğuk</span>
+                      <span>18 °C İdeal</span>
+                      <span>28 °C Sıcak</span>
+                    </div>
+                  </div>
+                  <p id="lrfSpeciesDesc" class="lrf-species-card__desc">Konum veya şehir seçildiğinde seçili kıyı bölgesi, deniz suyu sıcaklığı, gündüz/gece durumu ve bulanıklığa göre merada en aktif olması beklenen LRF türleri burada listelenir.</p>
+                </div>
+
+                <div class="lrf-species-card__chips-col">
+                  <span class="lrf-species-card__chips-label">Gramaj hesaplamak için aktif türe tıkla</span>
+                  <div id="lrfSpeciesTags" class="lrf-species-chips"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -669,6 +705,12 @@
                     <option value="mirmir">Mırmır</option>
                     <option value="levrek">Levrek</option>
                     <option value="lufer">Lüfer / Çinekop</option>
+                    <option value="cipura">Çipura</option>
+                    <option value="karagoz">Karagöz / Sargoz</option>
+                    <option value="kayabaligi">Kaya Balığı</option>
+                    <option value="barbun">Barbun</option>
+                    <option value="mercan">Mercan</option>
+                    <option value="lahoz">Lahoz</option>
                   </select>
                 </div>
                 <div class="lrf-calc-field">
@@ -1254,6 +1296,7 @@
               <span class="lrf-help-pill lrf-help-pill--cyan">Akıntı Hızı &amp; Yönü</span>
               <span class="lrf-help-pill lrf-help-pill--cyan">6s Basınç &amp; Rüzgar Trendi</span>
               <span class="lrf-help-pill lrf-help-pill--cyan">Deniz Suyu Sıcaklığı</span>
+              <span class="lrf-help-pill lrf-help-pill--cyan">Bölge &amp; Sıcaklığa Göre Hedef Türler</span>
             </div>
             <div class="lrf-help-cards">
               <div class="lrf-help-card">
@@ -1266,7 +1309,7 @@
               </div>
               <div class="lrf-help-card">
                 <h3 class="lrf-help-card__title">Diğer Araçlara Ne Aktarır?</h3>
-                <p>Seçtiğin meranın rüzgar ve akıntı vektörleri <strong>Vektör Pusulası</strong>'na, UV/bulut/dalga verisi <strong>Gündüz &amp; Gece</strong> kartlarına, hava-deniz ve kıyı eğimi profili ise alttaki <strong>Misina &amp; Kalama</strong> ile <strong>Gramaj &amp; İniş</strong> hesaplayıcılarına otomatik aktarılır. Üstteki derinlik seçici de alt hesaplayıcıyla çift yönlü senkronize çalışır.</p>
+                <p>Seçtiğin meranın rüzgar ve akıntı vektörleri <strong>Vektör Pusulası</strong>'na, UV/bulut/dalga verisi <strong>Gündüz &amp; Gece</strong> kartlarına, hava-deniz ve kıyı eğimi profili ise alttaki <strong>Misina &amp; Kalama</strong> ile <strong>Gramaj &amp; İniş</strong> hesaplayıcılarına otomatik aktarılır. Ayrıca seçili kıyı bölgesine (Karadeniz, Marmara, Saros, Ege, Akdeniz) ve deniz suyu sıcaklığına göre çıkan <strong>aktif hedef balık rozetlerine</strong> tıkladığında <strong>Gramaj &amp; İniş</strong> hesaplayıcısındaki hedef tür otomatik seçilip seni doğrudan oraya kaydırır; üstteki derinlik seçici de alt hesaplayıcıyla çift yönlü senkronize çalışır.</p>
               </div>
             </div>
           </div>
@@ -1334,7 +1377,7 @@
               </div>
               <div class="lrf-help-card lrf-help-card--teal">
                 <h3 class="lrf-help-card__title">4 Boyutlu Gramaj &amp; Biyolojik Aksiyon</h3>
-                <p>Kamış atar aralığı ve hedef balığın doğal ağırlık bandı içinde; <strong>derinlik + efektif rüzgar + dalga + akıntı</strong> direncini toplayarak ideal toplam ağırlık ile Jig Head gramajını hesaplar. Basınç düşüşü/yükselişi ve deniz suyu sıcaklığı da aksiyon temposunu ve avlanılacak su katmanını (ör. soğuk suda ağır dip, düşen basınçta aktif orta su) dinamik olarak uyarlar.</p>
+                <p>Kamış atar aralığı ve seçili <strong>12 hedef LRF balığından</strong> birinin (konum seçildiğinde kıyı zemini ve bölgesel aktif türlere göre en uyumlu balık hazır seçili gelir; dilersen üst karttan tek tıkla veya menüden elle değiştirebilirsin) doğal ağırlık bandı içinde; <strong>derinlik + efektif rüzgar + dalga + akıntı</strong> direncini toplayarak ideal toplam ağırlık ile Jig Head gramajını hesaplar. Basınç düşüşü/yükselişi ve deniz suyu sıcaklığı da aksiyon temposunu ve avlanılacak su katmanını (ör. soğuk suda ağır dip, düşen basınçta aktif orta su) dinamik olarak uyarlar.</p>
               </div>
               <div class="lrf-help-card lrf-help-card--teal">
                 <h3 class="lrf-help-card__title">Doğrusal Olmayan Dibe İniş &amp; Sürüklenme</h3>
@@ -1351,6 +1394,6 @@
     </div>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.js?v=5.9" defer></script>
+    <script src="assets/js/main.min.js?v=6.5" defer></script>
   </body>
 </html>

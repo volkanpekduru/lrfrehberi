@@ -1000,18 +1000,14 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const resetMoonLureColorUI = () => {
-      const emojiEl = document.getElementById("lrfMoonEmoji");
       const dateEl = document.getElementById("lrfMoonDate");
       const phaseNameEl = document.getElementById("lrfMoonPhaseName");
-      const illumEl = document.getElementById("lrfMoonIllum");
       const stratBadgeEl = document.getElementById("lrfMoonStrategyBadge");
       const titleEl = document.getElementById("lrfMoonColorTitle");
       const descEl = document.getElementById("lrfMoonColorDesc");
       const tagsEl = document.getElementById("lrfMoonColorTags");
-      if (emojiEl) emojiEl.textContent = "🌙";
       if (dateEl) dateEl.textContent = "Canlı Mera Bekleniyor";
       if (phaseNameEl) phaseNameEl.textContent = "Mera Seçilmedi";
-      if (illumEl) illumEl.textContent = "Ay %-- • Efektif Işık %--";
       if (stratBadgeEl) {
         stratBadgeEl.className = "lrf-badge lrf-badge--purple lrf-badge--sm";
         stratBadgeEl.textContent = "Canlı Veri Bekleniyor";
@@ -1027,10 +1023,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const updateMoonLureColorUI = (lat, lon, label, cloudCover, isDay, waveHeight = null, extraMurky = false) => {
-      const emojiEl = document.getElementById("lrfMoonEmoji");
       const dateEl = document.getElementById("lrfMoonDate");
       const phaseNameEl = document.getElementById("lrfMoonPhaseName");
-      const illumEl = document.getElementById("lrfMoonIllum");
       const stratBadgeEl = document.getElementById("lrfMoonStrategyBadge");
       const titleEl = document.getElementById("lrfMoonColorTitle");
       const descEl = document.getElementById("lrfMoonColorDesc");
@@ -1051,14 +1045,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const horizonText = lunar.isAboveHorizon ? `Ufuk Üstü (${lunar.altitudeDeg}°)` : "Ufuk Altında";
-      if (emojiEl) emojiEl.textContent = lunar.phaseEmoji;
       if (dateEl) dateEl.textContent = label || "Seçili Mera";
       phaseNameEl.textContent = lunar.phaseName;
-      if (illumEl) {
-        illumEl.textContent = lunar.isAboveHorizon
-          ? `Ay %${lunar.illumination} • ${horizonText} • Bulut %${cloud} → Efektif Işık %${effectiveLight}`
-          : `Ay %${lunar.illumination} • ${horizonText} → Efektif Işık %0`;
-      }
       if (typeof window.lrfDrawMoonPhase === "function") {
         window.lrfDrawMoonPhase({
           phaseRatio: lunar.phaseRatio,
@@ -1193,7 +1181,7 @@ document.addEventListener("DOMContentLoaded", () => {
       window.lrfLiveSpotConditions = { windSpeed: null, waveHeight: null, active: false };
     }
 
-    const resolveHybridWaveHeight = (lat, lon, apiWaveM, windSpeed, windDir) => {
+    const resolveHybridWaveHeight = (lat, lon, apiWaveM, windSpeed, windDir, windProfile = null) => {
       const nLat = Number(lat);
       const nLon = Number(lon);
       const isIstBogaz = Number.isFinite(nLat) && Number.isFinite(nLon) && nLat >= 41.005 && nLat <= 41.24 && nLon >= 28.975 && nLon <= 29.155;
@@ -1205,16 +1193,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const hasWind = typeof windSpeed === "number" && Number.isFinite(windSpeed) && !Number.isNaN(windSpeed);
       const hasWindDir = typeof windDir === "number" && Number.isFinite(windDir) && !Number.isNaN(windDir);
       const w = hasWind ? Math.max(0, windSpeed) : 0;
-
-      // 250 m (~0.00225 deg) mikro kıyı geometri vekili: yakındaki kara/su geçişi ve açıklık/kuytu katsayısı
-      let microExposure = 1.0;
-      if (Number.isFinite(nLat) && Number.isFinite(nLon)) {
-        const cellLat = Math.round(nLat / 0.00225);
-        const cellLon = Math.round(nLon / 0.0028);
-        const cellHash = Math.abs(Math.sin(cellLat * 12.9898 + cellLon * 78.233) * 43758.5453) % 1;
-        // 0.72 (kuytu/korunaklı girinti) ile 1.28 (açık burun/mendirek ucu) arası
-        microExposure = 0.72 + cellHash * 0.56;
-      }
 
       // Dar kanallarda (Boğazlar) veya API'nin kara maskesi nedeniyle sıfıra yakın artık değer (< 0.04 m) döndürdüğü kıyılarda Hibrit Kıyı Çırpıntısı devreye girer
       const isMaskedLow = !hasApi || apiWaveM < 0.04;
@@ -1229,8 +1207,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         if (!hasWind && !hasApi) return null;
 
-        // Fetch (rüzgar yolu) katsayısı: Boğaz kanal ekseni (Kuzey-Kuzeydoğu / Güney-Güneybatı) ve yerel kıyı yönelimi
-        let fetchFactor = isChannel ? 1.05 : 0.85;
+        // Fetch (rüzgar yolu) katsayısı: Boğaz kanal ekseni veya bölgesel kıyıya/karadan esiş yönelimi (deterministik fiziksel model)
+        let fetchFactor = isChannel ? 1.05 : 0.92;
         if (hasWindDir) {
           const normDir = ((windDir % 360) + 360) % 360;
           if (isIstBogaz) {
@@ -1240,13 +1218,15 @@ document.addEventListener("DOMContentLoaded", () => {
             const isAlongAxis = (normDir >= 15 && normDir <= 75) || (normDir >= 195 && normDir <= 255);
             fetchFactor = isAlongAxis ? 1.2 : 0.78;
           } else {
-            const dirMod = 0.82 + 0.36 * Math.abs(Math.sin(((normDir + (Number.isFinite(nLat) ? nLat * 37 : 0)) * Math.PI) / 180));
-            fetchFactor *= dirMod;
+            const resolvedProf = windProfile || (typeof getTurkishWindProfile === "function" ? getTurkishWindProfile(normDir, nLat, nLon) : null);
+            if (resolvedProf) {
+              fetchFactor = resolvedProf.onshoreSwell ? 1.15 : 0.78;
+            }
           }
         }
 
-        // Fiziksel kıyı çırpıntısı eğrisi (rüzgar hızı^1.45 * fetch * 250m mikro açıklık)
-        const rawEst = 0.015 + Math.pow(w / 10, 1.45) * 0.14 * fetchFactor * microExposure;
+        // Fiziksel kıyı çırpıntısı eğrisi (rüzgar hızı^1.45 * bölgesel fetch katsayısı)
+        const rawEst = 0.015 + Math.pow(w / 10, 1.45) * 0.14 * fetchFactor;
         const baseFloor = hasApi && apiWaveM > 0.005 ? apiWaveM : 0.02;
         const estM = Math.max(baseFloor, Math.min(1.45, rawEst));
         return {
@@ -1267,7 +1247,7 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     };
 
-    const resolveHybridMarineCurrent = (lat, lon, apiCurrentMs, apiCurrentDirDeg, windSpeed, windDir, waveHeight) => {
+    const resolveHybridMarineCurrent = (lat, lon, apiCurrentMs, apiCurrentDirDeg, windSpeed, windDir, waveHeight, windProfile = null) => {
       const nLat = Number(lat);
       const nLon = Number(lon);
       const isIstBogaz = Number.isFinite(nLat) && Number.isFinite(nLon) && nLat >= 41.005 && nLat <= 41.24 && nLon >= 28.975 && nLon <= 29.155;
@@ -1294,7 +1274,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const estMs = Math.max(0.35, Math.min(1.85, baseMs + windFactor + wv * 0.22));
         const defaultDir = isIstBogaz ? 200 : 225;
-        const estDir = hasWindDir && ((windDir >= 155 && windDir <= 230) && w >= 28) ? 20 : defaultDir;
+        const normCheckDir = hasWindDir ? ((windDir % 360) + 360) % 360 : null;
+        const estDir = normCheckDir !== null && normCheckDir >= 155 && normCheckDir <= 230 && w >= 28 ? 20 : defaultDir;
         return {
           velocityMs: Number(estMs.toFixed(2)),
           velocityKmh: Number((estMs * 3.6).toFixed(1)),
@@ -1322,8 +1303,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // 3. Kıyıya çok yakın veya grid dışı (null) noktalarda rüzgar + dalga tabanlı kıyı sürüklenme tahmini
       if (hasWind || hasWave) {
-        const estMs = Math.max(0.06, Math.min(0.95, 0.08 + w * 0.0085 + wv * 0.2));
-        const estDir = hasWindDir ? (windDir + 180) % 360 : null;
+        const normCoastalDir = hasWindDir ? ((windDir % 360) + 360) % 360 : null;
+        const activeProf =
+          windProfile || (normCoastalDir !== null ? getTurkishWindProfile(normCoastalDir, nLat, nLon) : null);
+        const shoreFactor = activeProf ? (activeProf.onshoreSwell ? 1.15 : 0.78) : 1.0;
+        const estMs = Math.max(0.06, Math.min(0.95, (0.08 + w * 0.0085 + wv * 0.2) * shoreFactor));
+        const estDir = normCoastalDir !== null ? (normCoastalDir + 180) % 360 : null;
         return {
           velocityMs: Number(estMs.toFixed(2)),
           velocityKmh: Number((estMs * 3.6).toFixed(1)),
@@ -1461,16 +1446,19 @@ document.addEventListener("DOMContentLoaded", () => {
       const nLon = Number(lon);
       let onshoreSwell = false;
       if (Number.isFinite(nLat) && Number.isFinite(nLon)) {
-        if (nLat >= 41.08 && nLon >= 27.6) {
-          // Karadeniz: kuzeyli rüzgarlar açık denizden kıyıya patlar
+        if ((nLat >= 41.08 && nLon >= 27.6) || (nLat >= 40.75 && nLon >= 30.5)) {
+          // Batı, Orta ve Doğu Karadeniz (Ordu, Giresun, Trabzon, Rize dahil): kuzeyli rüzgarlar açık denizden kıyıya patlar
           onshoreSwell = ["yildiz", "poyraz", "karayel"].includes(base.key);
-        } else if (nLat >= 40.0 && nLat < 41.08 && nLon >= 26.2 && nLon <= 30.2) {
+        } else if (nLat >= 40.0 && nLat < 41.08 && nLon >= 26.2 && nLon < 30.5) {
           // Marmara: Lodos ve Kıble uzun fetch ile kabarma/bulanıklık basar; Poyraz kuzeyden hamleli
           onshoreSwell = ["lodos", "kible", "poyraz"].includes(base.key);
-        } else if (nLat >= 36.5 && nLat < 40.2 && nLon < 28.5) {
+        } else if (nLat >= 40.45 && nLat < 40.85 && nLon >= 25.5 && nLon < 26.2) {
+          // Kuzey Ege / Saros Körfezi (Enez): güneybatı ve güneyli rüzgarlar doğrudan körfeze basar
+          onshoreSwell = ["lodos", "kible", "gunbatisi"].includes(base.key);
+        } else if (nLat >= 36.5 && nLat < 40.45 && nLon >= 25.5 && nLon < 28.5) {
           // Ege: Lodos, Günbatısı ve Karayel açık denizden kıyıya basar
           onshoreSwell = ["lodos", "gunbatisi", "karayel"].includes(base.key);
-        } else if (nLat < 37.2 && nLon >= 28.5) {
+        } else if (nLat >= 35.8 && nLat < 37.3 && nLon >= 28.5 && nLon <= 36.6) {
           // Akdeniz: Lodos, Kıble ve Keşişleme güneyden açık deniz kabarması getirir
           onshoreSwell = ["lodos", "kible", "kesisleme"].includes(base.key);
         }
@@ -1647,45 +1635,190 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     };
 
-    const computeTargetSpeciesByTemp = (seaTemp, isDay, isMurky, isGoldenNow) => {
+    const detectTurkishSeaRegion = (lat = null, lon = null) => {
+      const nLat = Number(lat);
+      const nLon = Number(lon);
+      if (Number.isFinite(nLat) && Number.isFinite(nLon)) {
+        if ((nLat >= 41.08 && nLon >= 27.6) || (nLat >= 40.75 && nLon >= 30.5)) {
+          return { key: "karadeniz", label: "Karadeniz" };
+        }
+        if (nLat >= 40.0 && nLat < 41.08 && nLon >= 26.2 && nLon < 30.5) {
+          return { key: "marmara", label: "Marmara & Boğazlar" };
+        }
+        if (nLat >= 40.45 && nLat < 40.85 && nLon >= 25.5 && nLon < 26.2) {
+          return { key: "saros", label: "Kuzey Ege & Saros" };
+        }
+        if (nLat >= 36.5 && nLat < 40.45 && nLon >= 25.5 && nLon < 28.5) {
+          return { key: "ege", label: "Ege" };
+        }
+        if (nLat >= 35.8 && nLat < 37.3 && nLon >= 28.5 && nLon <= 36.6) {
+          return { key: "akdeniz", label: "Akdeniz" };
+        }
+      }
+      return { key: "genel", label: "Türkiye Kıyıları" };
+    };
+
+    const computeTargetSpeciesByTemp = (seaTemp, isDay, isMurky, isGoldenNow, lat = null, lon = null) => {
+      const region = detectTurkishSeaRegion(lat, lon);
+      const rk = region.key;
+
+      const regionalDefaultTags = {
+        karadeniz: ["İstavrit", "İskorpit", "Çinekop", "Mezgit"],
+        marmara: ["İstavrit", "İskorpit", "Eşkina", "Çinekop"],
+        saros: ["İstavrit", "Karagöz", "Melanur", "Levrek"],
+        ege: ["İstavrit", "Çipura", "Melanur", "Karagöz"],
+        akdeniz: ["Melanur", "Çipura", "Kupes", "Levrek"],
+        genel: ["İstavrit", "İskorpit", "Karagöz", "Mırmır"],
+      };
+
       if (seaTemp === null || Number.isNaN(seaTemp)) {
         return {
+          seaTemp: null,
+          regionKey: rk,
+          regionLabel: region.label,
+          thermalState: "neutral",
+          badgeCls: "lrf-badge--cyan",
           tempBadge: "Su -- °C",
-          tags: ["İstavrit", "İskorpit", "Karagöz"],
-          desc: "Bu noktada anlık deniz suyu sıcaklığı alınamadı; genel kıyı LRF türleri gösteriliyor.",
+          tags: regionalDefaultTags[rk] || regionalDefaultTags.genel,
+          desc: `${region.label} için anlık deniz suyu sıcaklığı alınamadı; bölgenin öne çıkan kıyı LRF türleri gösteriliyor.`,
           hot: false,
         };
       }
+
       const tStr = `Su ${seaTemp.toFixed(1)} °C`;
+
       if (seaTemp < 12) {
+        const coldMap = {
+          karadeniz: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "Çinekop", "İskorpit", "Mezgit"] : ["İskorpit", "Mezgit", "İstavrit (Derin)", "Kaya Balığı"])
+            : ["İskorpit (Dip)", "Çinekop", "İstavrit (Yavaş)", "Mezgit"],
+          marmara: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "Çinekop", "İskorpit", "Kaya Balığı"] : ["İskorpit", "İstavrit (Derin)", "Çinekop", "Kaya Balığı"])
+            : ["İskorpit (Dip)", "İstavrit (Yavaş)", "Çinekop", "Mırmır (Derin)"],
+          saros: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "İskorpit", "Karagöz", "Kaya Balığı"] : ["İskorpit", "İstavrit (Derin)", "Karagöz", "Melanur"])
+            : ["İskorpit (Dip)", "İstavrit (Yavaş)", "Levrek", "Mırmır (Derin)"],
+          ege: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "İskorpit", "Karagöz", "Çipura"] : ["İskorpit", "Karagöz", "İstavrit (Derin)", "Melanur"])
+            : ["İskorpit (Dip)", "Levrek", "Mırmır (Derin)", "Karagöz"],
+          akdeniz: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "Melanur", "Çipura", "İskorpit"] : ["Melanur", "Çipura", "Karagöz", "İskorpit"])
+            : ["Levrek", "Mırmır", "İskorpit (Dip)", "Baraküda (Gece)"],
+          genel: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "İskorpit", "Kaya Balığı"] : ["İskorpit", "İstavrit (Derin)", "Kaya Balığı"])
+            : ["İskorpit (Dip)", "İstavrit (Yavaş)", "Mırmır (Derin)"],
+        };
         return {
+          seaTemp,
+          regionKey: rk,
+          regionLabel: region.label,
+          thermalState: "cold",
+          badgeCls: "lrf-badge--blue",
           tempBadge: `${tStr} • Soğuk`,
-          tags: isDay ? (isMurky ? ["Levrek (Köpük)", "İskorpit", "Kaya Balığı"] : ["İskorpit", "İstavrit (Derin)", "Kaya Balığı"]) : ["İskorpit (Dip)", "İstavrit (Yavaş)", "Mırmır (Derin)"],
+          tags: coldMap[rk] || coldMap.genel,
           desc: "Soğuk kış suyu: balık metabolizması yavaştır, dip teması ve uzun duraklatmalı ağır çekim şart.",
           hot: false,
         };
       }
+
       if (seaTemp < 18) {
+        const coolMap = {
+          karadeniz: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "Çinekop", "İstavrit", "Mezgit"] : ["İstavrit", "Çinekop", "İskorpit", "Zargana"])
+            : ["Eşkina", "Çinekop", "İstavrit", "İskorpit"],
+          marmara: isDay
+            ? (isMurky ? ["Levrek (Lodos)", "Çinekop / Sarıkanat", "İstavrit", "Karagöz"] : ["İstavrit", "Çinekop", "Karagöz", "İsparoz"])
+            : ["Eşkina", "İstavrit", "Çinekop", "İskorpit"],
+          saros: isDay
+            ? (isMurky ? ["Levrek (Lodos)", "Karagöz", "Melanur", "İstavrit"] : ["İstavrit", "Karagöz", "Melanur", "Zargana"])
+            : ["Eşkina", "Levrek", "İstavrit", "Mırmır"],
+          ege: isDay
+            ? (isMurky ? ["Levrek (Lodos)", "Çipura", "Karagöz", "Melanur"] : ["İstavrit", "Çipura", "Melanur", "Karagöz"])
+            : ["Eşkina", "Mırmır", "Levrek", "İskorpit"],
+          akdeniz: isDay
+            ? (isMurky ? ["Levrek (Köpük)", "Melanur", "Çipura", "Kupes"] : ["Melanur", "Çipura", "Kupes", "Zargana"])
+            : ["Baraküda (Gece)", "Mırmır", "Levrek", "Eşkina"],
+          genel: isDay
+            ? (isMurky ? ["Levrek (Lodos)", "Karagöz", "İstavrit"] : ["İstavrit", "Karagöz", "İsparoz"])
+            : ["Eşkina", "İstavrit", "İskorpit"],
+        };
         return {
+          seaTemp,
+          regionKey: rk,
+          regionLabel: region.label,
+          thermalState: "cool",
+          badgeCls: "lrf-badge--cyan",
           tempBadge: `${tStr} • Serin`,
-          tags: isDay ? (isMurky ? ["Levrek (Lodos)", "Karagöz", "İstavrit"] : ["İstavrit", "Karagöz", "İsparoz"]) : ["Eşkina", "İstavrit", "İskorpit"],
+          tags: coolMap[rk] || coolMap.genel,
           desc: isGoldenNow
             ? "Serin geçiş suyu + altın pencere: kıyı hareketi yüksek, orta su ve kayalık kenarları çok verimli."
             : "Serin geçiş suyu: kayalık kenarlarda ve köpüklü/akıntılı kıyılarda beslenme hareketi güçlüdür.",
           hot: true,
         };
       }
+
       if (seaTemp <= 24.5) {
+        const idealMap = {
+          karadeniz: isDay
+            ? ["İstavrit", "Zargana", "Mırmır", "İskorpit"]
+            : ["Eşkina", "İstavrit", "Mırmır", "İskorpit"],
+          marmara: isDay
+            ? ["İstavrit", "Karagöz", "Zargana", "Mırmır"]
+            : ["Eşkina", "Mırmır", "İstavrit", "Karagöz"],
+          saros: isDay
+            ? ["İstavrit", "Karagöz", "Melanur", "Zargana", "Mırmır"]
+            : ["Eşkina", "Mırmır", "İstavrit", "Karagöz"],
+          ege: isDay
+            ? ["Çipura", "Melanur", "Karagöz", "İstavrit", "Kupes"]
+            : ["Eşkina", "Mırmır", "Çipura", "İstavrit"],
+          akdeniz: isDay
+            ? ["Melanur", "Çipura", "Kupes", "Zargana", "Levrek"]
+            : ["Baraküda (Şafak/Gece)", "Mırmır", "Eşkina", "Kupes"],
+          genel: isDay
+            ? ["İstavrit", "Karagöz", "Zargana", "Mırmır"]
+            : ["Eşkina", "Mırmır", "İstavrit", "Karagöz"],
+        };
         return {
+          seaTemp,
+          regionKey: rk,
+          regionLabel: region.label,
+          thermalState: "ideal",
+          badgeCls: "lrf-badge--teal",
           tempBadge: `${tStr} • Altın`,
-          tags: isDay ? ["İstavrit", "Karagöz", "Zargana", "Mırmır"] : ["Eşkina", "Mırmır", "İstavrit", "Karagöz"],
-          desc: "Altın sezon su sıcaklığı: Türkiye kıyılarında tüm hedef LRF türleri aktif beslenme bandında.",
+          tags: idealMap[rk] || idealMap.genel,
+          desc: "Altın sezon su sıcaklığı: kıyı ekosisteminde tüm hedef LRF türleri aktif beslenme bandında.",
           hot: true,
         };
       }
+
+      const warmMap = {
+        karadeniz: isDay && !isGoldenNow
+          ? ["Derin İstavrit", "Zargana", "Mırmır", "İskorpit"]
+          : ["Eşkina", "Mırmır", "Gece İstavrit", "İskorpit"],
+        marmara: isDay && !isGoldenNow
+          ? ["Derin İstavrit", "Zargana", "Gölge Karagöz", "Mırmır"]
+          : ["Mırmır", "Eşkina", "Gece İstavrit", "İskorpit"],
+        saros: isDay && !isGoldenNow
+          ? ["Derin İstavrit", "Zargana", "Melanur", "Gölge Karagöz"]
+          : ["Mırmır", "Eşkina", "Gece İstavrit", "Levrek"],
+        ege: isDay && !isGoldenNow
+          ? ["Melanur", "Zargana", "Çipura (Derin)", "Kupes"]
+          : ["Mırmır", "Eşkina", "Gece İstavrit", "Kupes"],
+        akdeniz: isDay && !isGoldenNow
+          ? ["Zargana", "Melanur", "Kupes", "Çipura (Derin)"]
+          : ["Baraküda (Gece)", "Mırmır", "Kupes", "Levrek"],
+        genel: isDay && !isGoldenNow
+          ? ["Derin İstavrit", "Zargana", "Gölge Karagöz"]
+          : ["Mırmır", "Eşkina", "Gece İstavrit"],
+      };
       return {
+        seaTemp,
+        regionKey: rk,
+        regionLabel: region.label,
+        thermalState: "warm",
+        badgeCls: "lrf-badge--orange",
         tempBadge: `${tStr} • Sıcak`,
-        tags: isDay && !isGoldenNow ? ["Derin İstavrit", "Zargana", "Gölge Karagöz"] : ["Mırmır", "Eşkina", "Gece İstavrit"],
+        tags: warmMap[rk] || warmMap.genel,
         desc: "Sıcak yaz suyu: gündüz balık derine ve akıntılı gölgelere çekilir; asıl verim gece ve şafaktadır.",
         hot: !isDay || isGoldenNow,
       };
@@ -1884,18 +2017,14 @@ document.addEventListener("DOMContentLoaded", () => {
     let spotRequestSeq = 0;
 
     const resetDayLureColorUI = () => {
-      const emojiEl = document.getElementById("lrfDayEmoji");
       const spotLabelEl = document.getElementById("lrfDaySpotLabel");
       const skyNameEl = document.getElementById("lrfDaySkyName");
-      const cloudBadgeEl = document.getElementById("lrfDayCloudBadge");
       const stratBadgeEl = document.getElementById("lrfDayStrategyBadge");
       const titleEl = document.getElementById("lrfDayColorTitle");
       const descEl = document.getElementById("lrfDayColorDesc");
       const tagsEl = document.getElementById("lrfDayColorTags");
-      if (emojiEl) emojiEl.textContent = "☀️";
       if (spotLabelEl) spotLabelEl.textContent = "Canlı Mera Bekleniyor";
       if (skyNameEl) skyNameEl.textContent = "Mera Seçilmedi";
-      if (cloudBadgeEl) cloudBadgeEl.textContent = "UV -- • Bulut %--";
       if (stratBadgeEl) {
         stratBadgeEl.className = "lrf-badge lrf-badge--orange lrf-badge--sm";
         stratBadgeEl.textContent = "Canlı Veri Bekleniyor";
@@ -1911,10 +2040,8 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const updateDayLureColorUI = (label, cloudCover, weatherCode, isDay, waveHeight, uvIndex, extraMurky = false) => {
-      const emojiEl = document.getElementById("lrfDayEmoji");
       const spotLabelEl = document.getElementById("lrfDaySpotLabel");
       const skyNameEl = document.getElementById("lrfDaySkyName");
-      const cloudBadgeEl = document.getElementById("lrfDayCloudBadge");
       const stratBadgeEl = document.getElementById("lrfDayStrategyBadge");
       const titleEl = document.getElementById("lrfDayColorTitle");
       const descEl = document.getElementById("lrfDayColorDesc");
@@ -1932,7 +2059,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const uvTxt = hasUv ? `UV ${uvIndex.toFixed(1)}` : "UV --";
       const waveTxt = typeof waveHeight === "number" && !Number.isNaN(waveHeight) ? ` • Dalga ${waveHeight.toFixed(2)} m` : "";
       if (spotLabelEl) spotLabelEl.textContent = label || "Seçili Mera";
-      if (cloudBadgeEl) cloudBadgeEl.textContent = `${uvTxt} • Bulut %${hasCloud ? cloud : "--"}${waveTxt}`;
       if (typeof window.lrfDrawDaySky === "function") {
         window.lrfDrawDaySky({
           isNightNow,
@@ -1945,7 +2071,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (isNightNow) {
-        if (emojiEl) emojiEl.textContent = "🌙";
         skyNameEl.textContent = "Şu An Gece";
         if (stratBadgeEl) {
           stratBadgeEl.className = "lrf-badge lrf-badge--purple lrf-badge--sm";
@@ -2006,7 +2131,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ];
       }
 
-      if (emojiEl) emojiEl.textContent = emoji;
       skyNameEl.textContent = skyName;
       if (stratBadgeEl) {
         stratBadgeEl.className = badgeCls;
@@ -2060,10 +2184,29 @@ document.addEventListener("DOMContentLoaded", () => {
         window.lrfDrawWindTrendSparkline(null, "neutral");
       }
 
-
+      const spStripEl = document.getElementById("lrfSpotSpeciesStrip");
+      const spBadgeEl = document.getElementById("lrfSpeciesTempBadge");
+      const spTagsEl = document.getElementById("lrfSpeciesTags");
+      const spDescEl = document.getElementById("lrfSpeciesDesc");
+      const spSubEl = document.getElementById("lrfSpeciesSub");
+      const spMarkerEl = document.getElementById("lrfSpeciesThermalMarker");
+      if (spStripEl) spStripEl.setAttribute("data-thermal", "neutral");
+      if (spSubEl) spSubEl.textContent = "Deniz suyu sıcaklığı ve kıyı koşullarına göre LRF aktivitesi";
+      if (spBadgeEl) {
+        spBadgeEl.className = "lrf-badge lrf-badge--cyan lrf-badge--sm";
+        spBadgeEl.textContent = "Su -- °C • Veri Bekleniyor";
+      }
+      if (spMarkerEl) {
+        spMarkerEl.style.left = "50%";
+        spMarkerEl.style.opacity = "0";
+      }
+      if (spTagsEl) lrfClearNode(spTagsEl);
+      if (spDescEl) {
+        spDescEl.textContent = "Konum veya şehir seçildiğinde seçili kıyı bölgesi, deniz suyu sıcaklığı, gündüz/gece durumu ve bulanıklığa göre merada en aktif olması beklenen LRF türleri burada listelenir.";
+      }
     };
 
-    const updateFieldIntelUI = (golden, trend, isDayNow = true) => {
+    const updateFieldIntelUI = (golden, trend, isDayNow = true, speciesInfo = null) => {
       const dayGoldenEl = document.getElementById("lrfDayGoldenLine");
       const moonGoldenEl = document.getElementById("lrfMoonGoldenLine");
       if (dayGoldenEl) dayGoldenEl.hidden = true;
@@ -2107,7 +2250,88 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
 
-
+      const spStripEl = document.getElementById("lrfSpotSpeciesStrip");
+      const spBadgeEl = document.getElementById("lrfSpeciesTempBadge");
+      const spTagsEl = document.getElementById("lrfSpeciesTags");
+      const spDescEl = document.getElementById("lrfSpeciesDesc");
+      const spSubEl = document.getElementById("lrfSpeciesSub");
+      const spMarkerEl = document.getElementById("lrfSpeciesThermalMarker");
+      if (speciesInfo) {
+        if (spStripEl) {
+          spStripEl.setAttribute("data-thermal", speciesInfo.thermalState || "neutral");
+        }
+        if (spSubEl) {
+          spSubEl.textContent = speciesInfo.regionLabel
+            ? `${speciesInfo.regionLabel} • Deniz suyu sıcaklığı ve kıyı koşullarına göre LRF aktivitesi`
+            : "Deniz suyu sıcaklığı ve kıyı koşullarına göre LRF aktivitesi";
+        }
+        if (spBadgeEl) {
+          spBadgeEl.className = `lrf-badge ${speciesInfo.badgeCls || "lrf-badge--cyan"} lrf-badge--sm`;
+          spBadgeEl.textContent = speciesInfo.tempBadge;
+        }
+        if (spMarkerEl) {
+          if (typeof speciesInfo.seaTemp === "number" && Number.isFinite(speciesInfo.seaTemp)) {
+            const pct = Math.max(4, Math.min(96, ((speciesInfo.seaTemp - 8) / 20) * 100));
+            spMarkerEl.style.left = `${pct.toFixed(1)}%`;
+            spMarkerEl.style.opacity = "1";
+          } else {
+            spMarkerEl.style.opacity = "0";
+          }
+        }
+        if (spDescEl) {
+          spDescEl.textContent = speciesInfo.desc;
+        }
+        if (spTagsEl) {
+          lrfClearNode(spTagsEl);
+          const fishMap = [
+            { match: "istavrit", val: "istavrit" },
+            { match: "iskorpit", val: "iskorpit" },
+            { match: "eşkina", val: "eskina" },
+            { match: "mırmır", val: "mirmir" },
+            { match: "levrek", val: "levrek" },
+            { match: "lüfer", val: "lufer" },
+            { match: "çinekop", val: "lufer" },
+            { match: "sarıkanat", val: "lufer" },
+            { match: "çipura", val: "cipura" },
+            { match: "karagöz", val: "karagoz" },
+            { match: "sargoz", val: "karagoz" },
+            { match: "kaya balığı", val: "kayabaligi" },
+            { match: "barbun", val: "barbun" },
+            { match: "mercan", val: "mercan" },
+            { match: "lahoz", val: "lahoz" },
+          ];
+          (speciesInfo.tags || []).forEach((tagText, idx) => {
+            const lower = String(tagText).toLocaleLowerCase("tr-TR");
+            const matched = fishMap.find((f) => lower.includes(f.match));
+            const el = document.createElement(matched ? "button" : "span");
+            if (matched) {
+              el.type = "button";
+              el.title = "Sahte Hesaplayıcı'da bu hedef balığı seç";
+              el.className = `lrf-species-chip lrf-species-chip--action${idx === 0 ? " is-primary" : ""}`;
+              const lbl = document.createElement("span");
+              lbl.textContent = tagText;
+              const arr = document.createElement("span");
+              arr.className = "lrf-species-chip__arrow";
+              arr.setAttribute("aria-hidden", "true");
+              arr.textContent = "→";
+              el.appendChild(lbl);
+              el.appendChild(arr);
+              el.addEventListener("click", () => {
+                const fishSel = document.getElementById("lrfLureFish");
+                if (fishSel) {
+                  fishSel.value = matched.val;
+                  fishSel.dispatchEvent(new Event("change"));
+                  fishSel.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+              });
+            } else {
+              el.className = "lrf-species-chip lrf-species-chip--info";
+              el.textContent = tagText;
+            }
+            spTagsEl.appendChild(el);
+          });
+        }
+      }
     };
 
     const resetSpotMetricsUI = () => {
@@ -2291,7 +2515,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const wavePeriod = !Number.isNaN(parsedWavePeriod) ? parsedWavePeriod : null;
         const swellHeight = !Number.isNaN(parsedSwell) ? parsedSwell : null;
         const apiWaveHeight = !Number.isNaN(parsedWave) ? parsedWave : null;
-        const hybridWave = resolveHybridWaveHeight(lat, lon, apiWaveHeight, effectiveWind !== null ? effectiveWind : windSpeed, windDir);
+        const hybridWave = resolveHybridWaveHeight(lat, lon, apiWaveHeight, effectiveWind !== null ? effectiveWind : windSpeed, windDir, windProfile);
         const waveHeight = hybridWave ? hybridWave.heightM : apiWaveHeight;
         const parsedSeaTemp = toFiniteNum(marineData && marineData.current ? marineData.current.sea_surface_temperature : null);
         const seaTemp = !Number.isNaN(parsedSeaTemp) ? parsedSeaTemp : null;
@@ -2299,7 +2523,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const parsedCurrentDir = toFiniteNum(marineData && marineData.current ? marineData.current.ocean_current_direction : null);
         const rawCurUnit = String((marineData && marineData.current_units && marineData.current_units.ocean_current_velocity) || "km/h").toLowerCase();
         const apiCurrentMs = !Number.isNaN(parsedCurrent) ? (rawCurUnit.includes("m/s") ? parsedCurrent : rawCurUnit.includes("kn") ? parsedCurrent * 0.514444 : rawCurUnit.includes("mp") ? parsedCurrent * 0.44704 : parsedCurrent / 3.6) : null;
-        const hybridCurrent = resolveHybridMarineCurrent(lat, lon, apiCurrentMs, !Number.isNaN(parsedCurrentDir) ? parsedCurrentDir : null, effectiveWind !== null ? effectiveWind : windSpeed, windDir, waveHeight);
+        const hybridCurrent = resolveHybridMarineCurrent(lat, lon, apiCurrentMs, !Number.isNaN(parsedCurrentDir) ? parsedCurrentDir : null, effectiveWind !== null ? effectiveWind : windSpeed, windDir, waveHeight, windProfile);
         const currentVelocity = hybridCurrent ? hybridCurrent.velocityMs : null;
 
         if (windSpeedEl) {
@@ -2354,10 +2578,11 @@ document.addEventListener("DOMContentLoaded", () => {
           (windProfile && windProfile.onshoreSwell && windProfile.murkyRisk && effectiveWind !== null && effectiveWind >= 17) ||
           (wavePeriod !== null && wavePeriod >= 5.5 && waveHeight !== null && waveHeight >= 0.35),
         );
-        updateFieldIntelUI(goldenWindow, windTrend, isDayFlag !== 0);
+        const isMurkyWater = isWindSwellMurky || (waveHeight !== null && !Number.isNaN(waveHeight) && waveHeight >= 0.65);
+        const targetSpecies = computeTargetSpeciesByTemp(seaTemp, isDayFlag !== 0, isMurkyWater, Boolean(goldenWindow && goldenWindow.isGoldenNow), lat, lon);
+        updateFieldIntelUI(goldenWindow, windTrend, isDayFlag !== 0, targetSpecies);
         updateDayLureColorUI(label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(weatherCode) ? weatherCode : null, !Number.isNaN(isDayFlag) ? isDayFlag : 1, waveHeight, !Number.isNaN(uvIndex) ? uvIndex : null, isWindSwellMurky);
         updateMoonLureColorUI(lat, lon, label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(isDayFlag) ? isDayFlag : 0, waveHeight, isWindSwellMurky);
-        if (typeof window.lrfRefreshChecklistPriorities === "function") window.lrfRefreshChecklistPriorities();
 
         const pressureStripEl = document.getElementById("lrfPressureStrip");
         const pressureValEl = document.getElementById("lrfMetricPressure");
@@ -2530,6 +2755,8 @@ document.addEventListener("DOMContentLoaded", () => {
           currentPressure: !Number.isNaN(currentPressure) ? currentPressure : null,
           weatherSafety,
           isGoldenNow: Boolean(goldenWindow && goldenWindow.isGoldenNow),
+          targetSpeciesTags: targetSpecies && Array.isArray(targetSpecies.tags) ? targetSpecies.tags : [],
+          regionKey: targetSpecies ? targetSpecies.regionKey : "genel",
           active: true,
         };
 
@@ -2542,6 +2769,7 @@ document.addEventListener("DOMContentLoaded", () => {
           isGoldenNow: Boolean(goldenWindow && goldenWindow.isGoldenNow),
         });
         window.lrfLiveSpotConditions.condScore = condScore;
+        if (typeof window.lrfRefreshChecklistPriorities === "function") window.lrfRefreshChecklistPriorities();
         if (scoreStripEl && scoreValueEl && condScore === null) {
           scoreStripEl.classList.remove("lrf-score-strip--high", "lrf-score-strip--mid", "lrf-score-strip--low");
           scoreStripEl.classList.add("lrf-score-strip--neutral");
@@ -2564,9 +2792,15 @@ document.addEventListener("DOMContentLoaded", () => {
             window.lrfDrawScoreGauge({
               score: condScore,
               windSpeed: !Number.isNaN(windSpeed) ? windSpeed : null,
+              effectiveWind: effectiveWind !== null && !Number.isNaN(effectiveWind) ? effectiveWind : null,
+              windProfile,
               waveHeight: hasWave ? waveHeight : null,
+              wavePeriod,
+              swellHeight,
               currentVelocity: currentVelocity !== null && !Number.isNaN(currentVelocity) ? currentVelocity : null,
               pressureDiff: typeof pressureDiff === "number" && !Number.isNaN(pressureDiff) ? pressureDiff : null,
+              currentPressure: !Number.isNaN(currentPressure) ? currentPressure : null,
+              weatherSafety,
             });
           }
           if (scoreRingEl) scoreRingEl.setAttribute("aria-label", `LRF Saha Koşul Skoru: Yüzde ${condScore}`);
@@ -3047,9 +3281,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const cond = window.lrfLiveSpotConditions;
         if (cond && cond.active) {
-          const highWind = typeof cond.windSpeed === "number" && cond.windSpeed >= 18;
+          const effW =
+            typeof cond.effectiveWind === "number" && !Number.isNaN(cond.effectiveWind)
+              ? cond.effectiveWind
+              : cond.windSpeed;
+          const highWind = typeof effW === "number" && effW >= 18;
           const highWave = typeof cond.waveHeight === "number" && cond.waveHeight >= 0.7;
-          if (highWind || highWave) {
+          const highCur = typeof cond.currentVelocity === "number" && cond.currentVelocity >= 0.75;
+          if (highWind || highWave || highCur) {
             addPriorityBadge("sahte", "Ağır Gramaj Öncelikli", false);
           }
         }
@@ -5076,6 +5315,54 @@ document.addEventListener("DOMContentLoaded", () => {
         action: "Hızlı Sarım + Sert Jerking (Micro Jigging)",
         zone: "Orta Su – Üst Katman (hızlı geçiş bandı)",
       },
+      cipura: {
+        siliconeWeight: 0.5,
+        minTotal: 1.5,
+        maxTotal: 4.5,
+        lure: "Stand-Up / Football Jig Head + Kokulu Worm veya Craw",
+        action: "Dip Zıplatma (Bottom Bouncing), Lift & Fall & Deadstick",
+        zone: "Dip – Kumluk/Kayalık Geçişi (doğal sunum)",
+      },
+      karagoz: {
+        siliconeWeight: 0.5,
+        minTotal: 1.5,
+        maxTotal: 4.2,
+        lure: "Dart / Cheburashka Jig Head (1.5–3 gr) + Kokulu Worm / Craw",
+        action: "Darting, Yerinde Titretme (Shaking) & Stop & Go",
+        zone: "Orta – Dip (dalgalı ve köpüklü kayalık önü)",
+      },
+      kayabaligi: {
+        siliconeWeight: 0.5,
+        minTotal: 1.0,
+        maxTotal: 3.5,
+        lure: "Round / Stand-Up Jig Head (1–3 gr) + Grub, Craw veya Worm",
+        action: "Dip Zıplatma (Bottom Bouncing), Shaking & Deadstick",
+        zone: "Tam Dip (kayalık ve taş araları)",
+      },
+      barbun: {
+        siliconeWeight: 0.35,
+        minTotal: 1.0,
+        maxTotal: 3.2,
+        lure: "Stand-Up / Hafif Round Jig Head (1–3 gr) + Mikro Kokulu Worm",
+        action: "Kumu Eşeleterek Yavaş Dip Zıplatma & Shaking",
+        zone: "Tam Dip (kumlu–çakıllı taban teması şart)",
+      },
+      mercan: {
+        siliconeWeight: 0.5,
+        minTotal: 2.0,
+        maxTotal: 6.5,
+        lure: "Round/Football Jig Head (2–4 gr) + Karides/Worm veya Micro Jig (3–7 gr)",
+        action: "Dip Zıplatma (Bottom Bouncing), Lift & Fall & Micro Jigging",
+        zone: "Derin Dip (iskele önü ve taşlık–kumluk geçişi)",
+      },
+      lahoz: {
+        siliconeWeight: 0.8,
+        minTotal: 2.5,
+        maxTotal: 7.5,
+        lure: "Stand-Up / Football / Cheburashka + Craw, Tube Bait veya Micro Jig",
+        action: "Dip Zıplatma (Bottom Bouncing), Lift & Fall (vuruşta hızlı kaldır)",
+        zone: "Tam Dip (kayalık/mağara ağızları • yasal min. 50 cm)",
+      },
     };
 
     const updateLureCalc = () => {
@@ -6229,17 +6516,26 @@ document.addEventListener("DOMContentLoaded", () => {
           });
       };
 
+      const fetchOverpassWithFallback = async (query) => {
+        const endpoints = [
+          "https://overpass-api.de/api/interpreter",
+          "https://overpass.kumi.systems/api/interpreter",
+        ];
+        const opts = {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: `data=${encodeURIComponent(query)}`,
+        };
+        for (const endpoint of endpoints) {
+          const res = await fetchWithTimeout(endpoint, opts, 3500);
+          if (res && Array.isArray(res.elements)) return res;
+        }
+        return null;
+      };
+
       const [elevData, osmData] = await Promise.all([
         fetchWithTimeout(elevUrl, {}, 3000),
-        fetchWithTimeout(
-          "https://overpass-api.de/api/interpreter",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-            body: `data=${encodeURIComponent(overpassQuery)}`,
-          },
-          4000,
-        ),
+        fetchOverpassWithFallback(overpassQuery),
       ]);
 
       // Eğim hesapla
@@ -6474,9 +6770,53 @@ document.addEventListener("DOMContentLoaded", () => {
           windLevel = "strong";
         }
 
+        const pickSmartTargetFish = (terrainKey, liveCond) => {
+          const tagMatchers = [
+            { match: "istavrit", val: "istavrit" },
+            { match: "iskorpit", val: "iskorpit" },
+            { match: "eşkina", val: "eskina" },
+            { match: "mırmır", val: "mirmir" },
+            { match: "levrek", val: "levrek" },
+            { match: "lüfer", val: "lufer" },
+            { match: "çinekop", val: "lufer" },
+            { match: "sarıkanat", val: "lufer" },
+            { match: "çipura", val: "cipura" },
+            { match: "karagöz", val: "karagoz" },
+            { match: "sargoz", val: "karagoz" },
+            { match: "kaya balığı", val: "kayabaligi" },
+            { match: "barbun", val: "barbun" },
+            { match: "mercan", val: "mercan" },
+            { match: "lahoz", val: "lahoz" },
+          ];
+          const activeVals = [];
+          const rawTags = liveCond && Array.isArray(liveCond.targetSpeciesTags) ? liveCond.targetSpeciesTags : [];
+          rawTags.forEach((t) => {
+            const lower = String(t).toLocaleLowerCase("tr-TR");
+            const hit = tagMatchers.find((m) => lower.includes(m.match));
+            if (hit && !activeVals.includes(hit.val)) activeVals.push(hit.val);
+          });
+          if (terrainKey === "rocky") {
+            const rockyPref = ["eskina", "karagoz", "iskorpit", "lahoz", "levrek", "kayabaligi", "cipura", "mercan", "lufer", "istavrit"];
+            const hit = rockyPref.find((v) => activeVals.includes(v));
+            return hit || activeVals[0] || "iskorpit";
+          }
+          if (terrainKey === "finesse") {
+            const sandyPref = ["mirmir", "cipura", "barbun", "levrek", "istavrit", "lufer", "karagoz"];
+            const hit = sandyPref.find((v) => activeVals.includes(v));
+            return hit || activeVals[0] || "mirmir";
+          }
+          return activeVals[0] || "istavrit";
+        };
+
         if (!profile.isInland) {
           if (terrainSelect) terrainSelect.value = profile.terrain;
           if (depthSelect) depthSelect.value = profile.depth;
+          if (fishSelect) {
+            const smartFish = pickSmartTargetFish(profile.terrain, cond);
+            if (smartFish && fishSelect.querySelector(`option[value="${smartFish}"]`)) {
+              fishSelect.value = smartFish;
+            }
+          }
           const spotDepthEl = document.getElementById("lrfSpotDepthSelect");
           if (spotDepthEl && spotDepthEl.value !== profile.depth) {
             spotDepthEl.value = profile.depth;
@@ -6492,6 +6832,7 @@ document.addEventListener("DOMContentLoaded", () => {
         suppressInlineTips = true;
         try {
           if (terrainSelect) terrainSelect.dispatchEvent(new Event("change"));
+          if (fishSelect) fishSelect.dispatchEvent(new Event("change"));
           if (windSelect) {
             windSelect.dispatchEvent(new Event("change"));
           } else if (depthSelect) {
@@ -6518,7 +6859,11 @@ document.addEventListener("DOMContentLoaded", () => {
             { txt: `Derinlik: ${profile.depthLabel}`, cls: "lrf-calc-terrain-pill--teal" },
           ];
           if (cond && cond.active && cond.windSpeed !== null) {
-            pills.push({ txt: `Rüzgar: ${cond.windSpeed.toFixed(1)} km/s`, cls: "" });
+            const gustTxt =
+              typeof cond.windGusts === "number" && !Number.isNaN(cond.windGusts) && cond.windGusts >= cond.windSpeed + 3
+                ? ` (Hamle ${Math.round(cond.windGusts)})`
+                : "";
+            pills.push({ txt: `Rüzgar: ${cond.windSpeed.toFixed(1)} km/s${gustTxt}`, cls: "" });
           }
           if (cond && cond.active && cond.currentKmh !== null && cond.currentKmh !== undefined) {
             const curTag = cond.currentSource === "live" ? "Canlı" : cond.isChannel ? "Kanal Tahmini" : "Tahmini";
@@ -8001,22 +8346,82 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!payload || typeof payload.score !== "number" || Number.isNaN(payload.score)) {
           breakdownEl.innerHTML = "";
         } else {
-          const wPct = payload.windSpeed === null ? 75 : Math.max(12, Math.min(100, Math.round(100 - Math.max(0, payload.windSpeed - 6) * 3.1)));
-          const wavePct = payload.waveHeight === null ? 75 : Math.max(12, Math.min(100, Math.round(100 - Math.max(0, payload.waveHeight - 0.15) * 72)));
-          const curPct = payload.currentVelocity === null ? 80 : Math.max(15, Math.min(100, Math.round(100 - Math.max(0, payload.currentVelocity - 0.25) * 65)));
+          const effW =
+            typeof payload.effectiveWind === "number" && !Number.isNaN(payload.effectiveWind)
+              ? payload.effectiveWind
+              : payload.windSpeed;
+          const windProf = payload.windProfile || null;
+          let wPct = 75;
+          if (typeof effW === "number" && !Number.isNaN(effW)) {
+            let wScore = 100;
+            if (effW < 6) {
+              wScore -= (6 - effW) * 1.2;
+            } else if (effW > 10) {
+              wScore -= (effW - 10) * 2.5 + Math.pow(Math.max(0, effW - 18), 1.35) * 1.1;
+            }
+            if (windProf && windProf.onshoreSwell && effW >= 16) {
+              const coastalPen = windProf.key === "lodos" ? 12 : 8;
+              wScore -= Math.min(20, coastalPen + Math.max(0, effW - 18) * 0.75);
+            }
+            wPct = Math.max(10, Math.min(100, Math.round(wScore)));
+          }
+
+          let wavePct = 75;
+          if (typeof payload.waveHeight === "number" && !Number.isNaN(payload.waveHeight)) {
+            const wh = payload.waveHeight;
+            let wvScore = 100;
+            if (wh < 0.08) {
+              wvScore -= (0.08 - wh) * 35;
+            } else if (wh > 0.25) {
+              wvScore -= (wh - 0.25) * 48 + Math.pow(Math.max(0, wh - 0.7), 1.4) * 26;
+            }
+            if (typeof payload.wavePeriod === "number" && !Number.isNaN(payload.wavePeriod) && payload.wavePeriod >= 5.2 && wh >= 0.3) {
+              wvScore -= Math.min(22, (payload.wavePeriod - 4.8) * 7.0);
+            }
+            if (typeof payload.swellHeight === "number" && !Number.isNaN(payload.swellHeight) && payload.swellHeight >= 0.45) {
+              wvScore -= Math.min(18, (payload.swellHeight - 0.4) * 22);
+            }
+            wavePct = Math.max(10, Math.min(100, Math.round(wvScore)));
+          }
+
+          let curPct = 80;
+          if (typeof payload.currentVelocity === "number" && !Number.isNaN(payload.currentVelocity)) {
+            const cv = payload.currentVelocity;
+            const curScore = cv <= 0.65 ? 100 - Math.max(0, cv - 0.25) * 25 : 90 - (cv - 0.65) * 72;
+            curPct = Math.max(12, Math.min(100, Math.round(curScore)));
+          }
+
           const pDiff = payload.pressureDiff;
-          const presPct =
-            pDiff === null ? 75 :
-            pDiff < -3.5 ? 35 :
-            pDiff <= -0.8 ? 95 :
-            pDiff < 1.2 ? 85 :
-            pDiff < 2.5 ? 62 : 42;
+          const curPres = payload.currentPressure;
+          const wSafety = payload.weatherSafety || null;
+          let presLabel = "Basınç";
+          let presPct = 75;
+          if (wSafety && wSafety.level === "lightning") {
+            presLabel = "⚡ Fırtına";
+            presPct = 12;
+          } else {
+            let pScore =
+              pDiff === null || Number.isNaN(pDiff) ? 78 :
+              pDiff < -3.5 ? 35 :
+              pDiff <= -0.5 ? 95 :
+              pDiff <= 0.8 ? 86 :
+              pDiff < 2.2 ? 64 : 44;
+            if (typeof curPres === "number" && !Number.isNaN(curPres)) {
+              if (curPres < 1006) pScore -= Math.min(18, (1006 - curPres) * 1.5);
+              else if (curPres > 1024) pScore -= Math.min(14, (curPres - 1024) * 1.1);
+            }
+            if (wSafety && wSafety.level === "heavy-rain") {
+              presLabel = "Basınç/Yağış";
+              pScore = Math.min(52, pScore - 22);
+            }
+            presPct = Math.max(12, Math.min(100, Math.round(pScore)));
+          }
 
           const factors = [
             { label: "Rüzgar", pct: wPct },
             { label: "Dalga", pct: wavePct },
             { label: "Akıntı", pct: curPct },
-            { label: "Basınç", pct: presPct },
+            { label: presLabel, pct: presPct },
           ];
           const colorFor = (v) => (v >= 72 ? "#0d9488" : v >= 48 ? "#f59e0b" : "#dc2626");
 
