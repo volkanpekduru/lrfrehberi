@@ -1549,6 +1549,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return {
             isGoldenNow: true,
             kind: ev.kind,
+            activeHHMM: ev.hhmm,
             srHHMM,
             ssHHMM,
             badge: ev.kind === "sunrise" ? "Şafak Altın Pencere" : "Akşam Suyu Aktif",
@@ -1564,11 +1565,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const upcoming = events.filter((ev) => ev.min !== null && ev.min > nowMin).sort((a, b) => a.min - b.min)[0];
       let desc = `Gündoğumu ${srHHMM} • Günbatımı ${ssHHMM}.`;
       let badge = "Normal Işık Saati";
+      let waitTxt = "";
       if (upcoming) {
         const diffMin = upcoming.min - nowMin;
         const hrs = Math.floor(diffMin / 60);
         const mins = diffMin % 60;
-        const waitTxt = hrs > 0 ? `${hrs} sa ${mins} dk` : `${mins} dk`;
+        waitTxt = hrs > 0 ? `${hrs} sa ${mins} dk` : `${mins} dk`;
         badge = `${upcoming.label} • ${waitTxt}`;
         desc = `Bir sonraki altın pencere (${upcoming.label} ${upcoming.hhmm}) için ${waitTxt} var (±45 dk geçiş en verimli saattir).`;
       }
@@ -1576,8 +1578,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return {
         isGoldenNow: false,
         kind: upcoming ? upcoming.kind : "none",
+        upcomingHHMM: upcoming ? upcoming.hhmm : "",
         srHHMM,
         ssHHMM,
+        waitTxt,
         badge,
         badgeCls: "lrf-badge lrf-badge--cyan lrf-badge--xs",
         val: `${srHHMM} / ${ssHHMM}`,
@@ -1585,52 +1589,61 @@ document.addEventListener("DOMContentLoaded", () => {
       };
     };
 
-    const computeWindTrend = (hourly, currentTimeStr, currentEffWind) => {
-      if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(hourly.wind_speed_10m) || currentEffWind === null) return null;
+    const computeWindTrend = (hourly, currentTimeStr, currentRawWind) => {
+      if (!hourly || !Array.isArray(hourly.time) || !Array.isArray(hourly.wind_speed_10m) || currentRawWind === null) return null;
       const curPrefix = String(currentTimeStr || "").slice(0, 13);
       const curIdx = curPrefix ? hourly.time.findIndex((t) => String(t).startsWith(curPrefix)) : -1;
       if (curIdx < 0) return null;
 
-      const futureEffs = [];
+      const futureWinds = [];
+      const futureGusts = [];
+      const series = [];
+      const curG = Array.isArray(hourly.wind_gusts_10m) ? Number(hourly.wind_gusts_10m[curIdx]) : NaN;
+      series.push({ offset: 0, wind: currentRawWind, gust: !Number.isNaN(curG) ? curG : null });
       for (let k = curIdx + 1; k <= Math.min(hourly.time.length - 1, curIdx + 6); k++) {
         const w = Number(hourly.wind_speed_10m[k]);
         const g = Array.isArray(hourly.wind_gusts_10m) ? Number(hourly.wind_gusts_10m[k]) : NaN;
         if (!Number.isNaN(w)) {
-          const eff = computeEffectiveWind(w, !Number.isNaN(g) ? g : null);
-          if (eff !== null) futureEffs.push(eff);
+          futureWinds.push(w);
+          series.push({ offset: k - curIdx, wind: w, gust: !Number.isNaN(g) ? g : null });
         }
+        if (!Number.isNaN(g)) futureGusts.push(g);
       }
-      if (futureEffs.length < 2) return null;
+      if (futureWinds.length < 2) return null;
 
-      const avgFuture = futureEffs.reduce((a, b) => a + b, 0) / futureEffs.length;
-      const peakFuture = Math.max(...futureEffs);
-      const minFuture = Math.min(...futureEffs);
-      const diff = avgFuture - currentEffWind;
+      const avgFuture = futureWinds.reduce((a, b) => a + b, 0) / futureWinds.length;
+      const peakFuture = Math.max(...futureWinds);
+      const peakGust = futureGusts.length ? Math.max(...futureGusts) : null;
+      const diff = avgFuture - currentRawWind;
+      const gustNote = peakGust !== null && peakGust >= 28 && peakGust >= avgFuture + 8 ? ` (ani esintiler ${Math.round(peakGust)} km/s'i bulabilir)` : "";
 
-      if (diff <= -4 || (currentEffWind >= 18 && minFuture <= currentEffWind - 6)) {
+      if (diff <= -5 || (currentRawWind >= 18 && avgFuture <= 14)) {
         return {
           dir: "easing",
           badge: "↘ Yatışıyor",
-          badgeCls: "lrf-badge lrf-badge--teal lrf-badge--xs",
-          val: `${Math.round(currentEffWind)} → ~${Math.round(avgFuture)} km/s`,
-          desc: `Önümüzdeki 3–6 saatte efektif rüzgar ~${Math.round(avgFuture)} km/s bandına iniyor; av koşulları giderek rahatlayacak.`,
+          badgeCls: "lrf-badge lrf-badge--teal lrf-badge--sm",
+          val: `${currentRawWind.toFixed(0)} → ~${Math.round(avgFuture)} km/s`,
+          desc: `Önümüzdeki 3–6 saatte ortalama rüzgar ~${Math.round(avgFuture)} km/s bandına düşüyor${gustNote}; av koşulları giderek rahatlayacak.`,
+          series,
         };
       }
-      if (diff >= 4 || (peakFuture >= 24 && peakFuture - currentEffWind >= 5)) {
+      if (diff >= 5 || (peakFuture >= 22 && peakFuture - currentRawWind >= 4)) {
         return {
           dir: "rising",
           badge: "↗ Sertleşiyor",
-          badgeCls: "lrf-badge lrf-badge--red lrf-badge--xs",
-          val: `${Math.round(currentEffWind)} → ~${Math.round(peakFuture)} km/s`,
-          desc: `Önümüzdeki 3–6 saatte rüzgar ~${Math.round(peakFuture)} km/s pikine yükseliyor; açık kıyıda avı kısa tutup erken dönün.`,
+          badgeCls: "lrf-badge lrf-badge--red lrf-badge--sm",
+          val: `${currentRawWind.toFixed(0)} → ~${Math.round(peakFuture)} km/s`,
+          desc: `Önümüzdeki 3–6 saatte ortalama rüzgar ~${Math.round(peakFuture)} km/s seviyesine yükseliyor${gustNote}; açık kıyıda avı kısa tutun.`,
+          series,
         };
       }
       return {
         dir: "steady",
         badge: "→ Stabil",
-        badgeCls: "lrf-badge lrf-badge--cyan lrf-badge--xs",
-        val: `~${Math.round(avgFuture)} km/s civarı`,
-        desc: `Önümüzdeki 3–6 saatte rüzgar ~${Math.round(avgFuture)} km/s bandında dengeli seyrediyor; ani hava kırılması beklenmiyor.`,
+        badgeCls: "lrf-badge lrf-badge--cyan lrf-badge--sm",
+        val: `${currentRawWind.toFixed(0)} → ~${Math.round(avgFuture)} km/s`,
+        desc: `Önümüzdeki 3–6 saatte ortalama rüzgar ~${Math.round(avgFuture)} km/s civarında seyrediyor${gustNote}; belirgin bir kırılma beklenmiyor.`,
+        series,
       };
     };
 
@@ -1739,15 +1752,21 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       const windLabel = windProf ? windProf.name : "Rüzgar";
       if (isOnshoreImpact) {
-        const gustTxt = hasStrongGust ? ` (${Math.round(windGusts)} km/s hamle)` : "";
-        const perTxt = hasLongPeriod ? ` ve ${wavePeriod.toFixed(1)} sn dalga periyodu` : "";
+        let windClause = `${windProf.name} (${windProf.short}) rüzgarı`;
+        if (hasStrongGust && hasLongPeriod) {
+          windClause += `, ${Math.round(windGusts)} km/s'e ulaşan ani esintileri ve ${wavePeriod.toFixed(1)} sn dalga periyoduyla`;
+        } else if (hasStrongGust) {
+          windClause += `, ${Math.round(windGusts)} km/s'e ulaşan ani esintileriyle`;
+        } else if (hasLongPeriod) {
+          windClause += `, ${wavePeriod.toFixed(1)} sn dalga periyoduyla`;
+        }
         if (windProf.key === "lodos" || windProf.key === "kible") {
-          windTypeNote = ` ${windProf.name} (${windProf.short})${gustTxt}${perTxt} kıyıda kabarma ve bulanıklık yaratır; açık kıyı yerine korunaklı mendirek içi veya fluo/titreşimli sahte seçin.`;
+          windTypeNote = ` ${windClause} kıyıda kabarma ve bulanıklık yaratır; açık kıyı yerine korunaklı mendirek içi veya fluo/titreşimli sahte seçin.`;
         } else {
-          windTypeNote = ` ${windProf.name} (${windProf.short})${gustTxt}${perTxt} kıyıya dik dalga ve ip karnı basar; düşük kamış açısı ve rüzgar altı noktalar avantaj sağlar.`;
+          windTypeNote = ` ${windClause} kıyıya dik dalga ve ip karnı basar; düşük kamış açısı ve rüzgar altı noktalar avantaj sağlar.`;
         }
       } else if (hasStrongGust) {
-        windTypeNote = ` Rüzgar hamleli (ort. ${rawWind.toFixed(0)} / hamle ${Math.round(windGusts)} km/s): ani rüzgar patlamalarında ip karnı oluşmaması için kamış ucunu suya yakın tutun.`;
+        windTypeNote = ` Rüzgar ani esintili (ortalama ${rawWind.toFixed(0)} km/s, zaman zaman ${Math.round(windGusts)} km/s): ani rüzgar patlamalarında ip karnı oluşmaması için kamış ucunu suya yakın tutun.`;
       }
       const windAdd = Math.min(2.2, wind * 0.075);
       const waveAdd = Math.min(1.4, wave * 1.05);
@@ -2020,45 +2039,55 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const resetFieldIntelUI = () => {
-      const goldenCell = document.getElementById("lrfGoldenWindowCell");
-      const goldenBadge = document.getElementById("lrfGoldenBadge");
-      const goldenTimes = document.getElementById("lrfGoldenTimes");
-      const goldenDesc = document.getElementById("lrfGoldenDesc");
       const trendCell = document.getElementById("lrfWindTrendCell");
       const trendBadge = document.getElementById("lrfWindTrendBadge");
       const trendVal = document.getElementById("lrfWindTrendVal");
       const trendDesc = document.getElementById("lrfWindTrendDesc");
-      const spCell = document.getElementById("lrfSpeciesCell");
-      const spBadge = document.getElementById("lrfSpeciesTempBadge");
-      const spTags = document.getElementById("lrfSpeciesTags");
-      const spDesc = document.getElementById("lrfSpeciesDesc");
 
-      if (goldenCell) goldenCell.classList.remove("lrf-field-intel__cell--golden");
-      if (goldenBadge) { goldenBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--xs"; goldenBadge.textContent = "Veri Bekleniyor"; }
-      if (goldenTimes) goldenTimes.textContent = "--:-- / --:--";
-      if (goldenDesc) goldenDesc.textContent = "Mera seçildiğinde gündoğumu, günbatımı ve altın av penceresi geri sayımı görünür.";
+      const dayGoldenEl = document.getElementById("lrfDayGoldenLine");
+      const moonGoldenEl = document.getElementById("lrfMoonGoldenLine");
+      if (dayGoldenEl) { dayGoldenEl.hidden = true; dayGoldenEl.textContent = ""; dayGoldenEl.classList.remove("lrf-golden-inline--active"); }
+      if (moonGoldenEl) { moonGoldenEl.hidden = true; moonGoldenEl.textContent = ""; moonGoldenEl.classList.remove("lrf-golden-inline--active"); }
 
-      if (trendCell) trendCell.classList.remove("lrf-field-intel__cell--warn", "lrf-field-intel__cell--good");
-      if (trendBadge) { trendBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--xs"; trendBadge.textContent = "Veri Bekleniyor"; }
-      if (trendVal) trendVal.textContent = "--";
-      if (trendDesc) trendDesc.textContent = "Önümüzdeki saatlerde rüzgarın yatışma veya sertleşme eğilimi burada hesaplanır.";
+      if (trendCell) {
+        trendCell.classList.remove("lrf-pressure-strip--falling", "lrf-pressure-strip--rising", "lrf-pressure-strip--storm", "lrf-pressure-strip--stable");
+        trendCell.classList.add("lrf-pressure-strip--neutral");
+      }
+      if (trendBadge) { trendBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--sm"; trendBadge.textContent = "Veri Bekleniyor"; }
+      if (trendVal) trendVal.textContent = "-- km/s";
+      if (trendDesc) trendDesc.textContent = "Konum veya şehir seçildiğinde önümüzdeki 6 saatlik ortalama rüzgar ve ani esinti (hamle) eğrisi burada çizilir.";
+      if (typeof window.lrfDrawWindTrendSparkline === "function") {
+        window.lrfDrawWindTrendSparkline(null, "neutral");
+      }
 
-      if (spCell) spCell.classList.remove("lrf-field-intel__cell--good");
-      if (spBadge) { spBadge.className = "lrf-badge lrf-badge--cyan lrf-badge--xs"; spBadge.textContent = "Su -- °C"; }
-      if (spTags) spTags.innerHTML = '<span class="lrf-field-intel__tag">Mera bekleniyor</span>';
-      if (spDesc) spDesc.textContent = "Deniz suyu sıcaklığı, gün/gece ve su berraklığına göre kıyıdaki aktif türler.";
+
     };
 
-    const updateFieldIntelUI = (golden, trend, species) => {
-      const goldenCell = document.getElementById("lrfGoldenWindowCell");
-      const goldenBadge = document.getElementById("lrfGoldenBadge");
-      const goldenTimes = document.getElementById("lrfGoldenTimes");
-      const goldenDesc = document.getElementById("lrfGoldenDesc");
+    const updateFieldIntelUI = (golden, trend, isDayNow = true) => {
+      const dayGoldenEl = document.getElementById("lrfDayGoldenLine");
+      const moonGoldenEl = document.getElementById("lrfMoonGoldenLine");
+      if (dayGoldenEl) dayGoldenEl.hidden = true;
+      if (moonGoldenEl) moonGoldenEl.hidden = true;
       if (golden) {
-        if (goldenCell) goldenCell.classList.toggle("lrf-field-intel__cell--golden", Boolean(golden.isGoldenNow));
-        if (goldenBadge) { goldenBadge.className = golden.badgeCls; goldenBadge.textContent = golden.badge; }
-        if (goldenTimes) goldenTimes.textContent = golden.val;
-        if (goldenDesc) goldenDesc.textContent = golden.desc;
+        const targetEl = isDayNow ? dayGoldenEl : moonGoldenEl;
+        if (targetEl) {
+          targetEl.hidden = false;
+          targetEl.classList.remove("lrf-golden-inline--day", "lrf-golden-inline--night", "lrf-golden-inline--active");
+          targetEl.classList.add(isDayNow ? "lrf-golden-inline--day" : "lrf-golden-inline--night");
+          if (golden.isGoldenNow) targetEl.classList.add("lrf-golden-inline--active");
+          let txt = "";
+          if (golden.isGoldenNow) {
+            const activeTime = golden.activeHHMM || (golden.kind === "sunrise" ? golden.srHHMM : golden.ssHHMM);
+            txt = `★ Altın Saat Aktif • ${activeTime}`;
+          } else if (isDayNow) {
+            const nextTime = golden.upcomingHHMM || golden.ssHHMM;
+            txt = `Günbatımı ${nextTime}${golden.waitTxt ? ` • ${golden.waitTxt}` : ""}`;
+          } else {
+            const nextTime = golden.upcomingHHMM || golden.srHHMM;
+            txt = `Gündoğumu ${nextTime}${golden.waitTxt ? ` • ${golden.waitTxt}` : ""}`;
+          }
+          targetEl.innerHTML = `<span class="lrf-golden-inline__dot" aria-hidden="true"></span><span>${txt}</span>`;
+        }
       }
 
       const trendCell = document.getElementById("lrfWindTrendCell");
@@ -2067,35 +2096,18 @@ document.addEventListener("DOMContentLoaded", () => {
       const trendDesc = document.getElementById("lrfWindTrendDesc");
       if (trend) {
         if (trendCell) {
-          trendCell.classList.toggle("lrf-field-intel__cell--warn", trend.dir === "rising");
-          trendCell.classList.toggle("lrf-field-intel__cell--good", trend.dir === "easing");
+          trendCell.classList.remove("lrf-pressure-strip--neutral", "lrf-pressure-strip--falling", "lrf-pressure-strip--rising", "lrf-pressure-strip--storm", "lrf-pressure-strip--stable");
+          trendCell.classList.add(trend.dir === "easing" ? "lrf-pressure-strip--stable" : trend.dir === "rising" ? "lrf-pressure-strip--storm" : "lrf-pressure-strip--falling");
         }
         if (trendBadge) { trendBadge.className = trend.badgeCls; trendBadge.textContent = trend.badge; }
         if (trendVal) trendVal.textContent = trend.val;
         if (trendDesc) trendDesc.textContent = trend.desc;
+        if (typeof window.lrfDrawWindTrendSparkline === "function") {
+          window.lrfDrawWindTrendSparkline(trend.series || null, trend.dir || "steady");
+        }
       }
 
-      const spCell = document.getElementById("lrfSpeciesCell");
-      const spBadge = document.getElementById("lrfSpeciesTempBadge");
-      const spTags = document.getElementById("lrfSpeciesTags");
-      const spDesc = document.getElementById("lrfSpeciesDesc");
-      if (species) {
-        if (spCell) spCell.classList.toggle("lrf-field-intel__cell--good", Boolean(species.hot));
-        if (spBadge) {
-          spBadge.className = species.hot ? "lrf-badge lrf-badge--teal lrf-badge--xs" : "lrf-badge lrf-badge--cyan lrf-badge--xs";
-          spBadge.textContent = species.tempBadge;
-        }
-        if (spTags) {
-          lrfClearNode(spTags);
-          species.tags.forEach((t) => {
-            const el = document.createElement("span");
-            el.className = species.hot ? "lrf-field-intel__tag lrf-field-intel__tag--hot" : "lrf-field-intel__tag";
-            el.textContent = t;
-            spTags.appendChild(el);
-          });
-        }
-        if (spDesc) spDesc.textContent = species.desc;
-      }
+
     };
 
     const resetSpotMetricsUI = () => {
@@ -2336,19 +2348,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const weatherSafety = evaluateWeatherSafety(weatherCode);
         const goldenWindow = computeGoldenWindow(weatherData.daily, currentWeather.time);
-        const windTrend = computeWindTrend(weatherData.hourly, currentWeather.time, effectiveWind !== null ? effectiveWind : (!Number.isNaN(windSpeed) ? windSpeed : null));
+        const windTrend = computeWindTrend(weatherData.hourly, currentWeather.time, !Number.isNaN(windSpeed) ? windSpeed : null);
         const isWindSwellMurky = Boolean(
           weatherSafety.level === "heavy-rain" ||
           (windProfile && windProfile.onshoreSwell && windProfile.murkyRisk && effectiveWind !== null && effectiveWind >= 17) ||
           (wavePeriod !== null && wavePeriod >= 5.5 && waveHeight !== null && waveHeight >= 0.35),
         );
-        const speciesInfo = computeTargetSpeciesByTemp(
-          seaTemp !== null && !Number.isNaN(seaTemp) ? seaTemp : null,
-          isDayFlag !== 0,
-          isWindSwellMurky || (waveHeight !== null && waveHeight >= 0.65),
-          Boolean(goldenWindow && goldenWindow.isGoldenNow),
-        );
-        updateFieldIntelUI(goldenWindow, windTrend, speciesInfo);
+        updateFieldIntelUI(goldenWindow, windTrend, isDayFlag !== 0);
         updateDayLureColorUI(label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(weatherCode) ? weatherCode : null, !Number.isNaN(isDayFlag) ? isDayFlag : 1, waveHeight, !Number.isNaN(uvIndex) ? uvIndex : null, isWindSwellMurky);
         updateMoonLureColorUI(lat, lon, label, !Number.isNaN(cloudCover) ? cloudCover : null, !Number.isNaN(isDayFlag) ? isDayFlag : 0, waveHeight, isWindSwellMurky);
         if (typeof window.lrfRefreshChecklistPriorities === "function") window.lrfRefreshChecklistPriorities();
@@ -2415,9 +2421,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const sparkTrend =
           pressureDiff === null ? "neutral" :
-          pressureDiff <= -3.5 ? "storm" :
-          pressureDiff <= -1.2 ? "falling" :
-          pressureDiff >= 1.2 ? "rising" : "stable";
+          pressureDiff < -3.5 ? "storm" :
+          pressureDiff <= -1.5 ? "falling" :
+          pressureDiff >= 1.5 ? "rising" : "stable";
         if (typeof window.lrfDrawPressureSparkline === "function") {
           window.lrfDrawPressureSparkline(pressureSeries, sparkTrend);
         }
@@ -2575,7 +2581,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!Number.isNaN(windSpeed)) {
             const wName = windProfile ? windProfile.name : "rüzgar";
             if (windGusts !== null && windGusts >= 26 && windGusts - windSpeed >= 7) {
-              issues.push(`hamleli ${wName} (ort. ${windSpeed.toFixed(0)} / hamle ${Math.round(windGusts)} km/s)`);
+              issues.push(`zaman zaman ${Math.round(windGusts)} km/s'e çıkan ${wName} (ort. ${windSpeed.toFixed(0)} km/s)`);
             } else if (windSpeed >= 24) {
               issues.push(`sert ${wName} (${windSpeed.toFixed(1)} km/s)`);
             } else if (windSpeed >= 14) {
@@ -5207,8 +5213,11 @@ document.addEventListener("DOMContentLoaded", () => {
         let envDragFactor = 1.0;
         let effectiveCurrentMs = windSelect.value === "calm" ? 0.14 : windSelect.value === "strong" ? 0.90 : 0.45;
         let sourceTag = depthTag;
-        if (hasLiveEnv && liveCond.windSpeed !== null) {
-          const wSpd = liveCond.windSpeed;
+        if (hasLiveEnv && (liveCond.effectiveWind !== null || liveCond.windSpeed !== null)) {
+          const wSpd =
+            typeof liveCond.effectiveWind === "number" && !Number.isNaN(liveCond.effectiveWind)
+              ? liveCond.effectiveWind
+              : liveCond.windSpeed;
           const hasLiveWave = liveCond.waveHeight !== null && !Number.isNaN(liveCond.waveHeight);
           const wHgt = hasLiveWave ? liveCond.waveHeight : 0;
           const hasLiveCur = liveCond.currentVelocity !== null && !Number.isNaN(liveCond.currentVelocity);
@@ -6447,8 +6456,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let windLevel = null;
         const cond = liveWeather === undefined ? window.lrfLiveSpotConditions : liveWeather;
-        if (cond && cond.active && cond.windSpeed !== null) {
-          const w = cond.windSpeed;
+        if (cond && cond.active && (cond.effectiveWind !== null || cond.windSpeed !== null)) {
+          const w =
+            typeof cond.effectiveWind === "number" && !Number.isNaN(cond.effectiveWind)
+              ? cond.effectiveWind
+              : cond.windSpeed;
           const wv = cond.waveHeight || 0;
           const cur = cond.currentVelocity || 0;
           if (w >= 18 || wv >= 0.65 || cur >= 0.75 || profile.isBogaz) {
@@ -8534,11 +8546,162 @@ document.addEventListener("DOMContentLoaded", () => {
     window.lrfDrawDaySky = drawDaySkyCanvas;
     window.lrfDrawMoonPhase = drawMoonPhaseCanvas;
 
+    let lastWindTrendSparkArgs = { series: null, dir: "neutral" };
+
+    const drawWindTrendSparkline = (series, dir = "neutral") => {
+      const canvas = document.getElementById("lrfWindTrendSparkCanvas");
+      if (!canvas) return;
+      lastWindTrendSparkArgs = { series, dir };
+
+      const wrap = canvas.parentElement;
+      const cssW = Math.max(220, (wrap ? wrap.clientWidth : canvas.clientWidth) || 320);
+      const cssH = Math.max(68, (wrap ? wrap.clientHeight : canvas.clientHeight) || 86);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, cssH);
+      bg.addColorStop(0, "#071824");
+      bg.addColorStop(0.55, "#0b2436");
+      bg.addColorStop(1, "#071724");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      if (!Array.isArray(series) || series.length < 2) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(18, cssH / 2);
+        ctx.lineTo(cssW - 18, cssH / 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = cssW < 340 ? "600 10.5px Inter, system-ui, sans-serif" : "600 11px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Konum seçildiğinde 6 saatlik rüzgar eğrisi burada çizilir", cssW / 2, cssH / 2 - 7, cssW - 28);
+        return;
+      }
+
+      const palette = {
+        easing: { stroke: "#2dd4bf", glow: "rgba(45, 212, 191, 0.65)", fillTop: "rgba(45, 212, 191, 0.26)", fillBot: "rgba(45, 212, 191, 0.01)" },
+        rising: { stroke: "#f87171", glow: "rgba(248, 113, 113, 0.65)", fillTop: "rgba(248, 113, 113, 0.26)", fillBot: "rgba(248, 113, 113, 0.01)" },
+        steady: { stroke: "#38bdf8", glow: "rgba(56, 189, 248, 0.65)", fillTop: "rgba(56, 189, 248, 0.24)", fillBot: "rgba(56, 189, 248, 0.01)" },
+        neutral: { stroke: "#38bdf8", glow: "rgba(56, 189, 248, 0.65)", fillTop: "rgba(56, 189, 248, 0.22)", fillBot: "rgba(56, 189, 248, 0.01)" },
+      };
+      const colors = palette[dir] || palette.neutral;
+
+      const padL = 44;
+      const padR = 48;
+      const padT = 15;
+      const padB = 18;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+
+      const allVals = [];
+      series.forEach((pt) => {
+        allVals.push(pt.wind);
+        if (typeof pt.gust === "number" && !Number.isNaN(pt.gust)) allVals.push(pt.gust);
+      });
+      const minV = Math.max(0, Math.min(...allVals) - 2);
+      const maxV = Math.max(minV + 6, Math.max(...allVals) + 2);
+
+      const mapY = (v) => padT + plotH * (1 - (v - minV) / (maxV - minV));
+      const coords = series.map((pt, idx) => ({
+        x: padL + (plotW * idx) / (series.length - 1),
+        y: mapY(pt.wind),
+        gy: typeof pt.gust === "number" && !Number.isNaN(pt.gust) ? mapY(pt.gust) : null,
+        wind: pt.wind,
+        gust: pt.gust,
+        offset: pt.offset,
+      }));
+
+      // Dashed upper gust line if gust data exists
+      const gustPts = coords.filter((c) => c.gy !== null);
+      if (gustPts.length >= 2) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(251, 146, 60, 0.55)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        gustPts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.gy) : ctx.lineTo(pt.x, pt.gy)));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Area fill under average wind
+      const grad = ctx.createLinearGradient(0, padT, 0, cssH - padB);
+      grad.addColorStop(0, colors.fillTop);
+      grad.addColorStop(1, colors.fillBot);
+      ctx.beginPath();
+      ctx.moveTo(coords[0].x, cssH - padB);
+      coords.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+      ctx.lineTo(coords[coords.length - 1].x, cssH - padB);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Main glowing average wind curve
+      ctx.save();
+      ctx.shadowColor = colors.glow;
+      ctx.shadowBlur = 7;
+      ctx.strokeStyle = colors.stroke;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      coords.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      ctx.stroke();
+      ctx.restore();
+
+      // Nodes
+      coords.forEach((pt, idx) => {
+        const isEnd = idx === 0 || idx === coords.length - 1;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isEnd ? 3.5 : 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = isEnd ? "#071824" : colors.stroke;
+        ctx.fill();
+        if (isEnd) {
+          ctx.strokeStyle = colors.stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      });
+
+      // Labels (start & end values + time axis)
+      ctx.font = "700 10px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.textAlign = "right";
+      ctx.fillText(`${Math.round(coords[0].wind)}`, padL - 7, coords[0].y + 3);
+      ctx.textAlign = "left";
+      ctx.fillText(`${Math.round(coords[coords.length - 1].wind)} km`, cssW - padR + 6, coords[coords.length - 1].y + 3);
+
+      ctx.font = "600 9.5px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.textAlign = "left";
+      ctx.fillText("Şimdi", padL, cssH - 4);
+      ctx.textAlign = "center";
+      ctx.fillText("+3s", padL + plotW / 2, cssH - 4);
+      ctx.textAlign = "right";
+      ctx.fillText("+6s", cssW - padR, cssH - 4);
+    };
+
     window.lrfDrawPressureSparkline = drawPressureSparkline;
+    window.lrfDrawWindTrendSparkline = drawWindTrendSparkline;
     window.lrfDrawVectorCompass = drawVectorCompass;
 
     // Initial standby render so layout is crisp before spot fetch
     drawPressureSparkline(null, "neutral");
+    drawWindTrendSparkline(null, "neutral");
     drawVectorCompass(null);
     drawMetricMicros(null);
     drawScoreGauge(null, true);
@@ -8550,6 +8713,7 @@ document.addEventListener("DOMContentLoaded", () => {
       clearTimeout(cockpitResizeTimer);
       cockpitResizeTimer = setTimeout(() => {
         drawPressureSparkline(lastSparkArgs.series, lastSparkArgs.trend);
+        drawWindTrendSparkline(lastWindTrendSparkArgs.series, lastWindTrendSparkArgs.dir);
         drawVectorCompass(lastCompassData);
         drawMetricMicros(lastMicroData);
         drawScoreGauge(lastScoreData, true);
@@ -12907,6 +13071,116 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     window.addEventListener("resize", () => drawFrame(0.016));
+  })();
+
+
+  /* ==========================================================================
+     📘 SAHA ARAÇLARI YARDIM MODALI (#lrfHelpModal — 4 SEKME, WCAG 2.2 AA)
+     ========================================================================== */
+  (() => {
+    const openBtn = document.getElementById("lrfHelpOpenBtn");
+    const modal = document.getElementById("lrfHelpModal");
+    if (!openBtn || !modal) return;
+
+    const closeBtn = document.getElementById("lrfHelpCloseBtn");
+    const tabs = Array.from(modal.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(modal.querySelectorAll('[role="tabpanel"]'));
+    let lastTrigger = null;
+
+    const activateTab = (tab, moveFocus = false) => {
+      if (!tab) return;
+      const targetId = tab.getAttribute("aria-controls");
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+        t.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      panels.forEach((p) => {
+        p.hidden = p.id !== targetId;
+      });
+      if (moveFocus) tab.focus();
+    };
+
+    const getFocusable = () =>
+      Array.from(
+        modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => el.offsetParent !== null);
+
+    const onKeydown = (e) => {
+      if (!modal.classList.contains("is-open")) return;
+      if (lrfIsModalBackKey(e)) {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = getFocusable();
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    const openModal = (triggerEl) => {
+      lastTrigger = triggerEl || openBtn;
+      modal.removeAttribute("inert");
+      modal.setAttribute("aria-hidden", "false");
+      modal.classList.add("is-open");
+      openBtn.setAttribute("aria-expanded", "true");
+      document.documentElement.style.overflow = "hidden";
+      document.addEventListener("keydown", onKeydown);
+      const activeTab = tabs.find((t) => t.getAttribute("aria-selected") === "true") || tabs[0];
+      window.requestAnimationFrame(() => {
+        if (closeBtn) closeBtn.focus();
+        else if (activeTab) activeTab.focus();
+      });
+    };
+
+    const closeModal = () => {
+      if (!modal.classList.contains("is-open")) return;
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      modal.setAttribute("inert", "");
+      openBtn.setAttribute("aria-expanded", "false");
+      document.documentElement.style.overflow = "";
+      document.removeEventListener("keydown", onKeydown);
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      }
+    };
+
+    openBtn.addEventListener("click", () => openModal(openBtn));
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab, false));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          activateTab(tabs[(idx + 1) % tabs.length], true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          activateTab(tabs[0], true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          activateTab(tabs[tabs.length - 1], true);
+        }
+      });
+    });
   })();
 
 });

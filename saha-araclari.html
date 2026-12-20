@@ -15,7 +15,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.css?v=6.2" media="all" />
+    <link rel="stylesheet" href="assets/css/style.css?v=6.3" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/saha-araclari.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -200,6 +200,12 @@
           </div>
           <h1 id="pratik-hero-title" class="lrf-hero__title lrf-hero__title--subpage">LRF Saha Araçları ve Mera Rehberi</h1>
           <p class="lrf-hero__desc">Meraya çıkmadan önce ihtiyacın olan tüm interaktif araçlar tek yerde: canlı hava-deniz analizi, ay evresi renk stratejisi, takım hesaplayıcıları, kişisel mera haritası ve interaktif çanta listesi.</p>
+          <div class="lrf-hero__help-wrap">
+            <button type="button" id="lrfHelpOpenBtn" class="lrf-hero-help-btn" aria-haspopup="dialog" aria-controls="lrfHelpModal" aria-expanded="false">
+              <span class="lrf-hero-help-btn__mark" aria-hidden="true">?</span>
+              <span>Araçlar Nasıl Çalışır?</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -414,32 +420,20 @@
               </div>
             </div>
 
-            <div id="lrfFieldIntelStrip" class="lrf-field-intel" aria-live="polite">
-              <div class="lrf-field-intel__cell" id="lrfGoldenWindowCell">
-                <div class="lrf-field-intel__head">
-                  <span class="lrf-field-intel__label">Şafak &amp; Günbatımı</span>
-                  <span id="lrfGoldenBadge" class="lrf-badge lrf-badge--cyan lrf-badge--xs">Veri Bekleniyor</span>
-                </div>
-                <strong id="lrfGoldenTimes" class="lrf-field-intel__val">--:-- / --:--</strong>
-                <p id="lrfGoldenDesc" class="lrf-field-intel__desc">Mera seçildiğinde gündoğumu, günbatımı ve altın av penceresi geri sayımı görünür.</p>
+            <div id="lrfWindTrendCell" class="lrf-pressure-strip lrf-pressure-strip--neutral" aria-live="polite">
+              <div class="lrf-pressure-strip__head">
+                <span class="lrf-pressure-strip__icon" aria-hidden="true">
+                  <i data-lucide="wind"></i>
+                </span>
+                <span id="lrfWindTrendBadge" class="lrf-badge lrf-badge--cyan lrf-badge--sm">Veri Bekleniyor</span>
               </div>
-              <div class="lrf-field-intel__cell" id="lrfWindTrendCell">
-                <div class="lrf-field-intel__head">
-                  <span class="lrf-field-intel__label">3–6 Saat Rüzgar Trendi</span>
-                  <span id="lrfWindTrendBadge" class="lrf-badge lrf-badge--cyan lrf-badge--xs">Veri Bekleniyor</span>
-                </div>
-                <strong id="lrfWindTrendVal" class="lrf-field-intel__val">--</strong>
-                <p id="lrfWindTrendDesc" class="lrf-field-intel__desc">Önümüzdeki saatlerde rüzgarın yatışma veya sertleşme eğilimi burada hesaplanır.</p>
+              <div class="lrf-pressure-strip__top">
+                <span class="lrf-pressure-strip__label">Rüzgar Tahmini (3–6s Trend):</span>
+                <strong id="lrfWindTrendVal" class="lrf-pressure-strip__value">-- km/s</strong>
               </div>
-              <div class="lrf-field-intel__cell" id="lrfSpeciesCell">
-                <div class="lrf-field-intel__head">
-                  <span class="lrf-field-intel__label">Aktif Hedef Türler</span>
-                  <span id="lrfSpeciesTempBadge" class="lrf-badge lrf-badge--cyan lrf-badge--xs">Su -- °C</span>
-                </div>
-                <div id="lrfSpeciesTags" class="lrf-field-intel__tags">
-                  <span class="lrf-field-intel__tag">Mera bekleniyor</span>
-                </div>
-                <p id="lrfSpeciesDesc" class="lrf-field-intel__desc">Deniz suyu sıcaklığı, gün/gece ve su berraklığına göre kıyıdaki aktif türler.</p>
+              <p id="lrfWindTrendDesc" class="lrf-pressure-strip__desc">Konum veya şehir seçildiğinde önümüzdeki 6 saatlik ortalama rüzgar ve ani esinti (hamle) eğrisi burada çizilir.</p>
+              <div class="lrf-pressure-spark">
+                <canvas id="lrfWindTrendSparkCanvas" class="lrf-pressure-spark__canvas" role="img" aria-label="Önümüzdeki 6 saatlik rüzgar ve hamle tahmini grafiği"></canvas>
               </div>
             </div>
 
@@ -495,6 +489,7 @@
                   <span id="lrfDaySpotLabel" class="lrf-spec-card__label">Canlı Mera Bekleniyor</span>
                   <strong id="lrfDaySkyName" class="lrf-moon-name">Mera Seçilmedi</strong>
                   <div id="lrfDayLightMeter" class="lrf-light-meter" aria-live="polite"></div>
+                  <div id="lrfDayGoldenLine" class="lrf-golden-inline" hidden></div>
                 </div>
               </div>
 
@@ -527,6 +522,7 @@
                   <span id="lrfMoonDate" class="lrf-spec-card__label">Canlı Mera Bekleniyor</span>
                   <strong id="lrfMoonPhaseName" class="lrf-moon-name">Mera Seçilmedi</strong>
                   <div id="lrfMoonLightMeter" class="lrf-light-meter" aria-live="polite"></div>
+                  <div id="lrfMoonGoldenLine" class="lrf-golden-inline" hidden></div>
                 </div>
               </div>
 
@@ -858,7 +854,7 @@
                 <button type="button" id="lrfExportSpotsBtn" class="lrf-checklist-reset">JSON Yedek İndir</button>
                 <label class="lrf-checklist-reset lrf-import-label">
                   JSON Yükle
-                  <input type="file" id="lrfImportSpotsInput" accept=".json,application/json" class="lrf-sr-only" />
+                  <input type="file" id="lrfImportSpotsInput" accept=".json,application/json" class="lrf-sr-only" aria-label="Kayıtlı meraları JSON dosyasından içe aktar" />
                 </label>
               </div>
             </form>
@@ -1230,8 +1226,131 @@
         </div>
       </div>
     </footer>
+    <!-- 📘 SAHA ARAÇLARI ÇALIŞMA REHBERİ MODALI (#lrfHelpModal) -->
+    <div id="lrfHelpModal" class="lrf-help-backdrop" role="dialog" aria-modal="true" aria-labelledby="lrfHelpModalTitle" aria-hidden="true" inert>
+      <div class="lrf-help-modal">
+        <div class="lrf-help-modal__head">
+          <div class="lrf-help-modal__title-wrap">
+            <span class="lrf-help-modal__kicker">Saha Motoru &amp; Veri Akışı</span>
+            <h2 id="lrfHelpModalTitle" class="lrf-help-modal__title">Araçlar Nasıl Çalışır?</h2>
+          </div>
+          <button type="button" id="lrfHelpCloseBtn" class="lrf-help-modal__close" aria-label="Yardım penceresini kapat">&times;</button>
+        </div>
+        <p class="lrf-help-modal__lead">Konum, kıyı şehri veya harita pini seçtiğinde her araç hangi canlı verileri otomatik çeker, neleri hesaplar ve birbirine nasıl aktarır?</p>
+
+        <div class="lrf-help-tabs" role="tablist" aria-label="Saha araçları çalışma rehberi sekmeleri">
+          <button type="button" id="lrfHelpTab-mera" class="lrf-help-tab lrf-help-tab--cyan is-active" role="tab" aria-selected="true" aria-controls="lrfHelpPanel-mera" tabindex="0">Canlı Mera</button>
+          <button type="button" id="lrfHelpTab-renk" class="lrf-help-tab lrf-help-tab--orange" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-renk" tabindex="-1">Gündüz &amp; Gece</button>
+          <button type="button" id="lrfHelpTab-kalama" class="lrf-help-tab lrf-help-tab--cyan" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-kalama" tabindex="-1">Misina &amp; Kalama</button>
+          <button type="button" id="lrfHelpTab-gramaj" class="lrf-help-tab lrf-help-tab--teal" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-gramaj" tabindex="-1">Gramaj &amp; İniş</button>
+        </div>
+
+        <div class="lrf-help-body">
+          <!-- SEKME 1: CANLI MERA -->
+          <div id="lrfHelpPanel-mera" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-mera">
+            <div class="lrf-help-pills">
+              <span class="lrf-help-pill lrf-help-pill--cyan">Otomatik: Rüzgar &amp; Hamle</span>
+              <span class="lrf-help-pill lrf-help-pill--cyan">Dalga &amp; Swell</span>
+              <span class="lrf-help-pill lrf-help-pill--cyan">Akıntı Hızı &amp; Yönü</span>
+              <span class="lrf-help-pill lrf-help-pill--cyan">6s Basınç &amp; Rüzgar Trendi</span>
+              <span class="lrf-help-pill lrf-help-pill--cyan">Deniz Suyu Sıcaklığı</span>
+            </div>
+            <div class="lrf-help-cards">
+              <div class="lrf-help-card">
+                <h3 class="lrf-help-card__title">Hangi Canlı Verileri Çeker?</h3>
+                <p><strong>Open-Meteo Forecast</strong> üzerinden anlık rüzgar, ani esinti (hamle, +3 km/s üzeri ayrıca gösterilir), rüzgar yönü, hava sıcaklığı, barometrik basınç, son 6 saatlik basınç değişimi, gelecek 6 saatlik rüzgar/hamle tahmini, UV, bulutluluk ve yağış/fırtına kodunu çeker. <strong>Open-Meteo Marine</strong> ise dalga boyu/periyodu, swell, deniz suyu sıcaklığı ve yüzey akıntısını sağlar; iç denizlerde ve boğazlarda eksik marine verisi için hibrit kıyı dalga &amp; kanal akıntı modeli devreye girer.</p>
+              </div>
+              <div class="lrf-help-card">
+                <h3 class="lrf-help-card__title">Koşul Skoru &amp; Yıldırım Güvenlik Kilidi</h3>
+                <p>Efektif rüzgar (hamle dahil), dalga, uzun periyotlu kabarma, akıntı, kıyıya vuran yerel rüzgar profili (Poyraz, Lodos, Karayel vb.), 6 saatlik basınç trendi ve sıcaklık birleşerek <strong>%8–%99 LRF Koşul Skoru</strong> üretir (<strong>&ge;70 Yeşil İdeal</strong>, <strong>52–69 Turuncu Kontrollü</strong>, <strong>&lt;52 Kırmızı Zorlu</strong>). Gök gürültülü fırtına (<code>weather_code &ge; 95</code>) algılandığında skor <strong>%22</strong>'ye kilitlenir ve karbon kamış yıldırım riskiyle av durdurma uyarısı verilir.</p>
+              </div>
+              <div class="lrf-help-card">
+                <h3 class="lrf-help-card__title">Diğer Araçlara Ne Aktarır?</h3>
+                <p>Seçtiğin meranın rüzgar ve akıntı vektörleri <strong>Vektör Pusulası</strong>'na, UV/bulut/dalga verisi <strong>Gündüz &amp; Gece</strong> kartlarına, hava-deniz ve kıyı eğimi profili ise alttaki <strong>Misina &amp; Kalama</strong> ile <strong>Gramaj &amp; İniş</strong> hesaplayıcılarına otomatik aktarılır. Üstteki derinlik seçici de alt hesaplayıcıyla çift yönlü senkronize çalışır.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEKME 2: GÜNDÜZ & GECE -->
+          <div id="lrfHelpPanel-renk" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-renk" hidden>
+            <div class="lrf-help-pills">
+              <span class="lrf-help-pill lrf-help-pill--orange">Gündüz: UV &amp; Bulut %</span>
+              <span class="lrf-help-pill lrf-help-pill--orange">Yağış &amp; Bulanık Su</span>
+              <span class="lrf-help-pill lrf-help-pill--purple">Gece: Ay Evresi &amp; Ufuk Açısı</span>
+              <span class="lrf-help-pill lrf-help-pill--purple">Efektif Gece Işığı</span>
+              <span class="lrf-help-pill lrf-help-pill--orange">Altın Saat (&plusmn;45 dk)</span>
+            </div>
+            <div class="lrf-help-cards">
+              <div class="lrf-help-card lrf-help-card--orange">
+                <h3 class="lrf-help-card__title">Canlı Gündüz Sahte &amp; Renk Stratejisi</h3>
+                <p>Canlı Mera'dan gelen <strong>UV indeksi, bulutluluk yüzdesi, yağış kodu ve dalga/kabarma</strong> verileriyle su içi ışık geçişini hesaplar. Güneşli/berrak suda şeffaf simli, doğal kum ve gümüş metalik tonlar; bulutlu, yağışlı veya dalgalı/bulanık suda (<strong>Bulanık Su Modu</strong>) yüksek kontrastlı fluo chartreuse, turuncu ve parlak pembe önerir. Hava karardığında otomatik bekleme moduna geçer.</p>
+              </div>
+              <div class="lrf-help-card lrf-help-card--purple">
+                <h3 class="lrf-help-card__title">Canlı Ay Evresi &amp; Efektif Gece Işığı</h3>
+                <p>Ay evresini, doluluk yüzdesini ve seçtiğin koordinata göre Ay'ın <strong>ufuk yüksekliği açısını</strong> tarayıcıda astronomik olarak hesaplar; canlı bulut geçirgenliğiyle birleştirip <strong>Efektif Gece Işığı</strong> çıkarır. Ay ufuk altındaysa veya su bulanıksa <strong>Glow (fosforlu) + UV / kokulu silikon</strong>; parlak ay ışığında ise balığı ürkütmeyen <strong>siyah/mor koyu siluet</strong> önerir.</p>
+              </div>
+              <div class="lrf-help-card lrf-help-card--orange">
+                <h3 class="lrf-help-card__title">Altın Saat Geçiş Penceresi</h3>
+                <p>Open-Meteo gündoğumu ve günbatımı saatlerini takip ederek şafak ve akşam suyu <strong>&plusmn;45 dakikalık</strong> yüksek beslenme penceresini aktif kartın içinde gösterir; aktif saatte koşul skoruna bonus eklenir ve hibrit pembe/glow geçiş renkleri öne çıkarılır.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEKME 3: MİSİNA & KALAMA -->
+          <div id="lrfHelpPanel-kalama" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-kalama" hidden>
+            <div class="lrf-help-pills">
+              <span class="lrf-help-pill lrf-help-pill--cyan">Otomatik: Dip / Zemin Yapısı</span>
+              <span class="lrf-help-pill lrf-help-pill--cyan">Kıyı Eğimi &amp; Harita Profili</span>
+              <span class="lrf-help-pill lrf-help-pill--cyan">Zayıf Halka Kalama Fiziği</span>
+            </div>
+            <div class="lrf-help-cards">
+              <div class="lrf-help-card">
+                <h3 class="lrf-help-card__title">Konum Seçince Dip Yapısını Nasıl Çeker?</h3>
+                <p>Konum, şehir veya haritadan kıyı noktası seçtiğinde <strong>Open-Meteo Elevation</strong> (5 noktalı ~150 m kıyı eğimi) ve <strong>OpenStreetMap / Overpass</strong> kıyı katmanıyla bölgenin <strong>Kumluk / Açık</strong>, <strong>Karma Kıyı</strong> ya da <strong>Kayalık / Midyeli</strong> yapısını otomatik saptayıp zemin seçicisini günceller. Dilersen zemini elle de değiştirebilirsin.</p>
+              </div>
+              <div class="lrf-help-card">
+                <h3 class="lrf-help-card__title">Lider, Düğüm &amp; Klips Uyumu</h3>
+                <p>Seçili <strong>PE örgü kalınlığı</strong> (#0.2–#0.8) ve <strong>dip yapısına</strong> göre florokarbon (FC) lider çapı/uzunluğu (60–120 cm), mikro klips boyu ve düğüm verimi (ör. FG %90) hesaplanır. Kayalık zeminde sürtünmeye karşı lider kalınlaşır ve uzar; PE #0.2'de ana ipi korumak için lider tavanı otomatik sınırlandırılır.</p>
+              </div>
+              <div class="lrf-help-card">
+                <h3 class="lrf-help-card__title">Zayıf Halka Kalama Hesabı &amp; Gerilim Testi</h3>
+                <p>Takımın gerçek kopma sınırı <strong>en zayıf halka</strong> kuralıyla bulunur: <code>min(PE, FC Lider, Düğüm Verimi &times; min(PE, FC), Klips)</code>. Kalama önerisi bu sınırın güvenli yüzdesine göre (<strong>Finesse %25</strong>, <strong>Karma %30</strong>, <strong>Kayalık %36</strong>) kg ve gram olarak verilir; <strong>⚡ Gerilim Testi</strong> butonu kalama eşiğindeki yükü canlı diyagramda simüle eder.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEKME 4: GRAMAJ & İNİŞ -->
+          <div id="lrfHelpPanel-gramaj" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-gramaj" hidden>
+            <div class="lrf-help-pills">
+              <span class="lrf-help-pill lrf-help-pill--teal">Otomatik: Mera Derinliği</span>
+              <span class="lrf-help-pill lrf-help-pill--teal">Efektif Rüzgar &amp; Dalga</span>
+              <span class="lrf-help-pill lrf-help-pill--teal">Akıntı &amp; PE Paraşüt Direnci</span>
+              <span class="lrf-help-pill lrf-help-pill--teal">Basınç &amp; Deniz Suyu Sıcaklığı</span>
+            </div>
+            <div class="lrf-help-cards">
+              <div class="lrf-help-card lrf-help-card--teal">
+                <h3 class="lrf-help-card__title">Konum Seçince Neleri Otomatik Çeker?</h3>
+                <p>Kıyı eğimi profilinden <strong>mera derinliğini</strong> (Sığ, Orta, Derin, Çok Derin); Canlı Mera panelinden ise <strong>efektif rüzgar (hamle dahil), dalga boyu, akıntı hızı, 6 saatlik basınç trendi ve deniz suyu sıcaklığını</strong> otomatik çeker. Rüzgar seçicisini kendin değiştirirsen hesaplayıcı manuel rüzgar moduna geçer.</p>
+              </div>
+              <div class="lrf-help-card lrf-help-card--teal">
+                <h3 class="lrf-help-card__title">4 Boyutlu Gramaj &amp; Biyolojik Aksiyon</h3>
+                <p>Kamış atar aralığı ve hedef balığın doğal ağırlık bandı içinde; <strong>derinlik + efektif rüzgar + dalga + akıntı</strong> direncini toplayarak ideal toplam ağırlık ile Jig Head gramajını hesaplar. Basınç düşüşü/yükselişi ve deniz suyu sıcaklığı da aksiyon temposunu ve avlanılacak su katmanını (ör. soğuk suda ağır dip, düşen basınçta aktif orta su) dinamik olarak uyarlar.</p>
+              </div>
+              <div class="lrf-help-card lrf-help-card--teal">
+                <h3 class="lrf-help-card__title">Doğrusal Olmayan Dibe İniş &amp; Sürüklenme</h3>
+                <p>Sahte tipi (silikon, maket, metal jig), toplam ağırlık, Kart 1'deki <strong>PE kalınlığının su içi paraşüt direnci</strong> ve canlı akıntı hızı birleştirilerek doğrusal olmayan terminal hız modeliyle <strong>dibe iniş süresi (sn)</strong> ve <strong>yatay sürüklenme mesafesi (m)</strong> hesaplanır. <strong>&#8635; Suya Bırak</strong> ile canlı su kesitinde iniş eğrisini tekrar izleyebilirsin.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lrf-help-modal__foot">
+          <span>🔒 <strong>Gizlilik:</strong> Konumun kendi sunucumuza gönderilmez; yalnızca tarayıcıda işlenip anlık hava, deniz ve kıyı eğimi sorgusu için doğrudan Open-Meteo ve OpenStreetMap servislerine iletilir. Kayıtlı meraların yalnızca kendi cihazında (<code>localStorage</code>) saklanır.</span>
+        </div>
+      </div>
+    </div>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.js?v=5.8" defer></script>
+    <script src="assets/js/main.js?v=5.9" defer></script>
   </body>
 </html>
