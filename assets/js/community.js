@@ -486,7 +486,7 @@
 
     let query = state.client
       .from("posts")
-      .select("*, profiles(id, username, avatar_url, is_admin)")
+      .select("*, profiles!posts_user_id_fkey(id, username, avatar_url, is_admin)")
       .order("is_pinned", { ascending: false });
 
     if (state.sort === "popular") {
@@ -537,7 +537,7 @@
     if (reset && state.targetPostId && !state.posts.some((p) => String(p.id) === String(state.targetPostId))) {
       const { data: targetRow } = await state.client
         .from("posts")
-        .select("*, profiles(id, username, avatar_url, is_admin)")
+        .select("*, profiles!posts_user_id_fkey(id, username, avatar_url, is_admin)")
         .eq("id", state.targetPostId)
         .maybeSingle();
       if (seq !== state.fetchSeq) return;
@@ -604,12 +604,12 @@
         const liked = state.likedPostIds.has(String(post.id));
 
         const chips = [];
-        if (post.city) chips.push(`<span class="lrf-comm-chip"><i data-lucide="map-pin" aria-hidden="true"></i>${escapeHtml(post.city)}</span>`);
-        if (post.sea) chips.push(`<span class="lrf-comm-chip"><i data-lucide="waves" aria-hidden="true"></i>${escapeHtml(post.sea)}</span>`);
-        if (post.fish_species) chips.push(`<span class="lrf-comm-chip"><i data-lucide="fish" aria-hidden="true"></i>${escapeHtml(post.fish_species)}</span>`);
+        if (post.city) chips.push(`<span class="lrf-comm-chip lrf-comm-chip--loc"><i data-lucide="map-pin" aria-hidden="true"></i>${escapeHtml(post.city)}</span>`);
+        if (post.sea) chips.push(`<span class="lrf-comm-chip lrf-comm-chip--sea"><i data-lucide="waves" aria-hidden="true"></i>${escapeHtml(post.sea)}</span>`);
+        if (post.fish_species) chips.push(`<span class="lrf-comm-chip lrf-comm-chip--fish"><i data-lucide="fish" aria-hidden="true"></i>${escapeHtml(post.fish_species)}</span>`);
         if (post.lure_info) {
           const lureIcon = post.category === "av-arkadasi" ? "clock" : "sparkles";
-          chips.push(`<span class="lrf-comm-chip"><i data-lucide="${lureIcon}" aria-hidden="true"></i>${escapeHtml(post.lure_info)}</span>`);
+          chips.push(`<span class="lrf-comm-chip lrf-comm-chip--lure"><i data-lucide="${lureIcon}" aria-hidden="true"></i>${escapeHtml(post.lure_info)}</span>`);
         }
         if (post.guide_slug && GUIDE_LABELS[post.guide_slug]) {
           chips.push(
@@ -668,9 +668,11 @@
               </div>
             </div>
 
-            <h2 class="lrf-comm-card__title">${escapeHtml(post.title)}</h2>
-            <p class="lrf-comm-card__body">${escapeHtml(post.body)}</p>
-            ${chips.length ? `<div class="lrf-comm-meta-chips">${chips.join("")}</div>` : ""}
+            <div class="lrf-comm-card__content">
+              <h2 class="lrf-comm-card__title">${escapeHtml(post.title)}</h2>
+              ${chips.length ? `<div class="lrf-comm-meta-chips">${chips.join("")}</div>` : ""}
+              <p class="lrf-comm-card__body">${escapeHtml(post.body)}</p>
+            </div>
             ${photoHtml}
 
             <div class="lrf-comm-card__foot">
