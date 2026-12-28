@@ -15,7 +15,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.min.css?v=6.5" media="all" />
+    <link rel="stylesheet" href="assets/css/style.min.css?v=9.9" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/akademi.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -175,14 +175,14 @@
           <li><a href="malzemeler.html" class="lrf-navbar__item">Malzemeler</a></li>
           <li><a href="teknikler.html" class="lrf-navbar__item">Teknikler</a></li>
           <li><a href="uzmanlik.html" class="lrf-navbar__item">Uzmanlık</a></li>
-          <li><a href="akademi.html" class="lrf-navbar__item lrf-navbar__item--active" aria-current="page">LRF Akademi</a></li>
+          <li><a href="akademi.html" class="lrf-navbar__item lrf-navbar__item--active" aria-current="page">Akademi</a></li>
           <li><a href="saha-araclari.html" class="lrf-navbar__item">Saha Araçları</a></li>
         </ul>
 
         <div class="lrf-navbar__actions">
-          <a href="baslangic.html" class="lrf-navbar__btn" aria-label="Balıkçılığa Başla">
-            <i data-lucide="waves" aria-hidden="true"></i>
-            <span>Başla</span>
+          <a href="topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span>Topluluk</span>
           </a>
 
           <button type="button" class="lrf-navbar__toggle" id="lrfMobileToggle" aria-label="Menüyü Aç" aria-expanded="false" aria-controls="lrfNavbarMenu">
@@ -232,10 +232,6 @@
             <i data-lucide="compass" aria-hidden="true"></i>
             <span>Mera Senaryoları</span>
           </a>
-          <a href="#yorumlar" class="lrf-tab-system-btn lrf-tab-system-btn--line-orange" data-tab-type="line" data-tab-target="yorumlar">
-            <i data-lucide="message-square" aria-hidden="true"></i>
-            <span>Soru &amp; Cevap</span>
-          </a>
         </div>
       </nav>
 
@@ -251,7 +247,7 @@
             <span class="lrf-badge lrf-badge--cyan">Bölüm 1</span>
           </div>
           <h2 id="dugumler-title" class="lrf-podyum-title">Kritik LRF Düğümleri</h2>
-          <p class="lrf-podyum-desc">Takımın en zayıf halkası her zaman düğümdür. İnce PE iplerde çeker kaybını sıfıra indiren, mikro halkalardan takılmadan akan 5 temel LRF düğümünü video eşliğinde adım adım uygula.</p>
+          <p class="lrf-podyum-desc">Takımın en zayıf halkası her zaman düğümdür. İnce PE iplerde çeker kaybını sıfıra indiren, mikro halkalardan takılmadan akan 5 temel LRF düğümünü video eşliğinde adım adım uygula. LRF dünyasına yeni adım atıyorsan önce <a href="lrf-nedir.html" class="lrf-inline-link"><strong>LRF Nedir?</strong></a> rehberini inceleyebilirsin.</p>
         </div>
       </section>
 
@@ -1407,8 +1403,10 @@
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- 🎬 İNTERAKTİF KAMIŞ UCU × SAHTE AKSİYON RİTİM SİMÜLATÖRÜ -->
+      <!-- 🎬 İNTERAKTİF KAMIŞ UCU × SAHTE AKSİYON RİTİM SİMÜLATÖRÜ -->
+      <section class="lrf-grid-section" aria-label="İnteraktif Kamış Ucu ve Sahte Aksiyon Ritim Simülatörü">
         <div id="lrfActionSimBox" class="lrf-action-sim-card">
           <div class="lrf-action-sim__head">
             <div class="lrf-action-sim__title-group">
@@ -1600,40 +1598,6 @@
         </div>
       </section>
 
-      <!-- ==========================================================================
-           🏆 BÖLÜM 5: AKADEMİ SORU-CEVAP VE TOPLULUK ALANI (#yorumlar — Giscus)
-           ========================================================================== -->
-      <section class="lrf-premium-section" id="yorumlar" tabindex="-1" aria-labelledby="yorumlar-title">
-        <div class="lrf-section-podyum-header">
-          <div class="lrf-section-podyum-header__badge-row">
-            <div class="lrf-section-podyum-header__icon-box lrf-section-podyum-header__icon-box--orange">
-              <i data-lucide="message-square" aria-hidden="true"></i>
-            </div>
-            <span class="lrf-badge lrf-badge--orange">Bölüm 5</span>
-          </div>
-          <h2 id="yorumlar-title" class="lrf-podyum-title">Akademi Soru-Cevap ve Topluluk Alanı</h2>
-          <p class="lrf-podyum-desc">Takıldığın düğüm adımlarını, meranda yaşadığın rüzgar veya aksiyon sorunlarını aşağıdan sor; hem eğitmen notlarıyla hem de Türkiye'deki LRF topluluğuyla birlikte çözüm üretelim.</p>
-        </div>
-
-        <div class="lrf-premium-info-card lrf-premium-info-card--cyan lrf-giscus-card">
-          <div class="lrf-premium-info-card__icon-wrap">
-            <i data-lucide="message-square" aria-hidden="true"></i>
-          </div>
-
-          <div class="lrf-premium-info-card__content">
-            <h3 class="lrf-premium-info-card__title">Sorunu Sor veya Mera Tecrübeni Paylaş</h3>
-            <p class="lrf-premium-info-card__desc">GitHub hesabınla güvenli şekilde giriş yaparak soru sorabilir, mevcut tartışmalara kendi mera tecrübelerinle yanıt verebilirsin.</p>
-
-            <!-- 💬 GISCUS TOPLULUK YORUM MOTORU (100 PAGESPEED LAZY LOAD) -->
-            <div class="lrf-giscus-wrapper">
-              <div class="giscus"></div>
-              <noscript>
-                <p class="lrf-giscus-noscript">Topluluk soru-cevap alanını görüntüleyebilmek için tarayıcınızda JavaScript'in etkin olması gerekir.</p>
-              </noscript>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <!-- 📢 SAYFA ALTI CTA ALANI -->
       <section class="lrf-cta" aria-labelledby="cta-akademi-title">
@@ -1703,6 +1667,9 @@
           <h3 id="footer-rehber-heading" class="lrf-footer__heading">Rehberler</h3>
           <ul class="lrf-footer__menu" aria-labelledby="footer-rehber-heading">
             <li>
+              <a href="lrf-nedir.html" class="lrf-footer__link"><i data-lucide="info" aria-hidden="true"></i><span>LRF Nedir?</span></a>
+            </li>
+            <li>
               <a href="kamis-secimi.html" class="lrf-footer__link"><i data-lucide="fishing-rod" aria-hidden="true"></i><span>Kamış Seçimi</span></a>
             </li>
             <li>
@@ -1738,6 +1705,12 @@
             <li>
               <a href="yasal-boy-limitleri.html" class="lrf-footer__link"><i data-lucide="ruler" aria-hidden="true"></i><span>Yasal Boy Limitleri</span></a>
             </li>
+            <li>
+              <a href="ruzgar-ve-hava-durumu.html" class="lrf-footer__link"><i data-lucide="wind" aria-hidden="true"></i><span>Rüzgar &amp; Hava Durumu</span></a>
+            </li>
+            <li>
+              <a href="topluluk.html" class="lrf-footer__link"><i data-lucide="users" aria-hidden="true"></i><span>Mera Meydanı (Topluluk)</span></a>
+            </li>
           </ul>
         </div>
 
@@ -1768,6 +1741,6 @@
     </footer>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.min.js?v=6.5" defer></script>
+    <script src="assets/js/main.min.js?v=7.0" defer></script>
   </body>
 </html>
