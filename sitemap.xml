@@ -7,6 +7,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://www.lrfrehberi.com/lrf-nedir.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://www.lrfrehberi.com/baslangic.html</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
@@ -14,43 +20,43 @@
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/malzemeler.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/kamis-secimi.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/makine-secimi.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/misina-ve-lider.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/sahte-secimi.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/aksesuarlar.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/teknikler.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -62,37 +68,43 @@
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/akademi.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/saha-araclari.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.lrfrehberi.com/ruzgar-ve-hava-durumu.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://www.lrfrehberi.com/zehirli-baliklar.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/yasal-boy-limitleri.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/gizlilik-politikasi.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://www.lrfrehberi.com/kullanim-kosullari.html</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -101,5 +113,11 @@
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://www.lrfrehberi.com/topluluk.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

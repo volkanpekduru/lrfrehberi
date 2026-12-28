@@ -15,7 +15,7 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.min.css?v=6.5" media="all" />
+    <link rel="stylesheet" href="assets/css/style.min.css?v=9.9" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/teknikler.html" />
     <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -120,14 +120,14 @@
           <li><a href="malzemeler.html" class="lrf-navbar__item">Malzemeler</a></li>
           <li><a href="teknikler.html" class="lrf-navbar__item lrf-navbar__item--active" aria-current="page">Teknikler</a></li>
           <li><a href="uzmanlik.html" class="lrf-navbar__item">Uzmanlık</a></li>
-          <li><a href="akademi.html" class="lrf-navbar__item">LRF Akademi</a></li>
+          <li><a href="akademi.html" class="lrf-navbar__item">Akademi</a></li>
           <li><a href="saha-araclari.html" class="lrf-navbar__item">Saha Araçları</a></li>
         </ul>
 
         <div class="lrf-navbar__actions">
-          <a href="baslangic.html" class="lrf-navbar__btn" aria-label="Balıkçılığa Başla">
-            <i data-lucide="waves" aria-hidden="true"></i>
-            <span>Başla</span>
+          <a href="topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span>Topluluk</span>
           </a>
 
           <button type="button" class="lrf-navbar__toggle" id="lrfMobileToggle" aria-label="Menüyü Aç" aria-expanded="false" aria-controls="lrfNavbarMenu">
@@ -158,18 +158,33 @@
         </div>
       </section>
 
-      <!-- 🪐 BÖLÜM 2: PREMIUM SEKME MENÜSÜ (SAYFA İÇİ SAF KAYDIRMA ÇITASI) -->
-      <section class="lrf-tab-system-wrapper lrf-tab-system-wrapper--hero lrf-text-center" aria-labelledby="aks-laboratuvar-title">
+      <!-- 🎣 ÜST STICKY ÇİZGİ SEKME MENÜSÜ -->
+      <nav class="lrf-tab-system-wrapper lrf-tab-system-wrapper--sticky" aria-label="Teknik Bilgi Sekmeleri">
+        <div class="lrf-tab-system-container lrf-tab-system-container--line">
+          <a href="#atis-teknikleri" class="lrf-tab-system-btn lrf-tab-system-btn--line-cyan lrf-tab-system-btn--active" data-tab-type="line" data-tab-target="atis-teknikleri">
+            <i data-lucide="crosshair" aria-hidden="true"></i>
+            <span>Atış Teknikleri</span>
+          </a>
+          <a href="#cekis-teknikleri" class="lrf-tab-system-btn lrf-tab-system-btn--line-blue" data-tab-type="line" data-tab-target="cekis-teknikleri">
+            <i data-lucide="waves" aria-hidden="true"></i>
+            <span>Çekiş Teknikleri</span>
+          </a>
+          <a href="#dogru-nokta" class="lrf-tab-system-btn lrf-tab-system-btn--line-teal" data-tab-type="line" data-tab-target="dogru-nokta">
+            <i data-lucide="map-pin" aria-hidden="true"></i>
+            <span>Doğru Nokta Seçimi</span>
+          </a>
+          <a href="#balik-davranislari" class="lrf-tab-system-btn lrf-tab-system-btn--line-orange" data-tab-type="line" data-tab-target="balik-davranislari">
+            <i data-lucide="fish" aria-hidden="true"></i>
+            <span>Balık Davranışları</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- 🪐 BÖLÜM 2: AKSİYON LABORATUVARI GİRİŞİ -->
+      <section class="lrf-tab-system-wrapper lrf-text-center" aria-labelledby="aks-laboratuvar-title">
         <span class="lrf-badge lrf-badge--cyan">Aksiyon Laboratuvarı</span>
         <h2 id="aks-laboratuvar-title" class="lrf-podyum-title">Teknik Bilgi Neden Önemli?</h2>
-        <p class="lrf-podyum-desc">Doğru ekipmana sahip olmak yeterli değildir; onu nasıl kullandığın sonucu belirler. LRF'de başarı; sabır, gözlem ve doğru tekniğin bir araya gelmesiyle gelir. Bu rehberde en temel teknikleri adım adım öğreneceksin.</p>
-
-        <nav class="lrf-tab-system-container lrf-tab-system-container--capsule" aria-label="Teknik Bilgi Sekmeleri">
-          <a href="#atis-teknikleri" class="lrf-tab-system-btn lrf-tab-system-btn--cyan-capsule">Atış Teknikleri</a>
-          <a href="#cekis-teknikleri" class="lrf-tab-system-btn lrf-tab-system-btn--blue-capsule">Çekiş Teknikleri</a>
-          <a href="#dogru-nokta" class="lrf-tab-system-btn lrf-tab-system-btn--teal-capsule">Doğru Nokta Seçimi</a>
-          <a href="#balik-davranislari" class="lrf-tab-system-btn lrf-tab-system-btn--orange-capsule">Balık Davranışları</a>
-        </nav>
+        <p class="lrf-podyum-desc">Doğru ekipmana sahip olmak yeterli değildir; onu nasıl kullandığın sonucu belirler. LRF'de başarı; sabır, gözlem ve doğru tekniğin bir araya gelmesiyle gelir. Bu rehberde en temel teknikleri adım adım öğreneceksin. LRF'nin Spin ve diğer disiplinlerden farkını görmek için <a href="lrf-nedir.html" class="lrf-inline-link"><strong>LRF Nedir?</strong></a> rehberiyle başlayabilirsin.</p>
       </section>
 
       <!-- 📦 BÖLÜM 3: PREMIUM EKİPMAN AKSİYON ZIGZAG MOTORU -->
@@ -669,6 +684,9 @@
           <h3 id="footer-rehber-heading" class="lrf-footer__heading">Rehberler</h3>
           <ul class="lrf-footer__menu" aria-labelledby="footer-rehber-heading">
             <li>
+              <a href="lrf-nedir.html" class="lrf-footer__link"><i data-lucide="info" aria-hidden="true"></i><span>LRF Nedir?</span></a>
+            </li>
+            <li>
               <a href="kamis-secimi.html" class="lrf-footer__link"><i data-lucide="fishing-rod" aria-hidden="true"></i><span>Kamış Seçimi</span></a>
             </li>
             <li>
@@ -704,6 +722,12 @@
             <li>
               <a href="yasal-boy-limitleri.html" class="lrf-footer__link"><i data-lucide="ruler" aria-hidden="true"></i><span>Yasal Boy Limitleri</span></a>
             </li>
+            <li>
+              <a href="ruzgar-ve-hava-durumu.html" class="lrf-footer__link"><i data-lucide="wind" aria-hidden="true"></i><span>Rüzgar &amp; Hava Durumu</span></a>
+            </li>
+            <li>
+              <a href="topluluk.html" class="lrf-footer__link"><i data-lucide="users" aria-hidden="true"></i><span>Mera Meydanı (Topluluk)</span></a>
+            </li>
           </ul>
         </div>
 
@@ -734,6 +758,6 @@
     </footer>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.min.js?v=6.5" defer></script>
+    <script src="assets/js/main.min.js?v=7.0" defer></script>
   </body>
 </html>
