@@ -18,8 +18,8 @@
 
     <link rel="icon" type="image/x-icon" href="favicon.ico?v=4" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png?v=4" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png" />
-    <link rel="manifest" href="site.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/images/apple-touch-icon.png?v=5" />
+    <link rel="manifest" href="site.webmanifest?v=4" />
     <meta name="theme-color" content="#0f172a" />
 
     <!-- Open Graph -->
@@ -39,7 +39,8 @@
     <meta name="twitter:description" content="Sığ kafa farkı, PG/HG/XG devir oranları, kalama ayarı ve interaktif LRF makine bulucu." />
     <meta name="twitter:image" content="https://www.lrfrehberi.com/assets/images/malzemeler/lrf-makinesi.webp" />
 
-    <link rel="stylesheet" href="assets/css/style.min.css?v=10.2" />
+    <script>!function(){try{var t=localStorage.getItem("lrf_theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}}();</script>
+    <link rel="stylesheet" href="assets/css/style.min.css?v=11.16" />
 
     <script type="application/ld+json">
       {
@@ -173,6 +174,7 @@
         </ul>
 
         <div class="lrf-navbar__actions">
+          <button type="button" class="lrf-theme-toggle" id="lrfThemeToggle" aria-label="Gece moduna geç" title="Gece Modu" aria-pressed="false"><svg class="lrf-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="lrf-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
           <a href="topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git">
             <i data-lucide="users" aria-hidden="true"></i>
             <span>Topluluk</span>
@@ -770,7 +772,7 @@
     </footer>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.min.js?v=7.1" defer></script>
+    <script src="assets/js/main.min.js?v=7.2" defer></script>
     <script>
       document.addEventListener("DOMContentLoaded", function () {
         var rodEl = document.getElementById("reelRod");

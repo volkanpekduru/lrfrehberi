@@ -13,7 +13,8 @@
     <link rel="preload" href="/assets/fonts/inter-v20-latin_latin-ext-800.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- ⚡ STİL DOSYASI -->
-    <link rel="stylesheet" href="/assets/css/style.min.css?v=10.2" media="all" />
+    <script>!function(){try{var t=localStorage.getItem("lrf_theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}}();</script>
+    <link rel="stylesheet" href="/assets/css/style.min.css?v=11.16" media="all" />
     <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png?v=4" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/android-chrome-192x192.png?v=5" />
@@ -39,6 +40,7 @@
         </ul>
 
         <div class="lrf-navbar__actions">
+          <button type="button" class="lrf-theme-toggle" id="lrfThemeToggle" aria-label="Gece moduna geç" title="Gece Modu" aria-pressed="false"><svg class="lrf-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="lrf-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
           <a href="/topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git">
             <i data-lucide="users" aria-hidden="true"></i>
             <span>Topluluk</span>
@@ -66,16 +68,16 @@
           </div>
           <h1 id="error-404-title" class="lrf-hero__title lrf-hero__title--subpage">Bu Mera Boş Çıktı</h1>
           <p class="lrf-hero__desc">Aradığınız sayfa taşınmış, adı değişmiş veya kaldırılmış olabilir. Aşağıdaki bağlantılardan rehbere devam edebilirsiniz.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;margin-top:1.75rem;">
-            <a href="/" class="lrf-btn lrf-btn--primary" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.8rem 1.35rem;border-radius:999px;background:#0ea5e9;color:#ffffff;font-weight:700;text-decoration:none;">
+          <div class="lrf-404-actions">
+            <a href="/" class="lrf-404-btn lrf-404-btn--primary">
               <i data-lucide="home" aria-hidden="true"></i>
               <span>Ana Sayfaya Dön</span>
             </a>
-            <a href="/saha-araclari.html" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.8rem 1.35rem;border-radius:999px;background:rgba(15,23,42,0.75);color:#ffffff;border:1px solid rgba(255,255,255,0.28);font-weight:600;text-decoration:none;">
+            <a href="/saha-araclari.html" class="lrf-404-btn lrf-404-btn--ghost">
               <i data-lucide="compass" aria-hidden="true"></i>
               <span>Saha Araçları</span>
             </a>
-            <a href="/topluluk.html" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.8rem 1.35rem;border-radius:999px;background:rgba(15,23,42,0.75);color:#ffffff;border:1px solid rgba(255,255,255,0.28);font-weight:600;text-decoration:none;">
+            <a href="/topluluk.html" class="lrf-404-btn lrf-404-btn--ghost">
               <i data-lucide="users" aria-hidden="true"></i>
               <span>Mera Meydanı</span>
             </a>
@@ -197,6 +199,6 @@
       </div>
     </footer>
     <script src="/assets/js/lucide.min.js?v=1" defer></script>
-    <script src="/assets/js/main.min.js?v=7.1" defer></script>
+    <script src="/assets/js/main.min.js?v=7.2" defer></script>
   </body>
 </html>

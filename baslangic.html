@@ -12,7 +12,8 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.min.css?v=10.2" media="all" />
+    <script>!function(){try{var t=localStorage.getItem("lrf_theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}}();</script>
+    <link rel="stylesheet" href="assets/css/style.min.css?v=11.16" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/baslangic.html" />
     <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
@@ -181,6 +182,7 @@
         </ul>
 
         <div class="lrf-navbar__actions">
+          <button type="button" class="lrf-theme-toggle" id="lrfThemeToggle" aria-label="Gece moduna geç" title="Gece Modu" aria-pressed="false"><svg class="lrf-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="lrf-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
           <a href="topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git">
             <i data-lucide="users" aria-hidden="true"></i>
             <span>Topluluk</span>
@@ -214,7 +216,29 @@
       </section>
 
       <!-- 🎣 BÖLÜM 2: LRF NEDİR VE NEDEN EĞLENCELİ? -->
-      <section class="lrf-grid-section" aria-labelledby="grid-section-title">
+      <!-- 🎣 ÜST STICKY ÇİZGİ SEKME MENÜSÜ -->
+      <nav class="lrf-tab-system-wrapper lrf-tab-system-wrapper--sticky" aria-label="Başlangıç Rehberi Sekmeleri">
+        <div class="lrf-tab-system-container lrf-tab-system-container--line">
+          <a href="#lrf-nedir" class="lrf-tab-system-btn lrf-tab-system-btn--line-cyan lrf-tab-system-btn--active" data-tab-type="line" data-tab-target="lrf-nedir">
+            <i data-lucide="info" aria-hidden="true"></i>
+            <span>LRF Nedir?</span>
+          </a>
+          <a href="#baslangic-adimlari" class="lrf-tab-system-btn lrf-tab-system-btn--line-blue" data-tab-type="line" data-tab-target="baslangic-adimlari">
+            <i data-lucide="compass" aria-hidden="true"></i>
+            <span>Başlangıç Adımları</span>
+          </a>
+          <a href="#mera-guvenligi" class="lrf-tab-system-btn lrf-tab-system-btn--line-yellow" data-tab-type="line" data-tab-target="mera-guvenligi">
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
+            <span>Mera Güvenliği</span>
+          </a>
+          <a href="#baslangic-sss" class="lrf-tab-system-btn lrf-tab-system-btn--line-teal" data-tab-type="line" data-tab-target="baslangic-sss">
+            <i data-lucide="help-circle" aria-hidden="true"></i>
+            <span>Sık Sorulanlar</span>
+          </a>
+        </div>
+      </nav>
+
+      <section id="lrf-nedir" tabindex="-1" class="lrf-grid-section" aria-labelledby="grid-section-title">
         <span class="lrf-badge lrf-badge--cyan">Yeni Başlayanlar İçin</span>
         <h2 id="grid-section-title" class="lrf-podyum-title">LRF Nedir ve Neden Bu Kadar Eğlenceli?</h2>
         <p class="lrf-podyum-desc">LRF (Light Rock Fishing), ultra hafif takımlarla küçük ve orta boy balıkları avlamaya dayanan bir olta balıkçılığı stilidir. İnce takımların sunduğu yüksek hassasiyet sayesinde, en ufak vuruşu parmak uçlarında hissedersin. LRF açılımı, Spin farkları ve disiplin detayları için <a href="lrf-nedir.html" class="lrf-inline-link"><strong>LRF Nedir? Rehberimizi</strong></a> inceleyebilirsin.</p>
@@ -247,7 +271,7 @@
       </section>
 
       <!-- 📦 BÖLÜM 3: ADIM ADIM LRF EĞİTİMİ (ZIGZAG SİSTEMİ) -->
-      <section class="lrf-zigzag" aria-label="Adım Adım LRF Hazırlık ve İlk Atış Eğitimi">
+      <section id="baslangic-adimlari" tabindex="-1" class="lrf-zigzag" aria-label="Adım Adım LRF Hazırlık ve İlk Atış Eğitimi">
         <div class="lrf-zigzag__inner">
           <h2 class="lrf-sr-only">LRF Başlangıç Adımları</h2>
           <!-- ADIM 1 -->
@@ -402,7 +426,7 @@
         </div>
       </section>
 
-      <section class="lrf-faq-section" aria-labelledby="faq-section-title">
+      <section id="baslangic-sss" tabindex="-1" class="lrf-faq-section" aria-labelledby="faq-section-title">
         <span class="lrf-badge lrf-badge--cyan">Merak Edilenler</span>
         <h2 id="faq-section-title" class="lrf-podyum-title">Sık Sorulan Sorular</h2>
         <p class="lrf-podyum-desc">LRF'ye yeni başlayanların en çok merak ettiği temel sorular ve sahadan net cevaplar.</p>
@@ -634,6 +658,6 @@
       </div>
     </footer>
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.min.js?v=7.1" defer></script>
+    <script src="assets/js/main.min.js?v=7.2" defer></script>
   </body>
 </html>
