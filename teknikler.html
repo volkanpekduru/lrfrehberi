@@ -15,7 +15,8 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.min.css?v=10.2" media="all" />
+    <script>!function(){try{var t=localStorage.getItem("lrf_theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}}();</script>
+    <link rel="stylesheet" href="assets/css/style.min.css?v=11.16" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/teknikler.html" />
     <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
@@ -125,6 +126,7 @@
         </ul>
 
         <div class="lrf-navbar__actions">
+          <button type="button" class="lrf-theme-toggle" id="lrfThemeToggle" aria-label="Gece moduna geç" title="Gece Modu" aria-pressed="false"><svg class="lrf-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="lrf-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
           <a href="topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git">
             <i data-lucide="users" aria-hidden="true"></i>
             <span>Topluluk</span>
@@ -174,8 +176,12 @@
             <span>Doğru Nokta Seçimi</span>
           </a>
           <a href="#balik-davranislari" class="lrf-tab-system-btn lrf-tab-system-btn--line-orange" data-tab-type="line" data-tab-target="balik-davranislari">
-            <i data-lucide="fish" aria-hidden="true"></i>
+            <i data-lucide="activity" aria-hidden="true"></i>
             <span>Balık Davranışları</span>
+          </a>
+          <a href="#avlanan-baliklar" class="lrf-tab-system-btn lrf-tab-system-btn--line-black-blue" data-tab-type="line" data-tab-target="avlanan-baliklar">
+            <i data-lucide="fish" aria-hidden="true"></i>
+            <span>Avlanan Balıklar</span>
           </a>
         </div>
       </nav>
@@ -334,7 +340,7 @@
       </section>
 
       <!-- 📦 BÖLÜM 4: LRF İLE AVLANAN BALIKLAR (8'Lİ PREMIUM MATRİS) -->
-      <section class="lrf-grid-section lrf-text-center" aria-labelledby="fish-matrix-title">
+      <section id="avlanan-baliklar" tabindex="-1" class="lrf-grid-section lrf-text-center" aria-labelledby="fish-matrix-title">
         <span class="lrf-badge lrf-badge--cyan">Mera Sakinleri</span>
         <h2 id="fish-matrix-title" class="lrf-podyum-title">LRF ile Avlanan Balıklar</h2>
         <p class="lrf-podyum-desc">Türkiye kıyılarında LRF ile en sık karşılaşılan türler ve zorluk seviyeleri.</p>
@@ -758,6 +764,6 @@
     </footer>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.min.js?v=7.1" defer></script>
+    <script src="assets/js/main.min.js?v=7.2" defer></script>
   </body>
 </html>

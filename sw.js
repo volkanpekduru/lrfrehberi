@@ -1,5 +1,5 @@
 /* LRF Rehberi — Hafif PWA & Çevrimdışı Mera Desteği */
-const CACHE_NAME = "lrf-rehberi-v3";
+const CACHE_NAME = "lrf-rehberi-v23";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -8,11 +8,11 @@ const CORE_ASSETS = [
   "/zehirli-baliklar.html",
   "/404.html",
   "/site.webmanifest?v=4",
-  "/assets/css/style.min.css?v=10.2",
+  "/assets/css/style.min.css?v=11.16",
   "/assets/js/lucide.min.js?v=1",
-  "/assets/js/main.min.js?v=7.1",
+  "/assets/js/main.min.js?v=7.2",
   "/assets/images/lrf-rehberi-logo.webp",
-  "/assets/images/android-chrome-192x192.png"
+  "/assets/images/android-chrome-192x192.png?v=5"
 ];
 
 self.addEventListener("install", (event) => {

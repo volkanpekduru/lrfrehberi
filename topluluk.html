@@ -33,8 +33,9 @@
 
     <link rel="preload" href="assets/fonts/inter-v20-latin_latin-ext-regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="assets/fonts/inter-v20-latin_latin-ext-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/css/style.min.css?v=10.2" />
-    <link rel="stylesheet" href="assets/css/community.min.css?v=7.5" />
+    <script>!function(){try{var t=localStorage.getItem("lrf_theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}}();</script>
+    <link rel="stylesheet" href="assets/css/style.min.css?v=11.16" />
+    <link rel="stylesheet" href="assets/css/community.min.css?v=9.3" />
 
     <script type="application/ld+json">
       {
@@ -81,6 +82,7 @@
         </ul>
 
         <div class="lrf-navbar__actions">
+          <button type="button" class="lrf-theme-toggle" id="lrfThemeToggle" aria-label="Gece moduna geç" title="Gece Modu" aria-pressed="false"><svg class="lrf-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="lrf-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
           <a href="topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git" aria-current="page">
             <i data-lucide="users" aria-hidden="true"></i>
             <span>Topluluk</span>
@@ -112,6 +114,12 @@
           </nav>
           <h1 id="topluluk-hero-title" class="lrf-hero__title lrf-hero__title--subpage">Mera Meydanı</h1>
           <p class="lrf-hero__desc">Av raporlarını paylaş, takım kombinasyonunu danış, şehrine göre av arkadaşı bul ve diğer LRF avcılarıyla sohbet et.</p>
+          <div class="lrf-hero__help-wrap">
+            <button type="button" id="lrfHelpOpenBtn" class="lrf-hero-help-btn" aria-haspopup="dialog" aria-controls="lrfHelpModal" aria-expanded="false">
+              <span class="lrf-hero-help-btn__mark" aria-hidden="true">?</span>
+              <span>Rütbeler &amp; Kurallar</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -136,7 +144,7 @@
               <div class="lrf-comm-composer" id="commComposer" data-active-cat="av-raporu" hidden>
                 <div class="lrf-comm-composer__head">
                   <div class="lrf-comm-composer__title-group">
-                    <h2 class="lrf-comm-composer__title"><i data-lucide="sparkles" aria-hidden="true"></i> Yeni Paylaşım Oluştur</h2>
+                    <h2 class="lrf-comm-composer__title" id="commComposerTitle"><i data-lucide="sparkles" aria-hidden="true"></i> Yeni Paylaşım Oluştur</h2>
                     <span class="lrf-comm-composer__sub" id="commComposerHint">Av detaylarını ekle, diğer avcılara ilham ver.</span>
                   </div>
                   <button type="button" class="lrf-comm-icon-btn" id="commCloseComposer" aria-label="Formu Kapat" title="Formu Kapat">
@@ -205,6 +213,17 @@
                       </div>
                     </div>
 
+                    <div class="lrf-comm-cr-wrap" id="commCatchReleaseWrap">
+                      <label class="lrf-comm-cr-toggle" for="commCatchRelease">
+                        <input type="checkbox" id="commCatchRelease" />
+                        <span class="lrf-comm-cr-box" aria-hidden="true"><i data-lucide="leaf"></i></span>
+                        <span class="lrf-comm-cr-text">
+                          <strong>Yakala-Bırak (Catch &amp; Release)</strong>
+                          <span>Balığı zarar vermeden suya iade ettim</span>
+                        </span>
+                      </label>
+                    </div>
+
                     <div class="lrf-comm-field" id="commGuideWrap">
                       <label for="commGuideSlug">İlgili Rehber Konusu <span class="lrf-comm-opt">(isteğe bağlı)</span></label>
                       <select id="commGuideSlug" class="lrf-comm-select">
@@ -236,6 +255,30 @@
                           <i data-lucide="x" aria-hidden="true"></i>
                         </button>
                       </div>
+                    </div>
+                  </div>
+
+                  <div class="lrf-comm-poll-builder-wrap">
+                    <button type="button" class="lrf-comm-poll-toggle" id="commPollToggleBtn" aria-expanded="false" aria-controls="commPollBuilder">
+                      <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+                      <span>Anket Ekle <span class="lrf-comm-opt">(isteğe bağlı • 2–5 seçenek)</span></span>
+                    </button>
+
+                    <div class="lrf-comm-poll-builder" id="commPollBuilder" hidden>
+                      <div class="lrf-comm-poll-builder__head">
+                        <span class="lrf-comm-poll-builder__title">Anket Seçenekleri</span>
+                        <button type="button" class="lrf-comm-btn lrf-comm-btn--ghost lrf-comm-btn--sm" id="commPollClearBtn">
+                          <i data-lucide="x" aria-hidden="true"></i><span>Anketi Kaldır</span>
+                        </button>
+                      </div>
+                      <div class="lrf-comm-field lrf-comm-field--tight">
+                        <label for="commPollQuestion">Anket Sorusu <span class="lrf-comm-opt">(isteğe bağlı — boş bırakılırsa paylaşım başlığı kullanılır)</span></label>
+                        <input id="commPollQuestion" type="text" class="lrf-comm-input" maxlength="140" placeholder="Örn: Gece istavritinde hangi renk silikon daha verimli?" />
+                      </div>
+                      <div class="lrf-comm-poll-inputs" id="commPollInputs"></div>
+                      <button type="button" class="lrf-comm-btn lrf-comm-btn--ghost lrf-comm-btn--sm" id="commPollAddOptBtn">
+                        <i data-lucide="plus" aria-hidden="true"></i><span>Seçenek Ekle</span>
+                      </button>
                     </div>
                   </div>
 
@@ -287,6 +330,18 @@
                     <option value="popular">En Çok Beğenilen</option>
                   </select>
                 </div>
+              </div>
+
+              <!-- Aktif Avcı Filtresi -->
+              <div class="lrf-comm-author-bar" id="commAuthorFilterBar" hidden>
+                <span class="lrf-comm-author-bar__text">
+                  <i data-lucide="user" aria-hidden="true"></i>
+                  <span id="commAuthorFilterLabel">Avcı paylaşımları</span>
+                </span>
+                <button type="button" class="lrf-comm-btn lrf-comm-btn--ghost lrf-comm-btn--sm" id="commClearAuthorBtn">
+                  <i data-lucide="x" aria-hidden="true"></i>
+                  <span>Tümünü Göster</span>
+                </button>
               </div>
 
               <!-- Canlı Paylaşım Akışı -->
@@ -389,11 +444,26 @@
             <label for="commProfileCity">Şehir / Bölge <span class="lrf-comm-opt">(isteğe bağlı)</span></label>
             <input id="commProfileCity" type="text" class="lrf-comm-input" maxlength="60" placeholder="Örn: İzmir / Karşıyaka" />
           </div>
+          <div class="lrf-comm-field">
+            <label for="commProfileGear">Favori LRF Takımı <span class="lrf-comm-opt">(isteğe bağlı)</span></label>
+            <input id="commProfileGear" type="text" class="lrf-comm-input" maxlength="120" placeholder="Örn: Solpara 0.5-7gr • Legalis 1000 • PE 0.4" />
+          </div>
           <div class="lrf-comm-modal__foot">
             <button type="button" class="lrf-comm-btn lrf-comm-btn--ghost lrf-comm-btn--sm" id="commProfileCancel">Vazgeç</button>
             <button type="submit" class="lrf-comm-btn lrf-comm-btn--primary lrf-comm-btn--sm" id="commProfileSaveBtn">Kaydet</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Avcı Profil & Rozet Kartı Modalı -->
+    <div class="lrf-comm-modal" id="commAnglerModal" role="dialog" aria-modal="true" aria-labelledby="commAnglerName" hidden>
+      <div class="lrf-comm-modal__backdrop" data-close-angler="1"></div>
+      <div class="lrf-comm-modal__dialog lrf-comm-angler-dialog">
+        <button type="button" class="lrf-comm-icon-btn lrf-comm-angler-close" id="commAnglerClose" aria-label="Profil kartını kapat">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+        <div id="commAnglerContent"></div>
       </div>
     </div>
 
@@ -519,10 +589,88 @@
         </div>
       </div>
     </footer>
+    <!-- 📘 MERA MEYDANI RÜTBELER & KURALLAR MODALI (#lrfHelpModal) -->
+    <div id="lrfHelpModal" class="lrf-help-backdrop" role="dialog" aria-modal="true" aria-labelledby="lrfHelpModalTitle" aria-hidden="true" inert>
+      <div class="lrf-help-modal">
+        <div class="lrf-help-modal__head">
+          <div class="lrf-help-modal__title-wrap">
+            <span class="lrf-help-modal__kicker">Mera Meydanı Rehberi</span>
+            <h2 id="lrfHelpModalTitle" class="lrf-help-modal__title">Rütbeler, Madalyalar &amp; Kurallar</h2>
+          </div>
+          <button type="button" id="lrfHelpCloseBtn" class="lrf-help-modal__close" aria-label="Yardım penceresini kapat">&times;</button>
+        </div>
+        <p class="lrf-help-modal__lead">Paylaşımların, yorumların ve Yakala-Bırak raporlarınla otomatik rütbe ve uzmanlık madalyaları kazanırsın. Herhangi bir avcının adına tıklayarak tam Rozet Vitrini'ni görebilirsin.</p>
+
+        <div class="lrf-help-tabs lrf-help-tabs--3" role="tablist" aria-label="Mera Meydanı rehber sekmeleri">
+          <button type="button" id="lrfHelpTab-rutbe" class="lrf-help-tab lrf-help-tab--cyan is-active" role="tab" aria-selected="true" aria-controls="lrfHelpPanel-rutbe" tabindex="0">Kıyı Rütbeleri</button>
+          <button type="button" id="lrfHelpTab-madalya" class="lrf-help-tab lrf-help-tab--orange" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-madalya" tabindex="-1">Uzmanlık Madalyaları</button>
+          <button type="button" id="lrfHelpTab-kurallar" class="lrf-help-tab lrf-help-tab--teal" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-kurallar" tabindex="-1">Meydan Kuralları</button>
+        </div>
+
+        <div class="lrf-help-body">
+          <!-- SEKME 1: KIYI RÜTBELERİ -->
+          <div id="lrfHelpPanel-rutbe" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-rutbe">
+            <p class="lrf-comm-guide-lead">Genel kıyı rütben toplam <strong>paylaşım + yorum</strong> sayına göre otomatik yükselir ve tüm paylaşımlarında adının altında görünür:</p>
+            <div class="lrf-comm-guide-list">
+              <div class="lrf-comm-guide-row">
+                <span class="lrf-comm-rank lrf-comm-rank--rookie"><i data-lucide="waves" aria-hidden="true"></i>Kıyıya Yeni İndi</span>
+                <span class="lrf-comm-guide-req">0 – 2 katkı</span>
+              </div>
+              <div class="lrf-comm-guide-row">
+                <span class="lrf-comm-rank lrf-comm-rank--angler"><i data-lucide="anchor" aria-hidden="true"></i>Kıyı Avcısı</span>
+                <span class="lrf-comm-guide-req lrf-comm-guide-req--angler">3+ paylaşım / yorum</span>
+              </div>
+              <div class="lrf-comm-guide-row">
+                <span class="lrf-comm-rank lrf-comm-rank--veteran"><i data-lucide="compass" aria-hidden="true"></i>Mera Müdavimi</span>
+                <span class="lrf-comm-guide-req lrf-comm-guide-req--veteran">10+ paylaşım / yorum</span>
+              </div>
+              <div class="lrf-comm-guide-row lrf-comm-guide-row--gold">
+                <span class="lrf-comm-rank lrf-comm-rank--master"><i data-lucide="crown" aria-hidden="true"></i>LRF Ustası</span>
+                <span class="lrf-comm-guide-req lrf-comm-guide-req--gold">25+ katkı veya 5+ Çözüm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEKME 2: UZMANLIK MADALYALARI -->
+          <div id="lrfHelpPanel-madalya" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-madalya" hidden>
+            <p class="lrf-comm-guide-lead">Belirli alanlarda öne çıkan avcılara otomatik verilir. Akışta en prestijli madalyan, profil kartında ise <strong>tüm 4 madalya vitrinin</strong> görünür:</p>
+            <div class="lrf-comm-guide-list">
+              <div class="lrf-comm-guide-row lrf-comm-guide-row--tech">
+                <span class="lrf-comm-spec lrf-comm-spec--tech"><i data-lucide="wrench" aria-hidden="true"></i>Takım Bilgini</span>
+                <span class="lrf-comm-guide-req lrf-comm-guide-req--tech">3+ yorumu "Çözüm" seçilenlere</span>
+              </div>
+              <div class="lrf-comm-guide-row lrf-comm-guide-row--eco">
+                <span class="lrf-comm-spec lrf-comm-spec--eco"><i data-lucide="leaf" aria-hidden="true"></i>Doğa Dostu</span>
+                <span class="lrf-comm-guide-req lrf-comm-guide-req--eco">3+ Yakala-Bırak raporu paylaşanlara</span>
+              </div>
+              <div class="lrf-comm-guide-row lrf-comm-guide-row--catch">
+                <span class="lrf-comm-spec lrf-comm-spec--catch"><i data-lucide="fish" aria-hidden="true"></i>Av Uzmanı</span>
+                <span class="lrf-comm-guide-req lrf-comm-guide-req--catch">5+ Av Raporu paylaşanlara</span>
+              </div>
+              <div class="lrf-comm-guide-row lrf-comm-guide-row--chat">
+                <span class="lrf-comm-spec lrf-comm-spec--chat"><i data-lucide="message-circle" aria-hidden="true"></i>Sohbet Lideri</span>
+                <span class="lrf-comm-guide-req lrf-comm-guide-req--chat">10+ yorum ve kıyı sohbeti yapanlara</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEKME 3: MEYDAN KURALLARI -->
+          <div id="lrfHelpPanel-kurallar" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-kurallar" hidden>
+            <ul class="lrf-comm-guide-rules">
+              <li><strong>Yasal Boy &amp; Sürdürülebilir Av:</strong> 6/2 Numaralı Tebliğ boy limitlerine uy; limit altı veya yumurtalı balıkları zarar vermeden suya iade et (<a href="yasal-boy-limitleri.html" class="lrf-comm-guide-link">Yasal Boy Limitleri</a>).</li>
+              <li><strong>Mera Koruması:</strong> Paylaşımlarda nokta konum/GPS koordinatı yerine yalnızca <strong>il/ilçe veya bölge</strong> adı yaz.</li>
+              <li><strong>Saygılı Üslup:</strong> Yeni başlayanlara destek ol; kırıcı, alaycı dil ve kişisel veri ifşasından kaçın.</li>
+              <li><strong>Spam &amp; Ticari Yasak:</strong> İkinci el satış, izinsiz reklam, bot ve alakasız link paylaşımları yöneticiler tarafından kaldırılır.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
 
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.min.js?v=7.1" defer></script>
+    <script src="assets/js/main.min.js?v=7.2" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous" defer></script>
-    <script src="assets/js/community.min.js?v=7.4" defer></script>
+    <script src="assets/js/community.min.js?v=8.0" defer></script>
   </body>
 </html>

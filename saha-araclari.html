@@ -15,7 +15,8 @@
     <link rel="preload" href="assets/images/hero-mobile.webp" as="image" media="(max-width: 768px)" fetchpriority="high" />
     <link rel="preload" href="assets/images/hero-desktop.webp" as="image" media="(min-width: 769px)" fetchpriority="high" />
 
-    <link rel="stylesheet" href="assets/css/style.min.css?v=10.2" media="all" />
+    <script>!function(){try{var t=localStorage.getItem("lrf_theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.setAttribute("data-theme","dark");}catch(e){}}();</script>
+    <link rel="stylesheet" href="assets/css/style.min.css?v=11.16" media="all" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://www.lrfrehberi.com/saha-araclari.html" />
     <link rel="icon" href="/favicon.ico?v=4" sizes="any" />
@@ -170,6 +171,7 @@
         </ul>
 
         <div class="lrf-navbar__actions">
+          <button type="button" class="lrf-theme-toggle" id="lrfThemeToggle" aria-label="Gece moduna geç" title="Gece Modu" aria-pressed="false"><svg class="lrf-theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="lrf-theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
           <a href="topluluk.html" class="lrf-navbar__btn" aria-label="Mera Meydanı Topluluk Alanına Git">
             <i data-lucide="users" aria-hidden="true"></i>
             <span>Topluluk</span>
@@ -1292,7 +1294,7 @@
         <div class="lrf-help-tabs" role="tablist" aria-label="Saha araçları çalışma rehberi sekmeleri">
           <button type="button" id="lrfHelpTab-mera" class="lrf-help-tab lrf-help-tab--cyan is-active" role="tab" aria-selected="true" aria-controls="lrfHelpPanel-mera" tabindex="0">Canlı Mera</button>
           <button type="button" id="lrfHelpTab-renk" class="lrf-help-tab lrf-help-tab--orange" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-renk" tabindex="-1">Gündüz &amp; Gece</button>
-          <button type="button" id="lrfHelpTab-kalama" class="lrf-help-tab lrf-help-tab--cyan" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-kalama" tabindex="-1">Misina &amp; Kalama</button>
+          <button type="button" id="lrfHelpTab-kalama" class="lrf-help-tab lrf-help-tab--blue" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-kalama" tabindex="-1">Misina &amp; Kalama</button>
           <button type="button" id="lrfHelpTab-gramaj" class="lrf-help-tab lrf-help-tab--teal" role="tab" aria-selected="false" aria-controls="lrfHelpPanel-gramaj" tabindex="-1">Gramaj &amp; İniş</button>
         </div>
 
@@ -1351,20 +1353,20 @@
           <!-- SEKME 3: MİSİNA & KALAMA -->
           <div id="lrfHelpPanel-kalama" class="lrf-help-panel" role="tabpanel" aria-labelledby="lrfHelpTab-kalama" hidden>
             <div class="lrf-help-pills">
-              <span class="lrf-help-pill lrf-help-pill--cyan">Otomatik: Dip / Zemin Yapısı</span>
-              <span class="lrf-help-pill lrf-help-pill--cyan">Kıyı Eğimi &amp; Harita Profili</span>
-              <span class="lrf-help-pill lrf-help-pill--cyan">Zayıf Halka Kalama Fiziği</span>
+              <span class="lrf-help-pill lrf-help-pill--blue">Otomatik: Dip / Zemin Yapısı</span>
+              <span class="lrf-help-pill lrf-help-pill--blue">Kıyı Eğimi &amp; Harita Profili</span>
+              <span class="lrf-help-pill lrf-help-pill--blue">Zayıf Halka Kalama Fiziği</span>
             </div>
             <div class="lrf-help-cards">
-              <div class="lrf-help-card">
+              <div class="lrf-help-card lrf-help-card--blue">
                 <h3 class="lrf-help-card__title">Konum Seçince Dip Yapısını Nasıl Çeker?</h3>
                 <p>Konum, şehir veya haritadan kıyı noktası seçtiğinde <strong>Open-Meteo Elevation</strong> (5 noktalı ~150 m kıyı eğimi) ve <strong>OpenStreetMap / Overpass</strong> kıyı katmanıyla bölgenin <strong>Kumluk / Açık</strong>, <strong>Karma Kıyı</strong> ya da <strong>Kayalık / Midyeli</strong> yapısını otomatik saptayıp zemin seçicisini günceller. Dilersen zemini elle de değiştirebilirsin.</p>
               </div>
-              <div class="lrf-help-card">
+              <div class="lrf-help-card lrf-help-card--blue">
                 <h3 class="lrf-help-card__title">Lider, Düğüm &amp; Klips Uyumu</h3>
                 <p>Seçili <strong>PE örgü kalınlığı</strong> (#0.2–#0.8) ve <strong>dip yapısına</strong> göre florokarbon (FC) lider çapı/uzunluğu (60–120 cm), mikro klips boyu ve düğüm verimi (ör. FG %90) hesaplanır. Kayalık zeminde sürtünmeye karşı lider kalınlaşır ve uzar; PE #0.2'de ana ipi korumak için lider tavanı otomatik sınırlandırılır.</p>
               </div>
-              <div class="lrf-help-card">
+              <div class="lrf-help-card lrf-help-card--blue">
                 <h3 class="lrf-help-card__title">Zayıf Halka Kalama Hesabı &amp; Gerilim Testi</h3>
                 <p>Takımın gerçek kopma sınırı <strong>en zayıf halka</strong> kuralıyla bulunur: <code>min(PE, FC Lider, Düğüm Verimi &times; min(PE, FC), Klips)</code>. Kalama önerisi bu sınırın güvenli yüzdesine göre (<strong>Finesse %25</strong>, <strong>Karma %30</strong>, <strong>Kayalık %36</strong>) kg ve gram olarak verilir; <strong>⚡ Gerilim Testi</strong> butonu kalama eşiğindeki yükü canlı diyagramda simüle eder.</p>
               </div>
@@ -1403,6 +1405,6 @@
     </div>
     <!-- ⚡ SCRIPTLER -->
     <script src="assets/js/lucide.min.js?v=1" defer></script>
-    <script src="assets/js/main.min.js?v=7.1" defer></script>
+    <script src="assets/js/main.min.js?v=7.2" defer></script>
   </body>
 </html>
