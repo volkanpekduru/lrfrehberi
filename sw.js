@@ -1,5 +1,5 @@
 /* LRF Rehberi — Hafif PWA & Çevrimdışı Mera Desteği */
-const CACHE_NAME = "lrf-rehberi-v4.0.0";
+const CACHE_NAME = "lrf-rehberi-20261230";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -7,14 +7,14 @@ const CORE_ASSETS = [
   "/yasal-boy-limitleri.html",
   "/zehirli-baliklar.html",
   "/404.html",
-  "/site.webmanifest?v=4.0.0",
-  "/assets/css/style.min.css?v=4.0.0",
-  "/assets/css/dark-mode.min.css?v=4.0.0",
-  "/assets/js/lucide.min.js?v=4.0.0",
-  "/assets/js/main.min.js?v=4.0.0",
+  "/site.webmanifest?v=20261230",
+  "/assets/css/style.min.css?v=20261230",
+  "/assets/css/dark-mode.min.css?v=20261230",
+  "/assets/js/lucide.min.js?v=20261230",
+  "/assets/js/main.min.js?v=20261230",
   "/assets/images/lrf-rehberi-logo.webp",
   "/assets/images/lrf-rehberi-logo-dark.webp",
-  "/assets/images/android-chrome-192x192.png?v=4.0.0"
+  "/assets/images/android-chrome-192x192.png?v=20261230"
 ];
 
 self.addEventListener("install", (event) => {
